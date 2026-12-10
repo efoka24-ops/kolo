@@ -36,7 +36,7 @@ final class SiteTest extends KoloTestCase
 
     public function testContactCreatesTicketAndCopiesSupportInbox(): void
     {
-        $this->client->request('POST', '/contact', ['name' => 'Jeanne', 'email' => 'jeanne@example.cm', 'phone' => '699 11 22 33', 'message' => 'Bonjour, je veux essayer Kolo dans ma boutique.']);
+        $this->client->request('POST', '/nous-ecrire', ['name' => 'Jeanne', 'email' => 'jeanne@example.cm', 'phone' => '699 11 22 33', 'message' => 'Bonjour, je veux essayer Kolo dans ma boutique.']);
         self::assertSame(200, $this->status());
         self::assertStringContainsString('Message reçu', (string) $this->client->getResponse()->getContent());
         $ticket = $this->db->fetchAssociative('SELECT * FROM support_tickets');
@@ -48,15 +48,15 @@ final class SiteTest extends KoloTestCase
 
     public function testContactValidationHoneypotAndRateLimit(): void
     {
-        $this->client->request('POST', '/contact', ['name' => '', 'email' => 'pas-un-email', 'message' => 'court']);
+        $this->client->request('POST', '/nous-ecrire', ['name' => '', 'email' => 'pas-un-email', 'message' => 'court']);
         self::assertSame(422, $this->status());
-        $this->client->request('POST', '/contact', ['name' => 'Robot', 'email' => 'r@example.cm', 'message' => 'Achetez nos produits miracles', 'website' => 'http://spam']);
+        $this->client->request('POST', '/nous-ecrire', ['name' => 'Robot', 'email' => 'r@example.cm', 'message' => 'Achetez nos produits miracles', 'website' => 'http://spam']);
         self::assertSame(200, $this->status());
         self::assertSame(0, (int) $this->db->fetchOne('SELECT COUNT(*) FROM support_tickets'));
         for ($i = 0; $i < 3; ++$i) {
-            $this->client->request('POST', '/contact', ['name' => 'Jeanne', 'email' => 'jeanne@example.cm', 'message' => 'Message numéro '.$i.' assez long.']);
+            $this->client->request('POST', '/nous-ecrire', ['name' => 'Jeanne', 'email' => 'jeanne@example.cm', 'message' => 'Message numéro '.$i.' assez long.']);
         }
-        $this->client->request('POST', '/contact', ['name' => 'Jeanne', 'email' => 'jeanne@example.cm', 'message' => 'Quatrième message de la même adresse.']);
+        $this->client->request('POST', '/nous-ecrire', ['name' => 'Jeanne', 'email' => 'jeanne@example.cm', 'message' => 'Quatrième message de la même adresse.']);
         self::assertSame(429, $this->status());
     }
 

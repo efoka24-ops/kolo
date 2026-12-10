@@ -1,0 +1,17 @@
+# Kolo : tout passe par index.php, sauf les fichiers statiques existants.
+# Camoo refuse Options, DirectoryIndex et ExpiresActive dans .htaccess (erreur 500).
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    # Code, archives et fichiers cachés jamais servis (sauf .well-known pour le certificat HTTPS).
+    RewriteRule ^(app|public_html)(/|$) - [F,L]
+    RewriteRule (^|/)\.(?!well-known) - [F,L]
+    RewriteRule \.(zip|env|lock|yaml|twig)$ - [F,L]
+    RewriteCond %{HTTP:Authorization} .+
+    RewriteRule ^ - [E=HTTP_AUTHORIZATION:%0]
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ index.php [QSA,L]
+</IfModule>
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+</IfModule>

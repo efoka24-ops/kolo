@@ -24,9 +24,12 @@ final class DeployController
     ) {
     }
 
-    #[Route('/deploy/migrate', methods: ['POST'])]
+    #[Route('/deploy/migrate')]
     public function migrate(Request $request): JsonResponse
     {
+        if (!$request->isMethod('POST')) {
+            throw new NotFoundHttpException();
+        }
         $given = (string) $request->headers->get('X-Deploy-Token', '');
         if (strlen($this->deployToken) < 32 || !hash_equals($this->deployToken, $given)) {
             throw new NotFoundHttpException();

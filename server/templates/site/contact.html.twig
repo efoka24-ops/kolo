@@ -7,7 +7,7 @@
     {% if state == 'sent' %}<p class="flash ok" role="status">{{ t.contact.sent }}</p>{% endif %}
     {% if state == 'limit' %}<p class="flash err" role="alert">{{ t.contact.limit }}</p>{% endif %}
     {% if state != 'sent' %}
-    <form method="post" class="form" novalidate>
+    <form method="post" action="{{ prefix }}/nous-ecrire" class="form" novalidate>
         {% for f in ['name', 'email', 'phone'] %}
         <label>{{ attribute(t.contact, f) }}
             <input name="{{ f }}" type="{{ f == 'email' ? 'email' : (f == 'phone' ? 'tel' : 'text') }}" value="{{ values[f]|default('') }}" {{ f != 'phone' ? 'required' : '' }} maxlength="{{ f == 'email' ? 190 : 120 }}" autocomplete="{{ f == 'name' ? 'name' : (f == 'email' ? 'email' : 'tel') }}">

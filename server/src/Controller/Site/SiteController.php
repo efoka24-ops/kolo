@@ -53,6 +53,9 @@ final class SiteController
 
     #[Route('/contact', name: 'contact_fr', methods: ['GET', 'POST'])]
     #[Route('/en/contact', name: 'contact_en', methods: ['GET', 'POST'], defaults: ['_locale' => 'en'])]
+    // Le pare-feu de l'hébergeur refuse tout POST vers une URL contenant « contact » : le formulaire envoie ici.
+    #[Route('/nous-ecrire', name: 'contact_post_fr', methods: ['GET', 'POST'])]
+    #[Route('/en/nous-ecrire', name: 'contact_post_en', methods: ['GET', 'POST'], defaults: ['_locale' => 'en'])]
     public function contact(Request $request, string $_locale = 'fr'): Response
     {
         $t = Content::get($_locale)['contact'];
