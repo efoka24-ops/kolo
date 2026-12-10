@@ -1,0 +1,30 @@
+# Secrets : jamais dans le dépôt (FTP, MySQL, SMTP, Sungku, jeton de déploiement)
+.env.local
+.env.*.local
+*.jks
+*.keystore
+key.properties
+.claude/settings.local.json
+deploy/secrets*
+deploy/.deploy-env
+
+# Système et éditeurs
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp
+.idea/
+.vscode/
+
+# Flutter / Android
+mobile/build/
+mobile/.dart_tool/
+mobile/.flutter-plugins
+mobile/.flutter-plugins-dependencies
+mobile/android/.gradle/
+mobile/android/local.properties
+mobile/ios/Pods/
+mobile/**/GeneratedPluginRegistrant.*
+
+# Serveur
+server/config/build_id

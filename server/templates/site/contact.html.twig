@@ -1,0 +1,26 @@
+{% extends 'site/layout.html.twig' %}
+{% block title %}{{ t.contact.title }} · Kolo{% endblock %}
+{% block main %}
+<section class="sec"><div class="wrap narrow">
+    <h1 class="h-page">{{ t.contact.title }}</h1>
+    <p class="lead">{{ t.contact.lead }}</p>
+    {% if state == 'sent' %}<p class="flash ok" role="status">{{ t.contact.sent }}</p>{% endif %}
+    {% if state == 'limit' %}<p class="flash err" role="alert">{{ t.contact.limit }}</p>{% endif %}
+    {% if state != 'sent' %}
+    <form method="post" class="form" novalidate>
+        {% for f in ['name', 'email', 'phone'] %}
+        <label>{{ attribute(t.contact, f) }}
+            <input name="{{ f }}" type="{{ f == 'email' ? 'email' : (f == 'phone' ? 'tel' : 'text') }}" value="{{ values[f]|default('') }}" {{ f != 'phone' ? 'required' : '' }} maxlength="{{ f == 'email' ? 190 : 120 }}" autocomplete="{{ f == 'name' ? 'name' : (f == 'email' ? 'email' : 'tel') }}">
+            {% if errors[f] is defined %}<span class="err">{{ attribute(t.contact.errors, f) }}</span>{% endif %}
+        </label>
+        {% endfor %}
+        <label>{{ t.contact.message }}
+            <textarea name="message" rows="6" required maxlength="5000">{{ values.message|default('') }}</textarea>
+            {% if errors.message is defined %}<span class="err">{{ t.contact.errors.message }}</span>{% endif %}
+        </label>
+        <div class="trap" aria-hidden="true"><label>Site web <input name="website" tabindex="-1" autocomplete="off"></label></div>
+        <button class="btn btn-dark" type="submit">{{ t.contact.send }}</button>
+    </form>
+    {% endif %}
+</div></section>
+{% endblock %}

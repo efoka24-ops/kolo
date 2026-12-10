@@ -1,0 +1,5 @@
+{% extends 'emails/_layout.html.twig' %}
+{% block content %}
+{% if locale == 'en' %}<p>Hello {{ name }},</p><p>{{ owner_name }} added you to the till of <strong>{{ shop_name }}</strong> as {{ role_label }}.</p><p>Install Kolo, then type the activation code they give you in person. No code is sent by e-mail.</p>
+{% else %}<p>Bonjour {{ name }},</p><p>{{ owner_name }} t’a ajouté à la caisse de <strong>{{ shop_name }}</strong> comme {{ role_label }}.</p><p>Installe Kolo, puis saisis le code d’activation qu’il te donne sur place. Aucun code n’est envoyé par e-mail.</p>{% endif %}
+{% endblock %}

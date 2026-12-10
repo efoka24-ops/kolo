@@ -1,0 +1,25 @@
+{% extends 'site/layout.html.twig' %}
+{% block title %}{{ t.nav.terms }} · Kolo{% endblock %}
+{% block main %}
+<section class="sec"><div class="wrap narrow prose">
+{% if locale == 'en' %}
+    <h1 class="h-page">Terms of use</h1>
+    <p class="muted">Version of 10 December 2026.</p>
+    <h2>1. The service</h2><p>Kolo is a mobile till application published by TRU GROUP (Cameroon). It lets a business record sales, cash, stock and customer credit, with or without network.</p>
+    <h2>2. Account</h2><p>The owner creates the account and is responsible for the people they add (managers, cashiers). Each person keeps their password or PIN to themselves.</p>
+    <h2>3. Tiers and payment</h2><p>The Basic tier is free. Paid tiers are billed monthly through TRU GROUP Money, without commitment. When a paid tier ends, the shop goes back to Basic: no data is deleted, sales continue.</p>
+    <h2>4. Your data</h2><p>The data entered belongs to the business. You can export it at any time. See the <a href="/en/confidentialite">privacy policy</a>.</p>
+    <h2>5. Responsibility</h2><p>Kolo helps you keep your accounts; it does not replace the legal obligations of the business (tax declarations, accounting). TRU GROUP takes care to keep the service available but cannot guarantee uninterrupted network.</p>
+    <h2>6. Contact</h2><p>tru.partners@trugroup.cm · <a href="/en/contact">contact form</a>.</p>
+{% else %}
+    <h1 class="h-page">Conditions d’utilisation</h1>
+    <p class="muted">Version du 10 décembre 2026.</p>
+    <h2>1. Le service</h2><p>Kolo est une application de caisse mobile éditée par TRU GROUP (Cameroun). Elle permet à un commerce d’enregistrer ses ventes, sa caisse, son stock et les crédits de ses clients, avec ou sans réseau.</p>
+    <h2>2. Le compte</h2><p>Le propriétaire crée le compte et répond des personnes qu’il ajoute (gérants, caissiers). Chacun garde pour lui son mot de passe ou son code PIN.</p>
+    <h2>3. Paliers et paiement</h2><p>Le palier Basique est gratuit. Les paliers payants se règlent chaque mois par TRU GROUP Money, sans engagement. À la fin d’un palier payant, le commerce revient au Basique : aucune donnée n’est supprimée, la vente continue.</p>
+    <h2>4. Tes données</h2><p>Les données saisies appartiennent au commerce. Tu peux les exporter à tout moment. Voir la <a href="/confidentialite">politique de confidentialité</a>.</p>
+    <h2>5. Responsabilité</h2><p>Kolo t’aide à tenir tes comptes ; il ne remplace pas les obligations légales du commerce (déclarations fiscales, comptabilité). TRU GROUP veille à la disponibilité du service mais ne peut garantir un réseau sans coupure.</p>
+    <h2>6. Contact</h2><p>tru.partners@trugroup.cm · <a href="/contact">formulaire de contact</a>.</p>
+{% endif %}
+</div></section>
+{% endblock %}

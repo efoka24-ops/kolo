@@ -1,0 +1,10 @@
+{% if locale == 'en' %}Hello {{ name }},
+
+{{ owner_name }} added you to the till of {{ shop_name }} as {{ role_label }}.
+Install Kolo, then type the activation code they give you in person. No code is sent by e-mail.
+{% else %}Bonjour {{ name }},
+
+{{ owner_name }} t’a ajouté à la caisse de {{ shop_name }} comme {{ role_label }}.
+Installe Kolo, puis saisis le code d’activation qu’il te donne sur place. Aucun code n’est envoyé par e-mail.
+{% endif %}
+— Kolo · TRU GROUP

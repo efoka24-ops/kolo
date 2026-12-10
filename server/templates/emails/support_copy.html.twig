@@ -1,0 +1,7 @@
+{% extends 'emails/_layout.html.twig' %}
+{% block content %}
+<p><strong>Nouveau message du site Kolo</strong> ({{ locale_label }})</p>
+<p>Nom : {{ name }}<br>E-mail : {{ email }}{% if phone %}<br>Téléphone : {{ phone }}{% endif %}</p>
+<div style="white-space:pre-wrap;background:#F4F6F4;border-radius:10px;padding:14px">{{ message }}</div>
+<p style="font-size:13px;color:#5B6B62">Le message est aussi dans le back-office (Opérations · Support). Répondre à cet e-mail écrit directement à la personne.</p>
+{% endblock %}

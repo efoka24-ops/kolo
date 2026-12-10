@@ -1,0 +1,34 @@
+parameters:
+    kolo.mail_from: '%env(KOLO_MAIL_FROM)%'
+    kolo.support_inbox: '%env(KOLO_SUPPORT_INBOX)%'
+    kolo.public_url: '%env(KOLO_PUBLIC_URL)%'
+    kolo.deploy_token: '%env(DEPLOY_TOKEN)%'
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+        bind:
+            string $mailFrom: '%kolo.mail_from%'
+            string $supportInbox: '%kolo.support_inbox%'
+            string $publicUrl: '%kolo.public_url%'
+            string $deployToken: '%kolo.deploy_token%'
+            string $projectDir: '%kernel.project_dir%'
+
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/DependencyInjection/'
+            - '../src/Kernel.php'
+
+    App\Sync\ProjectorRegistry:
+        arguments:
+            $projectors: !tagged_iterator kolo.projector
+
+    _instanceof:
+        App\Sync\Projector:
+            tags: ['kolo.projector']
+
+    App\Controller\:
+        resource: '../src/Controller/'
+        tags: ['controller.service_arguments']

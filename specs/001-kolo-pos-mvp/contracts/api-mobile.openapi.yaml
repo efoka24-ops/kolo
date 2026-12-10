@@ -1,0 +1,302 @@
+openapi: 3.1.0
+info:
+  title: Kolo · API mobile
+  version: 1.0.0
+  description: |
+    API appelée par l'application caisse Kolo. Hébergée sur https://kolo.trugroup.cm/api/v1.
+    Toutes les réponses sont en JSON. Les montants sont des entiers FCFA.
+    Les erreurs suivent le format `Error`. Les messages destinés à l'utilisateur sont
+    localisés selon l'en-tête `Accept-Language` (fr, en).
+servers:
+  - url: https://kolo.trugroup.cm/api/v1
+security:
+  - deviceToken: []
+paths:
+  /auth/code:
+    post:
+      summary: Obtenir un code de confirmation affiché à l'écran
+      description: |
+        Décision métier du 2026-12-10 : le code n'est pas envoyé, il est renvoyé dans la réponse.
+        L'application l'affiche pré-rempli et l'utilisateur appuie sur « Continuer ».
+        Il lie la confirmation à cette demande (usage unique, 5 min) mais ne vérifie ni l'e-mail ni le numéro.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, purpose, device_id]
+              properties:
+                email: { type: string, format: email }
+                msisdn: { type: string, pattern: '^\+237[26]\d{8}$', description: obligatoire pour signup }
+                purpose: { type: string, enum: [signup, new_device] }
+                device_id: { type: string, format: uuid }
+      responses:
+        '201': { description: Code créé, content: { application/json: { schema: { type: object, properties: { challenge_id: { type: string, format: uuid }, code: { type: string, pattern: '^\d{6}$' }, expires_in_s: { type: integer, example: 300 } } } } } }
+        '409': { description: E-mail ou MSISDN déjà inscrit (purpose=signup), content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '429': { description: Plus de 5 demandes par appareil ou par IP dans l'heure, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /auth/password-reset:
+    post:
+      summary: Mot de passe oublié — envoi d'un lien à l'e-mail du compte (seule exception à l'affichage à l'écran)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email: { type: string, format: email }
+      responses:
+        '202': { description: Réponse identique que le compte existe ou non (pas de fuite d'information) ; lien valable 30 min }
+  /auth/signup:
+    post:
+      summary: Créer le compte propriétaire avec le code affiché
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [challenge_id, code, name, email, msisdn, password, device]
+              properties:
+                challenge_id: { type: string, format: uuid }
+                code: { type: string, pattern: '^\d{6}$' }
+                name: { type: string, maxLength: 120 }
+                email: { type: string, format: email }
+                msisdn: { type: string, pattern: '^\+237[26]\d{8}$' }
+                password: { type: string, minLength: 8 }
+                device: { $ref: '#/components/schemas/DeviceInfo' }
+      responses:
+        '201': { description: Compte créé, content: { application/json: { schema: { $ref: '#/components/schemas/Session' } } } }
+        '422': { description: Code erroné, expiré ou déjà utilisé, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /auth/login:
+    post:
+      summary: Connexion sur un nouveau téléphone (mot de passe et code affiché new_device)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password, challenge_id, code, device]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string }
+                challenge_id: { type: string, format: uuid }
+                code: { type: string }
+                device: { $ref: '#/components/schemas/DeviceInfo' }
+      responses:
+        '200': { description: Appareil enrôlé, content: { application/json: { schema: { $ref: '#/components/schemas/Session' } } } }
+        '401': { description: Identifiants invalides, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /memberships/{membership_id}/activation-code:
+    post:
+      summary: Générer le code d'activation d'un gérant ou caissier (propriétaire)
+      description: |
+        Le code est toujours renvoyé ici pour être affiché sur le téléphone du propriétaire, qui le donne sur place.
+        Un membre avec e-mail reçoit en plus un e-mail de bienvenue, sans code.
+      parameters:
+        - { name: membership_id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '201':
+          description: Code créé (valable 15 min, usage unique)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  channel: { type: string, enum: [owner_screen] }
+                  code: { type: string, pattern: '^\d{6}$' }
+                  expires_in_s: { type: integer, example: 900 }
+        '403': { description: Réservé au propriétaire, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /auth/activate:
+    post:
+      summary: Activer un gérant ou caissier sur son téléphone avec le code d'activation
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [msisdn, code, device]
+              properties:
+                msisdn: { type: string, pattern: '^\+237[26]\d{8}$' }
+                code: { type: string, pattern: '^\d{6}$' }
+                device: { $ref: '#/components/schemas/DeviceInfo' }
+      responses:
+        '200': { description: Appareil enrôlé ; le PIN est ensuite défini localement, content: { application/json: { schema: { $ref: '#/components/schemas/Session' } } } }
+        '422': { description: Code erroné, expiré ou déjà utilisé, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /shops:
+    post:
+      summary: Créer le commerce (premier commerce, ou suivant au palier Premium)
+      description: Le commerce, le client « Client Divers » et la série de tickets de l'appareil sont créés ensemble. Hors ligne, la création passe par l'événement shop.created.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ShopInput' }
+      responses:
+        '201': { description: Commerce créé, content: { application/json: { schema: { type: object, properties: { shop_id: { type: string, format: uuid }, status: { type: string, enum: [incomplete, active] }, series_prefix: { type: string, example: C01 } } } } } }
+  /sync/push:
+    post:
+      summary: Envoyer un lot d'événements (idempotent)
+      description: |
+        Au plus 200 événements, triés par device_seq croissant. Un événement déjà reçu
+        est accusé avec status=duplicate, sans effet. Le téléphone ne retire de son outbox
+        que les événements accusés (applied, duplicate, flagged). Un trou de séquence
+        renvoie 409 et suspend l'appareil côté serveur.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [device_id, events]
+              properties:
+                device_id: { type: string, format: uuid }
+                events:
+                  type: array
+                  maxItems: 200
+                  items: { $ref: '#/components/schemas/Event' }
+      responses:
+        '200':
+          description: Accusés
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  acks:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        event_id: { type: string, format: uuid }
+                        status: { type: string, enum: [applied, duplicate, flagged, rejected] }
+                        reason: { type: string }
+                  server_time: { type: string, format: date-time }
+        '409': { description: Trou de séquence ou chaîne d'empreintes invalide, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /sync/pull:
+    get:
+      summary: Recevoir les changements du commerce depuis un curseur
+      parameters:
+        - { name: cursor, in: query, required: false, schema: { type: string } }
+        - { name: limit, in: query, required: false, schema: { type: integer, default: 500, maximum: 1000 } }
+      responses:
+        '200':
+          description: Page de changements
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  changes:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        entity: { type: string, enum: [shop, plan, membership, device, category, product, discount, customer, loyalty_settings, alert, cash_session, sale] }
+                        id: { type: string }
+                        op: { type: string, enum: [upsert, deactivate] }
+                        data: { type: object }
+                  next_cursor: { type: string }
+                  has_more: { type: boolean }
+  /payments/mobile-money:
+    post:
+      summary: Demander un paiement USSD push (phase 5)
+      description: Kolo ne transmet que le MSISDN et le montant ; le client saisit son PIN chez l'opérateur.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [payment_id, sale_id, msisdn, amount]
+              properties:
+                payment_id: { type: string, format: uuid, description: clé d'idempotence }
+                sale_id: { type: string, format: uuid }
+                msisdn: { type: string }
+                amount: { type: integer, minimum: 1 }
+      responses:
+        '202': { description: Demande transmise à l'opérateur, content: { application/json: { schema: { $ref: '#/components/schemas/PaymentStatus' } } } }
+        '503': { description: Opérateur indisponible ; proposer espèces ou crédit, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /payments/{payment_id}:
+    get:
+      summary: Suivre le statut d'un paiement mobile money
+      parameters:
+        - { name: payment_id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Statut, content: { application/json: { schema: { $ref: '#/components/schemas/PaymentStatus' } } } }
+  /exports:
+    post:
+      summary: Demander l'export complet des données du commerce (propriétaire)
+      responses:
+        '202': { description: Export préparé en tâche de fond ; lien envoyé par e-mail, content: { application/json: { schema: { type: object, properties: { export_id: { type: string, format: uuid } } } } } }
+components:
+  securitySchemes:
+    deviceToken:
+      type: http
+      scheme: bearer
+      description: Jeton Sanctum lié à un appareil et à un commerce.
+  schemas:
+    DeviceInfo:
+      type: object
+      required: [device_id, platform, app_version]
+      properties:
+        device_id: { type: string, format: uuid }
+        platform: { type: string, enum: [android, ios] }
+        app_version: { type: string }
+        label: { type: string }
+
+    Session:
+      type: object
+      properties:
+        token: { type: string }
+        user: { type: object, properties: { id: { type: string }, name: { type: string } } }
+        memberships:
+          type: array
+          items: { type: object, properties: { shop_id: { type: string }, role: { type: string, enum: [owner, manager, cashier] } } }
+    ShopInput:
+      type: object
+      required: [shop_id, name, sector, locale]
+      properties:
+        shop_id: { type: string, format: uuid }
+        name: { type: string, maxLength: 120 }
+        address: { type: string }
+        rccm: { type: string }
+        niu: { type: string }
+        sector: { type: string }
+        tax_regime: { type: string, enum: [liberatoire, simplifie, reel] }
+        locale: { type: string, enum: [fr, en] }
+    Event:
+      type: object
+      required: [event_id, shop_id, device_seq, type, occurred_at, user_id, payload, prev_hash, hash]
+      properties:
+        event_id: { type: string, format: uuid }
+        shop_id: { type: string, format: uuid }
+        device_seq: { type: integer, minimum: 1 }
+        type: { type: string, description: voir evenements-synchro.md }
+        occurred_at: { type: string, format: date-time }
+        user_id: { type: string, format: uuid }
+        session_id: { type: string, format: uuid }
+        payload: { type: object }
+        prev_hash: { type: string, pattern: '^[0-9a-f]{64}$' }
+        hash: { type: string, pattern: '^[0-9a-f]{64}$' }
+    PaymentStatus:
+      type: object
+      properties:
+        payment_id: { type: string, format: uuid }
+        status: { type: string, enum: [pending, confirmed, failed, expired, refunded] }
+        operator_ref: { type: string }
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code: { type: string, example: code_expired }
+        message: { type: string }
+        field: { type: string }

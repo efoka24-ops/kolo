@@ -1,0 +1,30 @@
+{% extends 'base.html.twig' %}
+{% block body %}
+<header class="top">
+    <div class="wrap top-in">
+        <a class="logo" href="{{ prefix ?: '/' }}" aria-label="Kolo">{% include 'site/_mark.html.twig' %}<span>kolo</span></a>
+        <nav class="nav">
+            <a href="{{ prefix ?: '' }}/#fonctions">{{ t.nav.features }}</a>
+            <a href="{{ prefix ?: '' }}/#hors-ligne">{{ t.nav.offline }}</a>
+            <a href="{{ prefix }}/{{ locale == 'en' ? 'pricing' : 'tarifs' }}">{{ t.nav.pricing }}</a>
+            <a href="{{ prefix ?: '' }}/#questions">{{ t.nav.faq }}</a>
+        </nav>
+        <a class="btn btn-dark" href="#telecharger">{{ t.nav.download }}</a>
+    </div>
+</header>
+<main>
+{% block main %}{% endblock %}
+</main>
+<footer class="foot">
+    <div class="wrap foot-in">
+        <p><strong class="logo-text">kolo</strong> · {{ t.nav.by }} · © {{ year }}</p>
+        <nav>
+            <a href="{{ prefix }}/aide">{{ t.nav.help }}</a>
+            <a href="{{ prefix }}/conditions">{{ t.nav.terms }}</a>
+            <a href="{{ prefix }}/confidentialite">{{ t.nav.privacy }}</a>
+            <a href="{{ prefix }}/contact">{{ t.nav.contact }}</a>
+            <a href="{{ locale == 'en' ? '/' : '/en' }}" hreflang="{{ locale == 'en' ? 'fr' : 'en' }}">{{ t.nav.switch }}</a>
+        </nav>
+    </div>
+</footer>
+{% endblock %}

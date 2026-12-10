@@ -1,0 +1,9 @@
+{% extends 'site/layout.html.twig' %}
+{% block title %}{{ t.nav.pricing }} · Kolo{% endblock %}
+{% block main %}
+{% include 'site/_plans.html.twig' %}
+<section class="sec"><div class="wrap narrow">
+    <h2>{{ t.faq.title }}</h2>
+    {% for q in t.faq.items|slice(0, 2) %}<details class="faq" open><summary>{{ q[0] }}</summary><p>{{ q[1] }}</p></details>{% endfor %}
+</div></section>
+{% endblock %}

@@ -1,0 +1,6 @@
+{% extends 'emails/_layout.html.twig' %}
+{% block content %}
+<p style="font-size:13px;color:#5B6B62;margin:0 0 6px">{{ shop_name }}</p>
+<p style="font-size:16px;font-weight:bold;margin:0 0 14px">{{ message }}</p>
+<p style="font-size:13px;color:#5B6B62">{{ locale == 'en' ? 'Details are in the Kolo app, under Alerts.' : 'Le détail est dans l’application Kolo, rubrique Alertes.' }}</p>
+{% endblock %}

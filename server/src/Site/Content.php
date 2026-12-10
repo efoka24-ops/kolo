@@ -1,0 +1,161 @@
+<?php
+
+namespace App\Site;
+
+/**
+ * Textes du site public (FR, EN). Ton Kolo : phrases courtes, tutoiement, chiffres d'abord.
+ * Décisions appliquées : pas de code par SMS (tout par e-mail), paiement mobile « TRU GROUP Money ».
+ */
+final class Content
+{
+    public static function get(string $locale): array
+    {
+        return 'en' === $locale ? self::en() : self::fr();
+    }
+
+    private static function fr(): array
+    {
+        return [
+            'nav' => ['features' => 'Fonctions', 'offline' => 'Sans Internet', 'pricing' => 'Tarifs', 'faq' => 'Questions', 'download' => 'Télécharger', 'help' => 'Aide', 'terms' => 'Conditions', 'privacy' => 'Confidentialité', 'contact' => 'Contact', 'switch' => 'English', 'by' => 'une solution TRU GROUP'],
+            'meta' => ['title' => 'Kolo · la caisse de ta boutique, dans ton téléphone', 'description' => 'Vends, rends la monnaie, suis ton stock et tes crédits clients. Kolo marche même sans réseau, et tu commences gratuitement.'],
+            'hero' => [
+                'kicker' => 'Pour les boutiques, épiceries, salons et commerces du Cameroun',
+                'title' => 'La caisse de ta boutique,', 'title_accent' => 'dans ton téléphone.',
+                'lead' => 'Vends, rends la monnaie, suis ton stock et tes crédits clients. Kolo marche même sans réseau, et tu commences gratuitement.',
+                'play_small' => 'Disponible sur', 'play' => 'Google Play', 'ios_small' => 'iPhone', 'ios' => 'Bientôt',
+                'points' => ['Marche sans Internet', 'Gratuit pour commencer', 'Paiement TRU GROUP Money'],
+                'phone' => ['shop' => 'Épicerie Bello', 'ca' => "Chiffre d'affaires du jour", 'amount' => '128 500 F', 'sub' => '47 ventes · panier moyen 2 734 F', 'new' => 'Nouvelle vente →', 'low' => '3 produits sous le seuil', 'change' => 'Rendu à donner', 'change_amount' => '5 000 F', 'change_sub' => '1 × 5 000'],
+            ],
+            'compare' => [
+                ['title' => 'Avec le cahier', 'text' => "Les calculs se font de tête, le stock se découvre vide, les crédits s'oublient, et le soir personne ne sait pourquoi la caisse ne tombe pas juste."],
+                ['title' => 'Avec Kolo', 'text' => "Chaque vente est enregistrée, le rendu se calcule tout seul, le stock prévient avant la rupture, et la clôture dit exactement combien il manque ou il reste."],
+            ],
+            'features' => [
+                'kicker' => 'Ce que fait Kolo', 'title' => "Tout ce qu'il faut pour tenir ta boutique.",
+                'items' => [
+                    ['c' => '#0B5D3B', 't' => 'Vendre en quelques secondes', 'd' => 'Grille de produits, recherche ou scan du code-barres. Le total s’affiche en direct.'],
+                    ['c' => '#E8A33D', 't' => 'La monnaie calculée pour toi', 'd' => 'Tu saisis ce que le client donne, Kolo t’affiche le rendu, billet par billet.'],
+                    ['c' => '#14804F', 't' => 'Espèces, TRU GROUP Money ou crédit', 'd' => 'Le client paie comme il veut, même en deux fois sur le même panier.'],
+                    ['c' => '#3FAE7A', 't' => 'Les crédits clients sous contrôle', 'd' => 'Un plafond par client, la liste de qui te doit, et la relance prête sur WhatsApp.'],
+                    ['c' => '#2F6FA3', 't' => 'Le stock qui te prévient', 'd' => 'Alertes avant la rupture et avant la péremption. Historique de chaque mouvement.'],
+                    ['c' => '#14201A', 't' => 'Une clôture sans dispute', 'd' => 'Kolo calcule ce qui devrait être dans le tiroir. L’écart est clair, personne n’est accusé.'],
+                ],
+            ],
+            'offline' => [
+                'kicker' => 'Sans réseau ? Aucun problème', 'title' => 'La caisse continue, même quand le réseau s’arrête.',
+                'text' => 'Tu vends en espèces ou à crédit, tu imprimes, tu clôtures. Tout est gardé sur ton téléphone et part tout seul dès que la connexion revient. Si rien n’est sauvegardé depuis 24 h, Kolo te prévient.',
+                'rows' => [['Ventes en espèces et à crédit', 'Hors ligne'], ['Stock et clôture de caisse', 'Hors ligne'], ['Paiement TRU GROUP Money', 'Avec Internet'], ['Sauvegarde', 'Automatique au retour du réseau']],
+            ],
+            'steps' => [
+                'kicker' => 'Démarrer', 'title' => 'Prêt à vendre en 15 minutes.',
+                'items' => [
+                    ['Télécharge Kolo', 'Sur Google Play, gratuitement.'],
+                    ['Crée ta boutique', 'Ton nom, ton numéro, ton e-mail, et c’est parti. RCCM et NIU peuvent attendre.'],
+                    ['Ajoute tes produits', 'Un par un, ou d’un coup depuis un fichier Excel.'],
+                    ['Fais ta première vente', 'Ouvre la caisse, encaisse, envoie le reçu sur WhatsApp.'],
+                ],
+            ],
+            'pricing' => [
+                'kicker' => 'Tarifs', 'title' => 'Commence gratuitement. Grandis quand tu veux.', 'free' => 'Gratuit', 'month' => '/ mois', 'popular' => 'Le plus choisi',
+                'shops' => '%s commerce|%s commerces', 'many_shops' => 'Plusieurs commerces', 'products' => "Jusqu'à %s produits", 'unlimited_products' => 'Produits illimités',
+                'cashiers' => '%s caissier|%s caissiers', 'unlimited_cashiers' => 'Caissiers illimités', 'basic' => 'Ventes, caisse, crédit clients · Tableau du jour', 'advanced' => 'Rapports avancés et marge', 'pdf' => 'Exports PDF',
+                'note' => 'Paiement par TRU GROUP Money · sans engagement · tes données restent à toi.',
+            ],
+            'faq' => [
+                'title' => 'Questions fréquentes',
+                'items' => [
+                    ['Kolo est-il vraiment gratuit ?', 'Oui. Le palier Basique est gratuit, sans limite de durée : 1 commerce, jusqu’à 50 produits, ventes, caisse et crédit clients. Tu passes au Standard seulement si tu en as besoin.'],
+                    ['Il faut Internet pour vendre ?', 'Non. Ventes, stock et clôture marchent sans réseau. Internet sert à sauvegarder, à synchroniser plusieurs téléphones et au paiement TRU GROUP Money.'],
+                    ['Mon téléphone est simple, ça marche ?', 'Kolo est fait pour les téléphones Android d’entrée de gamme (Android 8 et plus, 2 Go de mémoire). L’application est légère et économe en données.'],
+                    ['Mes caissiers peuvent-ils tricher ?', 'Chaque caissier a son code PIN. Chaque vente, annulation et mouvement de caisse est enregistré avec son auteur et ne peut pas être effacé. À la clôture, l’écart est calculé : tu vois les faits, tu décides.'],
+                    ['Et si je change d’application ?', 'Tes données sont à toi. Tu peux exporter tout ton commerce (produits, ventes, clients) à tout moment, en fichier Excel.'],
+                ],
+            ],
+            'cta' => ['title' => 'Ta boutique mérite mieux qu’un cahier.', 'text' => 'Télécharge Kolo et fais ta première vente aujourd’hui.'],
+            'contact' => [
+                'title' => 'Nous écrire', 'lead' => 'Une question, un souci, une idée ? L’équipe TRU GROUP te répond par e-mail.',
+                'name' => 'Ton nom', 'email' => 'Ton e-mail', 'phone' => 'Ton téléphone (facultatif)', 'message' => 'Ton message', 'send' => 'Envoyer',
+                'sent' => 'Message reçu. On te répond par e-mail, en général sous 48 h.', 'limit' => 'Trop de messages envoyés. Réessaie dans une heure.',
+                'errors' => ['name' => 'Indique ton nom.', 'email' => 'Adresse e-mail invalide.', 'phone' => 'Numéro invalide.', 'message' => 'Écris ton message (10 caractères au moins).'],
+            ],
+            'reset' => [
+                'title' => 'Choisir un nouveau mot de passe', 'password' => 'Nouveau mot de passe (8 caractères au moins)', 'confirm' => 'Répète le mot de passe', 'save' => 'Enregistrer',
+                'done' => 'Mot de passe changé. Reconnecte-toi dans l’application Kolo.', 'invalid' => 'Ce lien a expiré ou a déjà servi. Redemande un lien depuis l’application.',
+                'mismatch' => 'Les deux mots de passe ne sont pas identiques.', 'short' => 'Le mot de passe doit contenir au moins 8 caractères.',
+            ],
+        ];
+    }
+
+    private static function en(): array
+    {
+        return [
+            'nav' => ['features' => 'Features', 'offline' => 'Offline', 'pricing' => 'Pricing', 'faq' => 'Questions', 'download' => 'Download', 'help' => 'Help', 'terms' => 'Terms', 'privacy' => 'Privacy', 'contact' => 'Contact', 'switch' => 'Français', 'by' => 'a TRU GROUP solution'],
+            'meta' => ['title' => 'Kolo · your shop’s till, in your phone', 'description' => 'Sell, give change, track your stock and customer credit. Kolo works even without network, and you start for free.'],
+            'hero' => [
+                'kicker' => 'For shops, grocery stores, salons and businesses in Cameroon',
+                'title' => 'Your shop’s till,', 'title_accent' => 'in your phone.',
+                'lead' => 'Sell, give change, track your stock and customer credit. Kolo works even without network, and you start for free.',
+                'play_small' => 'Get it on', 'play' => 'Google Play', 'ios_small' => 'iPhone', 'ios' => 'Soon',
+                'points' => ['Works offline', 'Free to start', 'TRU GROUP Money payments'],
+                'phone' => ['shop' => 'Bello Grocery', 'ca' => 'Today’s sales', 'amount' => '128 500 F', 'sub' => '47 sales · average basket 2 734 F', 'new' => 'New sale →', 'low' => '3 products below threshold', 'change' => 'Change to give', 'change_amount' => '5 000 F', 'change_sub' => '1 × 5 000'],
+            ],
+            'compare' => [
+                ['title' => 'With a notebook', 'text' => 'Sums are done in your head, stock runs out by surprise, credit is forgotten, and at night nobody knows why the till doesn’t add up.'],
+                ['title' => 'With Kolo', 'text' => 'Every sale is recorded, change is computed for you, stock warns you before it runs out, and closing tells you exactly what is missing or extra.'],
+            ],
+            'features' => [
+                'kicker' => 'What Kolo does', 'title' => 'Everything you need to run your shop.',
+                'items' => [
+                    ['c' => '#0B5D3B', 't' => 'Sell in seconds', 'd' => 'Product grid, search or barcode scan. The total shows live.'],
+                    ['c' => '#E8A33D', 't' => 'Change computed for you', 'd' => 'Enter what the customer hands over, Kolo shows the change, note by note.'],
+                    ['c' => '#14804F', 't' => 'Cash, TRU GROUP Money or credit', 'd' => 'Customers pay how they like, even split on the same basket.'],
+                    ['c' => '#3FAE7A', 't' => 'Customer credit under control', 'd' => 'A limit per customer, the list of who owes you, and a WhatsApp reminder ready to send.'],
+                    ['c' => '#2F6FA3', 't' => 'Stock that warns you', 'd' => 'Alerts before running out and before expiry. History of every movement.'],
+                    ['c' => '#14201A', 't' => 'Closing without arguments', 'd' => 'Kolo computes what should be in the drawer. The gap is clear, nobody is accused.'],
+                ],
+            ],
+            'offline' => [
+                'kicker' => 'No network? No problem', 'title' => 'The till keeps going, even when the network stops.',
+                'text' => 'You sell in cash or on credit, print, and close. Everything is kept on your phone and sent automatically when the connection is back. If nothing has been backed up for 24 h, Kolo warns you.',
+                'rows' => [['Cash and credit sales', 'Offline'], ['Stock and till closing', 'Offline'], ['TRU GROUP Money payment', 'Online'], ['Backup', 'Automatic when network returns']],
+            ],
+            'steps' => [
+                'kicker' => 'Get started', 'title' => 'Ready to sell in 15 minutes.',
+                'items' => [
+                    ['Download Kolo', 'On Google Play, for free.'],
+                    ['Create your shop', 'Your name, your number, your e-mail, and you’re set. RCCM and NIU can wait.'],
+                    ['Add your products', 'One by one, or all at once from an Excel file.'],
+                    ['Make your first sale', 'Open the till, take payment, send the receipt on WhatsApp.'],
+                ],
+            ],
+            'pricing' => [
+                'kicker' => 'Pricing', 'title' => 'Start free. Grow when you want.', 'free' => 'Free', 'month' => '/ month', 'popular' => 'Most chosen',
+                'shops' => '%s shop|%s shops', 'many_shops' => 'Several shops', 'products' => 'Up to %s products', 'unlimited_products' => 'Unlimited products',
+                'cashiers' => '%s cashier|%s cashiers', 'unlimited_cashiers' => 'Unlimited cashiers', 'basic' => 'Sales, till, customer credit · Daily dashboard', 'advanced' => 'Advanced reports and margin', 'pdf' => 'PDF exports',
+                'note' => 'Pay with TRU GROUP Money · no commitment · your data stays yours.',
+            ],
+            'faq' => [
+                'title' => 'Frequently asked questions',
+                'items' => [
+                    ['Is Kolo really free?', 'Yes. The Basic tier is free with no time limit: 1 shop, up to 50 products, sales, till and customer credit. Move to Standard only when you need it.'],
+                    ['Do I need Internet to sell?', 'No. Sales, stock and closing work offline. Internet is used for backup, syncing several phones and TRU GROUP Money payments.'],
+                    ['My phone is basic, will it work?', 'Kolo is built for entry-level Android phones (Android 8+, 2 GB RAM). The app is light and saves data.'],
+                    ['Can my cashiers cheat?', 'Each cashier has a PIN. Every sale, cancellation and cash movement is recorded with its author and cannot be erased. At closing the gap is computed: you see the facts, you decide.'],
+                    ['What if I switch apps?', 'Your data is yours. You can export your whole shop (products, sales, customers) at any time as an Excel file.'],
+                ],
+            ],
+            'cta' => ['title' => 'Your shop deserves better than a notebook.', 'text' => 'Download Kolo and make your first sale today.'],
+            'contact' => [
+                'title' => 'Write to us', 'lead' => 'A question, a problem, an idea? The TRU GROUP team answers by e-mail.',
+                'name' => 'Your name', 'email' => 'Your e-mail', 'phone' => 'Your phone (optional)', 'message' => 'Your message', 'send' => 'Send',
+                'sent' => 'Message received. We usually answer by e-mail within 48 h.', 'limit' => 'Too many messages sent. Try again in an hour.',
+                'errors' => ['name' => 'Enter your name.', 'email' => 'Invalid e-mail address.', 'phone' => 'Invalid number.', 'message' => 'Write your message (at least 10 characters).'],
+            ],
+            'reset' => [
+                'title' => 'Choose a new password', 'password' => 'New password (at least 8 characters)', 'confirm' => 'Repeat the password', 'save' => 'Save',
+                'done' => 'Password changed. Sign in again in the Kolo app.', 'invalid' => 'This link has expired or was already used. Request a new link from the app.',
+                'mismatch' => 'The two passwords do not match.', 'short' => 'The password must be at least 8 characters long.',
+            ],
+        ];
+    }
+}

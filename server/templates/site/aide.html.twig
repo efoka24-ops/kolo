@@ -1,0 +1,39 @@
+{% extends 'site/layout.html.twig' %}
+{% block title %}{{ t.nav.help }} · Kolo{% endblock %}
+{% block main %}
+<section class="sec"><div class="wrap narrow prose">
+{% if locale == 'en' %}
+    <h1 class="h-page">Help</h1>
+    <h2>Getting started</h2>
+    <ol>
+        <li><strong>Install Kolo</strong> from Google Play (Android 8 or later).</li>
+        <li><strong>Create your account</strong>: name, phone number, e-mail and password. A confirmation code shows on screen: tap “Continue”.</li>
+        <li><strong>Create your shop</strong>: name, business type, address. RCCM and NIU can be added later.</li>
+        <li><strong>Add your products</strong>: name, price, stock. Scan the barcode if there is one.</li>
+        <li><strong>Open the till</strong> with your starting cash, then sell.</li>
+    </ol>
+    <h2>Questions</h2>
+    {% for q in t.faq.items %}<details class="faq"><summary>{{ q[0] }}</summary><p>{{ q[1] }}</p></details>{% endfor %}
+    <details class="faq"><summary>I forgot my password</summary><p>In the app, tap “Forgot password”. A link valid for 30 minutes is sent to your account’s e-mail.</p></details>
+    <details class="faq"><summary>How do I add a cashier?</summary><p>In Settings › Team, add the person with their phone number. An activation code shows on your phone: give it to them in person. The cashier types it on their phone, then chooses a PIN.</p></details>
+    <details class="faq"><summary>My phone says “not backed up for 24 h”</summary><p>Your sales are safe on the phone. Connect to the Internet (mobile data or Wi-Fi): backup starts by itself.</p></details>
+    <p>Still stuck? <a href="/en/contact">Write to us</a>.</p>
+{% else %}
+    <h1 class="h-page">Aide</h1>
+    <h2>Démarrer</h2>
+    <ol>
+        <li><strong>Installe Kolo</strong> depuis Google Play (Android 8 ou plus).</li>
+        <li><strong>Crée ton compte</strong> : nom, numéro, e-mail et mot de passe. Un code de confirmation s’affiche à l’écran : appuie sur « Continuer ».</li>
+        <li><strong>Crée ta boutique</strong> : nom, activité, adresse. RCCM et NIU peuvent attendre.</li>
+        <li><strong>Ajoute tes produits</strong> : nom, prix, stock. Scanne le code-barres s’il y en a un.</li>
+        <li><strong>Ouvre la caisse</strong> avec ton fond de caisse, puis vends.</li>
+    </ol>
+    <h2>Questions</h2>
+    {% for q in t.faq.items %}<details class="faq"><summary>{{ q[0] }}</summary><p>{{ q[1] }}</p></details>{% endfor %}
+    <details class="faq"><summary>J’ai oublié mon mot de passe</summary><p>Dans l’application, appuie sur « Mot de passe oublié ». Un lien valable 30 minutes part vers l’e-mail de ton compte.</p></details>
+    <details class="faq"><summary>Comment ajouter un caissier ?</summary><p>Dans Paramètres › Équipe, ajoute la personne avec son numéro. Un code d’activation s’affiche sur ton téléphone : donne-le-lui sur place. Le caissier le saisit sur son téléphone, puis choisit son code PIN.</p></details>
+    <details class="faq"><summary>Mon téléphone dit « pas de sauvegarde depuis 24 h »</summary><p>Tes ventes sont en sécurité sur le téléphone. Connecte-toi à Internet (données mobiles ou Wi-Fi) : la sauvegarde part toute seule.</p></details>
+    <p>Toujours bloqué ? <a href="/contact">Écris-nous</a>.</p>
+{% endif %}
+</div></section>
+{% endblock %}

@@ -1,0 +1,12 @@
+<div class="stores" id="telecharger">
+    <a class="store store-play{{ light is defined and light ? ' store-gold' : '' }}" href="https://play.google.com/store/apps/details?id=cm.trugroup.kolo" rel="noopener">
+        <svg width="18" height="20" viewBox="0 0 18 20" aria-hidden="true"><path d="M1 1l16 9-16 9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+        <span><small>{{ t.hero.play_small }}</small>{{ t.hero.play }}</span>
+    </a>
+    {% if not (light is defined and light) %}
+    <span class="store store-ios" aria-disabled="true">
+        <svg width="14" height="20" viewBox="0 0 14 20" aria-hidden="true"><rect x="1" y="1" width="12" height="18" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="7" cy="16" r="1" fill="currentColor"/></svg>
+        <span><small>{{ t.hero.ios_small }}</small>{{ t.hero.ios }}</span>
+    </span>
+    {% endif %}
+</div>

@@ -1,0 +1,89 @@
+{% extends 'site/layout.html.twig' %}
+{% block main %}
+<section class="hero">
+    <div class="wrap hero-in">
+        <div>
+            <p class="pill">{{ t.hero.kicker }}</p>
+            <h1>{{ t.hero.title }} <em>{{ t.hero.title_accent }}</em></h1>
+            <p class="lead">{{ t.hero.lead }}</p>
+            {% include 'site/_stores.html.twig' %}
+            <ul class="points">
+                {% for p in t.hero.points %}<li class="dot{{ loop.index }}">{{ p }}</li>{% endfor %}
+            </ul>
+        </div>
+        <div class="phone-zone" aria-hidden="true">
+            <div class="phone">
+                <p class="ph-shop">{{ t.hero.phone.shop }}</p>
+                <div class="ph-ca"><small>{{ t.hero.phone.ca }}</small><strong>{{ t.hero.phone.amount }}</strong><small>{{ t.hero.phone.sub }}</small></div>
+                <div class="ph-new">{{ t.hero.phone.new }}</div>
+                <dl class="ph-lines"><dt>Riz 1 kg × 22</dt><dd>44 000 F</dd><dt>Huile 1 L × 15</dt><dd>22 500 F</dd><dt>Sucre 1 kg × 18</dt><dd>16 200 F</dd></dl>
+                <p class="ph-low">{{ t.hero.phone.low }}</p>
+            </div>
+            <div class="change-card"><small>{{ t.hero.phone.change }}</small><strong>{{ t.hero.phone.change_amount }}</strong><small>{{ t.hero.phone.change_sub }}</small></div>
+        </div>
+    </div>
+</section>
+
+<section class="sec">
+    <div class="wrap compare">
+        {% for c in t.compare %}
+        <article class="cmp cmp{{ loop.index }}"><h3>{{ c.title }}</h3><p>{{ c.text }}</p></article>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="sec sec-soft" id="fonctions">
+    <div class="wrap">
+        <p class="kicker">{{ t.features.kicker }}</p>
+        <h2>{{ t.features.title }}</h2>
+        <div class="grid3">
+            {% for f in t.features.items %}
+            <article class="card"><span class="sq" style="background:{{ f.c }}"></span><h3>{{ f.t }}</h3><p>{{ f.d }}</p></article>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="sec sec-green" id="hors-ligne">
+    <div class="wrap offline">
+        <div>
+            <p class="kicker">{{ t.offline.kicker }}</p>
+            <h2>{{ t.offline.title }}</h2>
+            <p>{{ t.offline.text }}</p>
+        </div>
+        <ul class="rows">
+            {% for r in t.offline.rows %}<li><span>{{ r[0] }}</span><b class="{{ loop.index <= 2 ? 'gold' : '' }}">{{ r[1] }}</b></li>{% endfor %}
+        </ul>
+    </div>
+</section>
+
+<section class="sec">
+    <div class="wrap narrow">
+        <p class="kicker">{{ t.steps.kicker }}</p>
+        <h2>{{ t.steps.title }}</h2>
+        <ol class="steps">
+            {% for s in t.steps.items %}<li><span class="n">{{ loop.index }}</span><h3>{{ s[0] }}</h3><p>{{ s[1] }}</p></li>{% endfor %}
+        </ol>
+    </div>
+</section>
+
+{% include 'site/_plans.html.twig' %}
+
+<section class="sec" id="questions">
+    <div class="wrap narrow">
+        <h2>{{ t.faq.title }}</h2>
+        {% for q in t.faq.items %}
+        <details class="faq"><summary>{{ q[0] }}</summary><p>{{ q[1] }}</p></details>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="sec">
+    <div class="wrap">
+        <div class="cta">
+            <div><h2>{{ t.cta.title }}</h2><p>{{ t.cta.text }}</p></div>
+            {% include 'site/_stores.html.twig' with {light: true} %}
+        </div>
+    </div>
+</section>
+{% endblock %}

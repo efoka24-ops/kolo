@@ -1,0 +1,5 @@
+{% extends 'emails/_layout.html.twig' %}
+{% block content %}
+{% if locale == 'en' %}<p>Hello {{ name }},</p><p>Your Kolo account is ready. Create your shop in the app and make your first sale today.</p><p>Need help? <a href="{{ public_url }}/en/aide" style="color:#14804F">{{ public_url }}/en/aide</a></p>
+{% else %}<p>Bonjour {{ name }},</p><p>Ton compte Kolo est prêt. Crée ta boutique dans l’application et fais ta première vente aujourd’hui.</p><p>Besoin d’aide ? <a href="{{ public_url }}/aide" style="color:#14804F">{{ public_url }}/aide</a></p>{% endif %}
+{% endblock %}

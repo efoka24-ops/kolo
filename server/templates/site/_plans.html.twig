@@ -1,0 +1,25 @@
+<section class="sec sec-soft" id="tarifs">
+    <div class="wrap">
+        <p class="kicker">{{ t.pricing.kicker }}</p>
+        <h2>{{ t.pricing.title }}</h2>
+        <div class="plans">
+            {% for p in plans %}
+            {% set featured = p.code == 'standard' %}
+            <article class="plan{{ featured ? ' plan-featured' : '' }}">
+                <header><h3>{{ p.name }}</h3>{% if featured %}<span class="badge">{{ t.pricing.popular }}</span>{% endif %}</header>
+                <p class="price">{% if p.price_fcfa == 0 %}{{ t.pricing.free }}{% else %}{{ p.price_fcfa|number_format(0, ',', ' ') }} F <small>{{ t.pricing.month }}</small>{% endif %}</p>
+                <ul>
+                    {% set shops = t.pricing.shops|split('|') %}
+                    <li>{% if p.max_shops is null %}{{ t.pricing.many_shops }}{% else %}{{ (p.max_shops > 1 ? shops[1] : shops[0])|format(p.max_shops) }}{% endif %}</li>
+                    <li>{% if p.max_products is null %}{{ t.pricing.unlimited_products }}{% else %}{{ t.pricing.products|format(p.max_products|number_format(0, ',', ' ')) }}{% endif %}</li>
+                    {% set cashiers = t.pricing.cashiers|split('|') %}
+                    <li>{% if p.max_cashiers is null %}{{ t.pricing.unlimited_cashiers }}{% else %}{{ (p.max_cashiers > 1 ? cashiers[1] : cashiers[0])|format(p.max_cashiers) }}{% endif %}</li>
+                    <li>{{ p.report_level == 'basic' ? t.pricing.basic : t.pricing.advanced }}</li>
+                    {% if p.pdf_reports %}<li>{{ t.pricing.pdf }}</li>{% endif %}
+                </ul>
+            </article>
+            {% endfor %}
+        </div>
+        <p class="note">{{ t.pricing.note }}</p>
+    </div>
+</section>

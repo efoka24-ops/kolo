@@ -1,0 +1,37 @@
+<?php
+
+namespace App\Sync;
+
+/** Matrice des droits (spec, annexe A), appliquée aussi côté serveur (FR-009, constitution V). */
+final class RoleMatrix
+{
+    private const ALL = ['owner', 'manager', 'cashier'];
+    private const MANAGERS = ['owner', 'manager'];
+
+    private const RULES = [
+        'shop.updated' => ['owner'],
+        'category.upserted' => self::MANAGERS,
+        'product.created' => self::MANAGERS,
+        'product.updated' => self::MANAGERS,
+        'product.deactivated' => self::MANAGERS,
+        'stock.adjusted' => self::MANAGERS,
+        'cash_session.opened' => self::ALL,
+        'cash_movement.recorded' => self::ALL,
+        'cash_session.closed' => self::ALL,
+        'sale.validated' => self::ALL,
+        'customer.upserted' => self::ALL,
+        'customer.credit_limit_set' => self::MANAGERS,
+        'settings.updated' => self::MANAGERS,
+        'pin.failed' => self::ALL,
+    ];
+
+    public static function allows(string $eventType, ?string $role): bool
+    {
+        return null !== $role && in_array($role, self::RULES[$eventType] ?? [], true);
+    }
+
+    public static function knows(string $eventType): bool
+    {
+        return isset(self::RULES[$eventType]);
+    }
+}
