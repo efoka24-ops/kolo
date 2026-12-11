@@ -10,6 +10,7 @@ import '../features/sale/sale_screens.dart';
 import 'providers.dart';
 import 'session.dart';
 import 'shell.dart';
+import 'widgets/sync_widgets.dart';
 
 const _publicPaths = {'/bienvenue', '/inscription', '/connexion', '/confirmation', '/mot-de-passe'};
 
@@ -42,7 +43,7 @@ GoRouter buildRouter(Ref ref) {
       GoRoute(path: '/stock/nouveau', builder: (_, _) => const ProductFormScreen()),
       GoRoute(path: '/vendre/encaisser', builder: (_, _) => const CashPaymentScreen()),
       StatefulShellRoute.indexedStack(
-        builder: (context, state, shell) => KoloShell(shell: shell),
+        builder: (context, state, shell) => AutoSync(child: KoloShell(shell: shell)),
         branches: [
           StatefulShellBranch(routes: [GoRoute(path: '/jour', builder: (_, _) => const DashboardScreen())]),
           StatefulShellBranch(routes: [GoRoute(path: '/vendre', builder: (_, _) => const NewSaleScreen())]),

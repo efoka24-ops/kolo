@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api/api_client.dart';
 import '../core/db/database.dart';
 import '../core/events/event_store.dart';
+import '../core/sync/change_applier.dart';
 import '../core/sync/sync_engine.dart';
 import '../features/cash_session/cash_session_service.dart';
 import '../features/catalog/catalog_service.dart';
@@ -52,7 +53,8 @@ final apiClientProvider = Provider<ApiClient>((ref) {
 final syncEngineProvider = Provider<SyncEngine?>((ref) {
   final session = ref.watch(sessionProvider).value;
   if (session == null || !session.ready) return null;
-  return SyncEngine(ref.watch(databaseProvider), ApiSyncTransport(ref.watch(apiClientProvider)), deviceId: session.deviceId);
+  final db = ref.watch(databaseProvider);
+  return SyncEngine(db, ApiSyncTransport(ref.watch(apiClientProvider)), deviceId: session.deviceId, applyChange: ChangeApplier(db).call);
 });
 
 /// L'acteur courant pour écrire des événements (null si pas de commerce).

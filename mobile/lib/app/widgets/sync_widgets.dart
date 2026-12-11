@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -80,4 +82,36 @@ class StaleSyncBanner extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Synchro automatique : au démarrage puis toutes les minutes tant que l'application est ouverte.
+/// Hors ligne, l'échec est silencieux : les données restent sur le téléphone.
+class AutoSync extends ConsumerStatefulWidget {
+  const AutoSync({super.key, required this.child, this.every = const Duration(minutes: 1)});
+  final Widget child;
+  final Duration every;
+  @override
+  ConsumerState<AutoSync> createState() => _AutoSyncState();
+}
+
+class _AutoSyncState extends ConsumerState<AutoSync> {
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(widget.every, (_) => runSync(ref));
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) runSync(ref);
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
