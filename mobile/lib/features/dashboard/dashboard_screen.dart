@@ -103,6 +103,10 @@ class DashboardScreen extends ConsumerWidget {
                       ),
                     ),
                   const SizedBox(height: 12),
+                  if (openSession != null) ...[
+                    OutlinedButton.icon(onPressed: () => context.push('/caisse/mouvement'), icon: const Icon(Icons.swap_vert), label: const Text('Dépense ou apport')),
+                    const SizedBox(height: 8),
+                  ],
                   OutlinedButton.icon(
                     onPressed: () => context.push(openSession == null ? '/caisse/ouvrir' : '/caisse/cloturer'),
                     icon: Icon(openSession == null ? Icons.lock_open : Icons.lock_outline),

@@ -15,8 +15,9 @@ class CashSessionService {
   final KoloDatabase db;
   final EventStore events;
 
-  static const expenseReasons = ['achat_stock', 'transport', 'salaire', 'facture', 'autre'];
-  static const depositReasons = ['fond_complement', 'apport', 'autre'];
+  // Motifs de FR-033 ; « remboursement_credit » arrive avec le crédit client (phase 4).
+  static const expenseReasons = ['achat_fournisseur', 'depense_courante', 'autre'];
+  static const depositReasons = ['apport', 'autre'];
 
   Future<Map<String, Object?>?> openSession(String shopId, String userId) =>
       db.row("SELECT * FROM cash_sessions WHERE shop_id = ? AND user_id = ? AND status = 'open'", [shopId, userId]);
@@ -42,6 +43,8 @@ class CashSessionService {
     if (!allowed.contains(reason)) throw CashSessionError('Choisis un motif.');
     if (reason == 'autre' && (label == null || label.trim().isEmpty)) throw CashSessionError('Précise le motif.');
     if (amount <= 0) throw CashSessionError('Le montant doit être supérieur à 0.');
+    final status = await db.scalar('SELECT status FROM cash_sessions WHERE id = ?', [sessionId]);
+    if (status != 'open') throw CashSessionError('Cette caisse est clôturée : elle ne peut plus changer.');
     final id = events.newId();
     final now = events.now();
     await events.record(actor.withSession(sessionId), 'cash_movement.recorded',
@@ -70,6 +73,8 @@ class CashSessionService {
 
   Future<ClosingResult> close(Actor actor, String sessionId, {required int counted, bool confirmedGap = false}) async {
     if (counted < 0) throw CashSessionError('Le montant compté ne peut pas être négatif.');
+    final status = await db.scalar('SELECT status FROM cash_sessions WHERE id = ?', [sessionId]);
+    if (status != 'open') throw CashSessionError('Cette caisse est déjà clôturée.');
     final f = await figures(sessionId);
     final result = ClosingResult(f.theoretical, counted);
     if (result.needsConfirmation && !confirmedGap) {

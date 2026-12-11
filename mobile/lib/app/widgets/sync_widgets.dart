@@ -33,9 +33,10 @@ final syncStateProvider = FutureProvider<SyncState>((ref) async {
 /// Lance une synchro puis rafraîchit les écrans.
 Future<String?> runSync(WidgetRef ref) async {
   final engine = ref.read(syncEngineProvider);
+  final version = ref.read(dataVersionProvider.notifier);
   if (engine == null) return null;
   final r = await engine.run();
-  ref.read(dataVersionProvider.notifier).bump();
+  if (ref.context.mounted) version.bump();
   return r.ok ? null : r.error!.message;
 }
 

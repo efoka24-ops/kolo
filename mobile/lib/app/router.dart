@@ -40,6 +40,7 @@ GoRouter buildRouter(Ref ref) {
       GoRoute(path: '/commerce', builder: (_, _) => const ShopFormScreen()),
       GoRoute(path: '/caisse/ouvrir', builder: (_, _) => const OpenSessionScreen()),
       GoRoute(path: '/caisse/cloturer', builder: (_, _) => const ClosingScreen()),
+      GoRoute(path: '/caisse/mouvement', builder: (_, _) => const CashMovementScreen()),
       GoRoute(path: '/stock/nouveau', builder: (_, _) => const ProductFormScreen()),
       GoRoute(path: '/vendre/encaisser', builder: (_, _) => const CashPaymentScreen()),
       StatefulShellRoute.indexedStack(

@@ -9,6 +9,7 @@ import '../../app/widgets/kolo_widgets.dart';
 import '../../core/money/fcfa.dart';
 import 'cash_session_service.dart';
 import 'closing_calculator.dart';
+import 'closing_report_pdf.dart';
 
 final openSessionProvider = FutureProvider<Map<String, Object?>?>((ref) async {
   ref.watch(dataVersionProvider);
@@ -80,6 +81,7 @@ class _ClosingScreenState extends ConsumerState<ClosingScreen> {
   bool _busy = false;
   String? _error;
   ClosingResult? _done;
+  String? _closedId;
 
   Future<void> _close(String sessionId) async {
     setState(() {
@@ -90,7 +92,10 @@ class _ClosingScreenState extends ConsumerState<ClosingScreen> {
       final s = await ref.read(sessionProvider.future);
       final r = await ref.read(cashSessionServiceProvider).close(actorOf(s, sessionId: sessionId)!, sessionId, counted: parseAmount(_counted.text), confirmedGap: _confirm);
       ref.read(dataVersionProvider.notifier).bump();
-      setState(() => _done = r);
+      setState(() {
+        _closedId = sessionId;
+        _done = r;
+      });
     } on CashSessionError catch (e) {
       setState(() => _error = e.message);
     } finally {
@@ -104,7 +109,7 @@ class _ClosingScreenState extends ConsumerState<ClosingScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Clôture de caisse')),
       body: _done != null
-          ? _ClosedSummary(result: _done!)
+          ? _ClosedSummary(sessionId: _closedId!, result: _done!)
           : open.when(
               loading: () => const Center(child: CircularProgressIndicator()),
               error: (e, _) => Center(child: Text('$e')),
@@ -142,7 +147,12 @@ class _ClosingScreenState extends ConsumerState<ClosingScreen> {
                           ]),
                         ),
                       ),
-                      const SizedBox(height: 16),
+                      TextButton.icon(
+                        onPressed: () => context.push('/caisse/mouvement'),
+                        icon: const Icon(Icons.add),
+                        label: const Text('Dépense ou apport oublié'),
+                      ),
+                      const SizedBox(height: 8),
                       TextField(
                         controller: _counted,
                         keyboardType: TextInputType.number,
@@ -186,12 +196,19 @@ class _ClosingScreenState extends ConsumerState<ClosingScreen> {
   }
 }
 
-class _ClosedSummary extends StatelessWidget {
-  const _ClosedSummary({required this.result});
+class _ClosedSummary extends ConsumerWidget {
+  const _ClosedSummary({required this.sessionId, required this.result});
+  final String sessionId;
   final ClosingResult result;
 
+  Future<void> _sharePdf(WidgetRef ref) async {
+    final s = await ref.read(sessionProvider.future);
+    await shareClosingPdf(ref.read(databaseProvider), ref.read(cashSessionServiceProvider), sessionId,
+        shopName: s.shopName ?? 'Ma boutique', cashier: s.userName ?? '');
+  }
+
   @override
-  Widget build(BuildContext context) => Padding(
+  Widget build(BuildContext context, WidgetRef ref) => Padding(
         padding: const EdgeInsets.all(24),
         child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
           const Icon(Icons.check_circle, size: 64, color: KoloColors.green),
@@ -201,7 +218,89 @@ class _ClosedSummary extends StatelessWidget {
           Text('Attendu ${Fcfa.format(result.theoretical)} · compté ${Fcfa.format(result.counted)}', textAlign: TextAlign.center),
           Text(result.gap == 0 ? 'Écart : aucun.' : 'Écart : ${Fcfa.format(result.gap)}', style: KoloTheme.amount(18)),
           const SizedBox(height: 24),
+          OutlinedButton.icon(onPressed: () => _sharePdf(ref), icon: const Icon(Icons.picture_as_pdf_outlined), label: const Text('Partager le rapport PDF')),
+          const SizedBox(height: 8),
           FilledButton(onPressed: () => context.go('/jour'), child: const Text('Retour au tableau du jour')),
         ]),
       );
+}
+
+/// Dépense ou apport hors vente, motif obligatoire (FR-033).
+class CashMovementScreen extends ConsumerStatefulWidget {
+  const CashMovementScreen({super.key});
+  @override
+  ConsumerState<CashMovementScreen> createState() => _CashMovementScreenState();
+}
+
+class _CashMovementScreenState extends ConsumerState<CashMovementScreen> {
+  static const _labels = {'achat_fournisseur': 'Achat fournisseur', 'depense_courante': 'Dépense courante', 'apport': 'Apport', 'autre': 'Autre'};
+  final _amount = TextEditingController();
+  final _label = TextEditingController();
+  String _type = 'out';
+  String? _reason;
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _amount.dispose();
+    _label.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final s = await ref.read(sessionProvider.future);
+      final open = await ref.read(openSessionProvider.future);
+      if (open == null) throw CashSessionError('Ouvre d’abord la caisse.');
+      final id = open['id'] as String;
+      await ref.read(cashSessionServiceProvider).movement(actorOf(s, sessionId: id)!, id,
+          type: _type, reason: _reason ?? '', label: _label.text, amount: parseAmount(_amount.text));
+      ref.read(dataVersionProvider.notifier).bump();
+      if (mounted) context.pop();
+    } on CashSessionError catch (e) {
+      setState(() => _error = e.message);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final reasons = _type == 'out' ? CashSessionService.expenseReasons : CashSessionService.depositReasons;
+    return Scaffold(
+      appBar: AppBar(title: const Text('Dépense ou apport')),
+      body: ListView(padding: const EdgeInsets.all(20), children: [
+        SegmentedButton<String>(
+          segments: const [ButtonSegment(value: 'out', label: Text('Dépense')), ButtonSegment(value: 'in', label: Text('Apport'))],
+          selected: {_type},
+          onSelectionChanged: (v) => setState(() {
+            _type = v.first;
+            _reason = null;
+          }),
+        ),
+        const SizedBox(height: 16),
+        TextField(
+          controller: _amount,
+          keyboardType: TextInputType.number,
+          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+          style: KoloTheme.amount(26),
+          decoration: const InputDecoration(labelText: 'Montant', suffixText: 'F'),
+        ),
+        const SizedBox(height: 16),
+        Wrap(spacing: 8, children: [
+          for (final r in reasons) ChoiceChip(label: Text(_labels[r]!), selected: _reason == r, onSelected: (_) => setState(() => _reason = r)),
+        ]),
+        const SizedBox(height: 16),
+        TextField(controller: _label, decoration: InputDecoration(labelText: _reason == 'autre' ? 'Précise le motif' : 'Détail (facultatif)')),
+        ErrorNote(_error),
+        const SizedBox(height: 20),
+        BusyButton(label: 'Enregistrer', busy: _busy, onPressed: _save),
+      ]),
+    );
+  }
 }

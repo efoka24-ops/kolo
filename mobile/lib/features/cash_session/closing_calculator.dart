@@ -34,6 +34,6 @@ class ClosingResult {
   /// Écart en pourcentage du théorique (0 si théorique nul).
   double get gapPercent => theoretical == 0 ? 0 : gap * 100 / theoretical;
 
-  /// Au-delà de 2 % (ou 2 000 F), la personne doit confirmer son comptage avant de clôturer.
-  bool get needsConfirmation => gap != 0 && (gap.abs() >= 2000 || gapPercent.abs() >= 2);
+  /// Au-delà de 5 % du théorique (FR-035), la personne doit confirmer son comptage avant de clôturer.
+  bool get needsConfirmation => gap.abs() * 100 > theoretical.abs() * 5;
 }

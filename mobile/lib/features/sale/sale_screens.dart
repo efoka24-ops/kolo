@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../app/providers.dart';
 import '../../app/theme.dart';
@@ -10,6 +11,7 @@ import '../../core/money/fcfa.dart';
 import '../cash_session/cash_session_screens.dart';
 import '../catalog/catalog_screens.dart';
 import 'cart.dart';
+import 'receipt.dart';
 import 'sale_service.dart';
 
 /// Panier partagé entre l'écran de vente et l'encaissement.
@@ -33,12 +35,14 @@ class NewSaleScreen extends ConsumerStatefulWidget {
 
 class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
   String _search = '';
+  String? _categoryId;
 
   @override
   Widget build(BuildContext context) {
     final open = ref.watch(openSessionProvider);
     final cart = ref.watch(cartProvider);
     final products = ref.watch(productsProvider((_search, false)));
+    final categories = ref.watch(categoriesProvider).value ?? const [];
     return Scaffold(
       appBar: AppBar(title: const Text('Nouvelle vente')),
       body: open.when(
@@ -65,11 +69,30 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
                 onChanged: (v) => setState(() => _search = v),
               ),
             ),
+            if (categories.isNotEmpty)
+              SizedBox(
+                height: 44,
+                child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 16), children: [
+                  for (final c in <Map<String, Object?>?>[null, ...categories])
+                    Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: ChoiceChip(
+                        avatar: c == null ? null : CircleAvatar(backgroundColor: colorOf(c['color'])),
+                        showCheckmark: false,
+                        label: Text(c == null ? 'Tout' : c['name'] as String),
+                        selected: _categoryId == c?['id'],
+                        onSelected: (_) => setState(() => _categoryId = c?['id'] as String?),
+                      ),
+                    ),
+                ]),
+              ),
             Expanded(
               child: products.when(
                 loading: () => const Center(child: CircularProgressIndicator()),
                 error: (e, _) => Center(child: Text('$e')),
-                data: (list) => GridView.builder(
+                data: (all) {
+                  final list = _categoryId == null ? all : all.where((p) => p['category_id'] == _categoryId).toList();
+                  return GridView.builder(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 180, childAspectRatio: 0.95, crossAxisSpacing: 10, mainAxisSpacing: 10),
                   itemCount: list.length,
@@ -104,7 +127,8 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
                       ),
                     );
                   },
-                ),
+                );
+                },
               ),
             ),
             if (!cart.isEmpty) _CartBar(cart: cart),
@@ -126,6 +150,10 @@ class _CartBar extends ConsumerWidget {
         child: SafeArea(
           top: false,
           child: Column(mainAxisSize: MainAxisSize.min, children: [
+            ConstrainedBox(
+              // Un grand panier défile : la grille reste visible.
+              constraints: const BoxConstraints(maxHeight: 160),
+              child: ListView(shrinkWrap: true, children: [
             for (final l in cart.lines)
               Row(children: [
                 Expanded(child: Text('${l.name} × ${Qty.display(l.qtyMilli)}', overflow: TextOverflow.ellipsis)),
@@ -134,12 +162,19 @@ class _CartBar extends ConsumerWidget {
                   icon: const Icon(Icons.remove_circle_outline),
                   onPressed: () => ref.read(cartProvider.notifier).touch((c) => c.setQty(l.productId, l.qtyMilli - 1000)),
                 ),
+                IconButton(
+                  visualDensity: VisualDensity.compact,
+                  icon: const Icon(Icons.add_circle_outline),
+                  onPressed: () => ref.read(cartProvider.notifier).touch((c) => c.setQty(l.productId, l.qtyMilli + 1000)),
+                ),
                 Text(Fcfa.format(l.total)),
               ]),
+              ]),
+            ),
             const SizedBox(height: 8),
             FilledButton(
               onPressed: () => context.push('/vendre/encaisser'),
-              child: Text('Encaisser ${Fcfa.format(cart.total)}'),
+              child: Text('Encaisser · ${cart.itemCount} article${cart.itemCount > 1 ? 's' : ''} · ${Fcfa.format(cart.total)}'),
             ),
           ]),
         ),
@@ -181,6 +216,22 @@ class _CashPaymentScreenState extends ConsumerState<CashPaymentScreen> {
     }
   }
 
+  Future<void> _sendReceipt(String saleId) async {
+    final number = await showDialog<String>(context: context, builder: (_) => const _WhatsappDialog());
+    if (number == null) return;
+    final s = await ref.read(sessionProvider.future);
+    final text = await receiptText(ref.read(databaseProvider), saleId, shopName: s.shopName ?? 'Ma boutique', cashier: s.userName ?? '');
+    var opened = false;
+    try {
+      opened = await launchUrl(whatsappUri(number, text), mode: LaunchMode.externalApplication);
+    } on PlatformException {
+      opened = false;
+    }
+    if (!opened && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('WhatsApp ne s’est pas ouvert. La vente, elle, est bien enregistrée.')));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final cart = ref.watch(cartProvider);
@@ -199,6 +250,8 @@ class _CashPaymentScreenState extends ConsumerState<CashPaymentScreen> {
             Text(Fcfa.format(r.change), style: KoloTheme.amount(40, color: KoloColors.forest)),
             if (r.change > 0) Text(Fcfa.breakdownLabel(r.change), style: const TextStyle(color: KoloColors.muted)),
             const SizedBox(height: 24),
+            OutlinedButton.icon(onPressed: () => _sendReceipt(r.saleId), icon: const Icon(Icons.send_outlined), label: const Text('Envoyer le ticket par WhatsApp')),
+            const SizedBox(height: 8),
             FilledButton(onPressed: () => context.pop(), child: const Text('Nouvelle vente')),
           ]),
         ),
@@ -244,4 +297,42 @@ class _CashPaymentScreenState extends ConsumerState<CashPaymentScreen> {
       ]),
     );
   }
+}
+
+class _WhatsappDialog extends StatefulWidget {
+  const _WhatsappDialog();
+  @override
+  State<_WhatsappDialog> createState() => _WhatsappDialogState();
+}
+
+class _WhatsappDialogState extends State<_WhatsappDialog> {
+  final _number = TextEditingController();
+  String? _error;
+
+  @override
+  void dispose() {
+    _number.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+        title: const Text('Numéro WhatsApp du client'),
+        content: TextField(
+          controller: _number,
+          autofocus: true,
+          keyboardType: TextInputType.phone,
+          decoration: InputDecoration(hintText: '6 XX XX XX XX', errorText: _error),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Annuler')),
+          TextButton(
+            onPressed: () {
+              final n = whatsappNumber(_number.text);
+              n == null ? setState(() => _error = 'Vérifie le numéro.') : Navigator.pop(context, n);
+            },
+            child: const Text('Ouvrir WhatsApp'),
+          ),
+        ],
+      );
 }

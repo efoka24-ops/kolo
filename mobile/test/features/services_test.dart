@@ -5,11 +5,14 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kolo/core/db/database.dart';
 import 'package:kolo/core/events/event_store.dart';
+import 'package:kolo/core/money/fcfa.dart';
 import 'package:kolo/features/cash_session/cash_session_service.dart';
 import 'package:kolo/features/cash_session/closing_calculator.dart';
+import 'package:kolo/features/cash_session/closing_report_pdf.dart';
 import 'package:kolo/features/catalog/catalog_service.dart';
 import 'package:kolo/features/dashboard/dashboard_queries.dart';
 import 'package:kolo/features/sale/cart.dart';
+import 'package:kolo/features/sale/receipt.dart';
 import 'package:kolo/features/sale/sale_service.dart';
 
 // Identifiants fixes : le serveur rejoue ces événements (server/tests/Api/MobileContractTest.php).
@@ -57,7 +60,11 @@ void main() {
       const f = ClosingFigures(openingFloat: 10000, cashSales: 5000, deposits: 0, expenses: 0, creditRepaidCash: 0, mobileMoneySales: 20000, creditSales: 8000);
       expect(f.theoretical, 15000);
     });
-    test('petit écart sans confirmation', () => expect(ClosingResult(59000, 58900).needsConfirmation, isFalse));
+    test('confirmation seulement au-delà de 5 %', () {
+      expect(const ClosingResult(100000, 95000).needsConfirmation, isFalse);
+      expect(const ClosingResult(100000, 94999).needsConfirmation, isTrue);
+      expect(const ClosingResult(0, 500).needsConfirmation, isTrue);
+    });
   });
 
   group('catalogue', () {
@@ -84,7 +91,7 @@ void main() {
     test('dépense : motif obligatoire, précision pour « autre »', () async {
       final s = await cash.open(actor, 50000);
       await expectLater(cash.movement(actor, s, type: 'out', reason: 'autre', amount: 500), throwsA(isA<CashSessionError>()));
-      await cash.movement(actor, s, type: 'out', reason: 'transport', amount: 1500);
+      await cash.movement(actor, s, type: 'out', reason: 'depense_courante', amount: 1500);
       expect((await cash.figures(s)).theoretical, 48500);
     });
 
@@ -111,6 +118,40 @@ void main() {
       expect(r2.ticketNo, 'C01-000002');
       expect((await db.row('SELECT stock_milli FROM products WHERE id = ?', [p]))!['stock_milli'], -2000);
       expect((await cash.figures(s)).theoretical, 14500);
+    });
+
+    test('caisse clôturée : plus de mouvement ni de seconde clôture, rapport PDF produit', () async {
+      final s = await cash.open(actor, 10000);
+      await expectLater(closingReportPdf(db, cash, s, shopName: 'Test', cashier: 'Awa'), throwsA(isA<CashSessionError>()));
+      await cash.close(actor, s, counted: 10000);
+      await expectLater(cash.movement(actor, s, type: 'in', reason: 'apport', amount: 500), throwsA(isA<CashSessionError>()));
+      await expectLater(cash.close(actor, s, counted: 10000), throwsA(isA<CashSessionError>()));
+      final pdf = await closingReportPdf(db, cash, s, shopName: 'Épicerie Bello', cashier: 'Awa');
+      expect(String.fromCharCodes(pdf.take(4)), '%PDF');
+    });
+
+    test('ticket : commerce, NIU, articles, rendu ; crédit à régler', () async {
+      await db.insertRow('shops', {'id': shopId, 'name': 'Épicerie Bello', 'niu': 'M0123'});
+      final p = await catalog.createProduct(actor, name: 'Huile', salePrice: 1500);
+      final s = await cash.open(actor, 0);
+      final a = actor.withSession(s);
+      Cart one() => Cart()..add(productId: p, name: 'Huile', unitPrice: 1500);
+      final r = await sales.payCash(a, one(), seriesPrefix: 'C01', received: 2000);
+      final text = await receiptText(db, r.saleId, shopName: 'x', cashier: 'Awa');
+      for (final part in ['Épicerie Bello', 'NIU : M0123', 'C01-000001', 'Huile · 1 ×', 'TOTAL : ${Fcfa.format(1500)}', 'Rendu : 500 F', 'Caisse : Awa']) {
+        expect(text, contains(part));
+      }
+      expect(text, isNot(contains('à régler')));
+      await db.insertRow('customers', {'id': 'cli', 'shop_id': shopId, 'name': 'Mama', 'credit_limit': 5000, 'updated_at': 'x'});
+      final c = await sales.validate(a, one()..customerId = 'cli', seriesPrefix: 'C01', payments: [const PaymentInput('credit', 1500)]);
+      expect(await receiptText(db, c.saleId, shopName: 'x', cashier: 'Awa'), contains('Vente à crédit, à régler'));
+    });
+
+    test('numéro WhatsApp', () {
+      expect(whatsappNumber('6 99 11 22 33'), '237699112233');
+      expect(whatsappNumber('+237 699112233'), '237699112233');
+      expect(whatsappNumber('123'), isNull);
+      expect(whatsappUri('237699112233', 'a & b').queryParameters['text'], 'a & b');
     });
 
     test('vente à crédit : client nommé obligatoire, encours augmenté', () async {
