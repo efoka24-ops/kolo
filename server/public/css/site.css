@@ -1,3 +1,5 @@
+@font-face{font-family:"Bricolage Grotesque";src:url(/fonts/BricolageGrotesque.ttf) format("truetype");font-weight:200 800;font-display:swap}
+@font-face{font-family:"Instrument Sans";src:url(/fonts/InstrumentSans.ttf) format("truetype");font-weight:400 700;font-display:swap}
 /* Identité Kolo : #0B5D3B forêt, #14804F, #3FAE7A, #E8A33D or, #E8F4ED menthe, #14201A encre.
    Titres et montants : Bricolage Grotesque ; interface : Instrument Sans (repli système en attendant l'hébergement des polices). */
 :root{--forest:#0B5D3B;--green:#14804F;--leaf:#3FAE7A;--gold:#E8A33D;--mint:#E8F4ED;--ink:#14201A;--soft:#F4F6F4;--line:#E3E8E4;--muted:#5B6B62;
