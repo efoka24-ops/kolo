@@ -37,6 +37,20 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
   String _search = '';
   String? _categoryId;
 
+  Future<void> _scan() async {
+    final code = await context.push<String>('/scanner');
+    if (code == null) return;
+    final s = await ref.read(sessionProvider.future);
+    final p = await ref.read(catalogServiceProvider).byBarcode(s.shopId!, code);
+    if (!mounted) return;
+    if (p == null) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Aucun produit avec le code $code.')));
+      return;
+    }
+    ref.read(cartProvider.notifier).touch((c) => c.add(
+        productId: p['id'] as String, name: p['name'] as String, unitPrice: p['sale_price'] as int, unit: p['unit'] as String));
+  }
+
   @override
   Widget build(BuildContext context) {
     final open = ref.watch(openSessionProvider);
@@ -65,7 +79,11 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
               child: TextField(
-                decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'Rechercher un produit'),
+                decoration: InputDecoration(
+                  prefixIcon: const Icon(Icons.search),
+                  hintText: 'Rechercher un produit',
+                  suffixIcon: IconButton(icon: const Icon(Icons.qr_code_scanner), tooltip: 'Scanner', onPressed: _scan),
+                ),
                 onChanged: (v) => setState(() => _search = v),
               ),
             ),

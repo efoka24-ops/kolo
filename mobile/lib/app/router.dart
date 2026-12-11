@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../features/cash_session/cash_session_screens.dart';
 import '../features/catalog/catalog_screens.dart';
+import '../features/catalog/scan_screen.dart';
 import '../features/dashboard/dashboard_screen.dart';
 import '../features/onboarding/onboarding_screens.dart';
 import '../features/sale/sale_screens.dart';
@@ -41,6 +42,7 @@ GoRouter buildRouter(Ref ref) {
       GoRoute(path: '/caisse/ouvrir', builder: (_, _) => const OpenSessionScreen()),
       GoRoute(path: '/caisse/cloturer', builder: (_, _) => const ClosingScreen()),
       GoRoute(path: '/caisse/mouvement', builder: (_, _) => const CashMovementScreen()),
+      GoRoute(path: '/scanner', builder: (_, _) => const ScanScreen()),
       GoRoute(path: '/stock/nouveau', builder: (_, _) => const ProductFormScreen()),
       GoRoute(path: '/vendre/encaisser', builder: (_, _) => const CashPaymentScreen()),
       StatefulShellRoute.indexedStack(

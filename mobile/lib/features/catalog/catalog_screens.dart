@@ -203,7 +203,13 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
           children: [
             TextField(controller: _purchase, decoration: const InputDecoration(labelText: "Prix d'achat", suffixText: 'F'), keyboardType: TextInputType.number, inputFormatters: digits),
             const SizedBox(height: 12),
-            TextField(controller: _barcode, decoration: const InputDecoration(labelText: 'Code-barres')),
+            TextField(controller: _barcode, decoration: InputDecoration(
+              labelText: 'Code-barres',
+              suffixIcon: IconButton(icon: const Icon(Icons.qr_code_scanner), tooltip: 'Scanner', onPressed: () async {
+                final code = await context.push<String>('/scanner');
+                if (code != null && mounted) setState(() => _barcode.text = code);
+              }),
+            )),
             const SizedBox(height: 12),
             TextField(controller: _threshold, decoration: const InputDecoration(labelText: "Seuil d'alerte"), keyboardType: const TextInputType.numberWithOptions(decimal: true)),
             const SizedBox(height: 12),
