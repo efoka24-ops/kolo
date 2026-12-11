@@ -133,6 +133,11 @@ final class EventIngestor
         if (!RoleMatrix::allows($e['type'], $role)) {
             return ['rejected', 'Action non autorisée pour ce rôle.'];
         }
+        // L'équipe ne se gère que depuis le téléphone où le propriétaire s'est lui-même connecté :
+        // l'auteur inscrit dans l'événement ne suffit pas, un autre téléphone pourrait l'usurper.
+        if (str_starts_with($e['type'], 'membership.') && $e['user_id'] !== $auth->userId) {
+            return ['rejected', 'Action réservée au téléphone du propriétaire.'];
+        }
         $projector = $this->projectors->for($e['type']);
         if (null === $projector) {
             return ['rejected', 'Type d\'événement non pris en charge.'];

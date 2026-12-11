@@ -18,8 +18,30 @@ final class Challenges
     public const MAX_PER_HOUR = 5;
     public const MAX_ATTEMPTS = 5;
 
+    private ?string $failedId = null;
+
     public function __construct(private readonly Connection $db)
     {
+    }
+
+    /**
+     * Compte l'essai raté. À appeler APRÈS l'annulation de la transaction de l'appelant :
+     * écrit dedans, le compteur serait annulé lui aussi et un code pourrait être deviné sans limite.
+     */
+    public function recordFailure(): void
+    {
+        if (null !== $this->failedId) {
+            $this->db->executeStatement('UPDATE confirmation_codes SET attempts = attempts + 1 WHERE id = ?', [$this->failedId]);
+            $this->failedId = null;
+        }
+    }
+
+    /** Code d'activation d'un membre ; les codes précédents de cette personne ne valent plus rien. */
+    public function createActivation(string $userId): array
+    {
+        $this->db->executeStatement("UPDATE confirmation_codes SET used_at = ? WHERE user_id = ? AND purpose = 'activation' AND used_at IS NULL", [Clock::now(), $userId]);
+
+        return $this->create('activation', null, $userId, null, null, self::ACTIVATION_TTL_S);
     }
 
     public function rateLimit(?string $deviceId, ?string $ipHash): void
@@ -98,7 +120,7 @@ final class Challenges
         $ok = hash_equals($row['code_hash'], self::hash($row['id'], $code))
             && (null === $email || hash_equals((string) $row['email_hash'], Ids::hashPersonal($email)));
         if (!$ok) {
-            $this->db->executeStatement('UPDATE confirmation_codes SET attempts = attempts + 1 WHERE id = ?', [$row['id']]);
+            $this->failedId = $row['id'];
             throw new ApiException(422, 'code_invalid', 'Code incorrect.', 'code');
         }
         $this->db->update('confirmation_codes', ['used_at' => Clock::now()], ['id' => $row['id']]);

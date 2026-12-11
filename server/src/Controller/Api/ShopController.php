@@ -67,8 +67,9 @@ final class ShopController
         try {
             $status = null !== $row['address'] ? 'active' : 'incomplete';
             $this->db->insert('shops', ['id' => $shopId, 'owner_id' => $ctx->userId, 'status' => $status, 'plan_code' => 'basique', 'created_at' => $now] + $row);
+            $membershipId = Ids::new();
             $this->db->insert('memberships', [
-                'id' => Ids::new(), 'user_id' => $ctx->userId, 'shop_id' => $shopId, 'role' => 'owner',
+                'id' => $membershipId, 'user_id' => $ctx->userId, 'shop_id' => $shopId, 'role' => 'owner',
                 'can_cancel_sales' => true, 'status' => 'active', 'created_at' => $now,
             ], ['can_cancel_sales' => 'boolean']);
             $customerId = Ids::new();
@@ -78,6 +79,7 @@ final class ShopController
             ], ['is_default' => 'boolean']);
             $this->devices->attachToShop($ctx->deviceId, $shopId);
             $this->changes->snapshot($shopId, 'shop', 'shops', $shopId);
+            $this->changes->membership($shopId, $membershipId);
             $this->changes->snapshot($shopId, 'customer', 'customers', $customerId);
             $this->audit->write($shopId, 'shop.created', 'shop', $shopId, $row, $ctx->userId);
             $this->db->commit();

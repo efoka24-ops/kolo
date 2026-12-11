@@ -38,6 +38,19 @@ final class ChangeLog
         }
     }
 
+    /** Membre de l'équipe : le nom, mais jamais le numéro ni l'e-mail (tous les téléphones du commerce le reçoivent). */
+    public function membership(string $shopId, string $id): void
+    {
+        $row = $this->db->fetchAssociative(
+            'SELECT m.id, m.user_id, m.shop_id, m.role, m.can_cancel_sales, m.status, u.name
+               FROM memberships m JOIN users u ON u.id = m.user_id WHERE m.id = ? AND m.shop_id = ?',
+            [$id, $shopId]
+        );
+        if (false !== $row) {
+            $this->record($shopId, 'membership', $id, $row);
+        }
+    }
+
     /** @return array{changes: list<array>, next_cursor: string, has_more: bool} */
     public function since(string $shopId, int $cursor, int $limit): array
     {

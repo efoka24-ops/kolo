@@ -10,6 +10,9 @@ final class RoleMatrix
 
     private const RULES = [
         'shop.updated' => ['owner'],
+        'membership.created' => ['owner'],
+        'membership.disabled' => ['owner'],
+        'membership.enabled' => ['owner'],
         'category.upserted' => self::MANAGERS,
         'product.created' => self::MANAGERS,
         'product.updated' => self::MANAGERS,

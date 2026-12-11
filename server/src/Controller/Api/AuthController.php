@@ -86,6 +86,7 @@ final class AuthController
             $this->db->commit();
         } catch (\Throwable $t) {
             $this->db->rollBack();
+            $this->challenges->recordFailure();
             throw $t;
         }
         $this->notifier->send($email, 'signup_confirmed', ['name' => $name, 'public_url' => $this->publicUrl], self::locale($request));
@@ -119,6 +120,7 @@ final class AuthController
             $this->db->commit();
         } catch (\Throwable $t) {
             $this->db->rollBack();
+            $this->challenges->recordFailure();
             throw $t;
         }
 
@@ -150,6 +152,7 @@ final class AuthController
             $this->db->commit();
         } catch (\Throwable $t) {
             $this->db->rollBack();
+            $this->challenges->recordFailure();
             throw $t;
         }
 
