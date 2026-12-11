@@ -34,9 +34,9 @@ class KoloTheme {
     final base = ThemeData(useMaterial3: true, colorScheme: scheme, fontFamily: ui, scaffoldBackgroundColor: KoloColors.soft);
     return base.copyWith(
       textTheme: base.textTheme.copyWith(
-        headlineMedium: const TextStyle(fontFamily: display, fontWeight: FontWeight.w700, color: KoloColors.ink),
-        headlineSmall: const TextStyle(fontFamily: display, fontWeight: FontWeight.w700, color: KoloColors.ink),
-        titleLarge: const TextStyle(fontFamily: display, fontWeight: FontWeight.w700, color: KoloColors.ink),
+        headlineMedium: base.textTheme.headlineMedium!.copyWith(fontFamily: display, fontWeight: FontWeight.w700, color: KoloColors.ink),
+        headlineSmall: base.textTheme.headlineSmall!.copyWith(fontFamily: display, fontWeight: FontWeight.w700, color: KoloColors.ink),
+        titleLarge: base.textTheme.titleLarge!.copyWith(fontFamily: display, fontWeight: FontWeight.w700, color: KoloColors.ink),
       ),
       appBarTheme: const AppBarTheme(backgroundColor: KoloColors.soft, foregroundColor: KoloColors.ink, elevation: 0, centerTitle: false),
       filledButtonTheme: FilledButtonThemeData(
@@ -44,7 +44,7 @@ class KoloTheme {
           backgroundColor: KoloColors.forest,
           minimumSize: const Size.fromHeight(52),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          textStyle: const TextStyle(fontFamily: ui, fontWeight: FontWeight.w600, fontSize: 16),
+
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(

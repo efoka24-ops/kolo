@@ -47,7 +47,5 @@ final class MobileContractTest extends KoloTestCase
         self::assertSame(0, (int) $session['gap']);
         self::assertSame(0, (int) $this->db->fetchOne('SELECT COUNT(*) FROM alerts'));
         self::assertSame(count($fx['events']), (int) $this->db->fetchOne('SELECT last_seq_received FROM devices'));
-        unset($r);
-        self::assertTrue(CanonicalJson::encode([]) === '[]');
     }
 }

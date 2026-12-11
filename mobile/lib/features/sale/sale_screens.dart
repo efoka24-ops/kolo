@@ -1,0 +1,247 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../app/providers.dart';
+import '../../app/theme.dart';
+import '../../app/widgets/kolo_widgets.dart';
+import '../../core/money/fcfa.dart';
+import '../cash_session/cash_session_screens.dart';
+import '../catalog/catalog_screens.dart';
+import 'cart.dart';
+import 'sale_service.dart';
+
+/// Panier partagé entre l'écran de vente et l'encaissement.
+final cartProvider = NotifierProvider<CartNotifier, Cart>(CartNotifier.new);
+
+class CartNotifier extends Notifier<Cart> {
+  @override
+  Cart build() => Cart();
+  void touch(void Function(Cart) f) {
+    f(state);
+    ref.notifyListeners();
+  }
+}
+
+/// « Nouvelle vente » (maquette 3) : grille de produits, total en direct.
+class NewSaleScreen extends ConsumerStatefulWidget {
+  const NewSaleScreen({super.key});
+  @override
+  ConsumerState<NewSaleScreen> createState() => _NewSaleScreenState();
+}
+
+class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
+  String _search = '';
+
+  @override
+  Widget build(BuildContext context) {
+    final open = ref.watch(openSessionProvider);
+    final cart = ref.watch(cartProvider);
+    final products = ref.watch(productsProvider((_search, false)));
+    return Scaffold(
+      appBar: AppBar(title: const Text('Nouvelle vente')),
+      body: open.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (e, _) => Center(child: Text('$e')),
+        data: (session) {
+          if (session == null) {
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  const Text('Ouvre la caisse pour commencer à vendre.', textAlign: TextAlign.center),
+                  const SizedBox(height: 16),
+                  FilledButton(onPressed: () => context.push('/caisse/ouvrir'), child: const Text('Ouvrir la caisse')),
+                ]),
+              ),
+            );
+          }
+          return Column(children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+              child: TextField(
+                decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'Rechercher un produit'),
+                onChanged: (v) => setState(() => _search = v),
+              ),
+            ),
+            Expanded(
+              child: products.when(
+                loading: () => const Center(child: CircularProgressIndicator()),
+                error: (e, _) => Center(child: Text('$e')),
+                data: (list) => GridView.builder(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 180, childAspectRatio: 0.95, crossAxisSpacing: 10, mainAxisSpacing: 10),
+                  itemCount: list.length,
+                  itemBuilder: (_, i) {
+                    final p = list[i];
+                    final inCart = cart.lines.where((l) => l.productId == p['id']).fold<int>(0, (s, l) => s + l.qtyMilli);
+                    final low = (p['stock_milli'] as int) <= (p['alert_threshold'] as int);
+                    return InkWell(
+                      borderRadius: BorderRadius.circular(16),
+                      onTap: () => ref.read(cartProvider.notifier).touch((c) => c.add(
+                          productId: p['id'] as String, name: p['name'] as String, unitPrice: p['sale_price'] as int, unit: p['unit'] as String)),
+                      child: Card(
+                        child: Stack(children: [
+                          Padding(
+                            padding: const EdgeInsets.all(12),
+                            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                              Container(width: 26, height: 6, decoration: BoxDecoration(color: colorOf(p['category_color']), borderRadius: BorderRadius.circular(3))),
+                              const SizedBox(height: 8),
+                              Text(p['name'] as String, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600)),
+                              const Spacer(),
+                              Text(Fcfa.format(p['sale_price'] as int), style: KoloTheme.amount(16)),
+                              Text('Stock ${Qty.display(p['stock_milli'] as int)}', style: TextStyle(fontSize: 12, color: low ? KoloColors.danger : KoloColors.muted)),
+                            ]),
+                          ),
+                          if (inCart > 0)
+                            Positioned(
+                              right: 8,
+                              top: 8,
+                              child: CircleAvatar(radius: 13, backgroundColor: KoloColors.gold, child: Text(Qty.display(inCart), style: const TextStyle(fontSize: 12, color: KoloColors.ink, fontWeight: FontWeight.w700))),
+                            ),
+                        ]),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ),
+            if (!cart.isEmpty) _CartBar(cart: cart),
+          ]);
+        },
+      ),
+    );
+  }
+}
+
+class _CartBar extends ConsumerWidget {
+  const _CartBar({required this.cart});
+  final Cart cart;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => Container(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+        decoration: const BoxDecoration(color: Colors.white, border: Border(top: BorderSide(color: KoloColors.line))),
+        child: SafeArea(
+          top: false,
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            for (final l in cart.lines)
+              Row(children: [
+                Expanded(child: Text('${l.name} × ${Qty.display(l.qtyMilli)}', overflow: TextOverflow.ellipsis)),
+                IconButton(
+                  visualDensity: VisualDensity.compact,
+                  icon: const Icon(Icons.remove_circle_outline),
+                  onPressed: () => ref.read(cartProvider.notifier).touch((c) => c.setQty(l.productId, l.qtyMilli - 1000)),
+                ),
+                Text(Fcfa.format(l.total)),
+              ]),
+            const SizedBox(height: 8),
+            FilledButton(
+              onPressed: () => context.push('/vendre/encaisser'),
+              child: Text('Encaisser ${Fcfa.format(cart.total)}'),
+            ),
+          ]),
+        ),
+      );
+}
+
+/// Encaissement espèces : le rendu s'affiche billet par billet.
+class CashPaymentScreen extends ConsumerStatefulWidget {
+  const CashPaymentScreen({super.key});
+  @override
+  ConsumerState<CashPaymentScreen> createState() => _CashPaymentScreenState();
+}
+
+class _CashPaymentScreenState extends ConsumerState<CashPaymentScreen> {
+  final _received = TextEditingController();
+  bool _busy = false;
+  String? _error;
+  SaleReceipt? _receipt;
+
+  Future<void> _validate() async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final s = await ref.read(sessionProvider.future);
+      final open = await ref.read(openSessionProvider.future);
+      final cart = ref.read(cartProvider);
+      cart.customerId ??= s.defaultCustomerId;
+      final r = await ref.read(saleServiceProvider).payCash(actorOf(s, sessionId: open!['id'] as String)!, cart,
+          seriesPrefix: s.seriesPrefix!, received: parseAmount(_received.text));
+      ref.read(cartProvider.notifier).touch((c) => c.clear());
+      ref.read(dataVersionProvider.notifier).bump();
+      setState(() => _receipt = r);
+    } on SaleError catch (e) {
+      setState(() => _error = e.message);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cart = ref.watch(cartProvider);
+    if (_receipt != null) {
+      final r = _receipt!;
+      return Scaffold(
+        appBar: AppBar(title: Text('Ticket ${r.ticketNo}')),
+        body: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+            const Icon(Icons.check_circle, size: 64, color: KoloColors.green),
+            const SizedBox(height: 12),
+            Text('Vente enregistrée', style: Theme.of(context).textTheme.headlineSmall),
+            const SizedBox(height: 16),
+            const Text('Rendu à donner'),
+            Text(Fcfa.format(r.change), style: KoloTheme.amount(40, color: KoloColors.forest)),
+            if (r.change > 0) Text(Fcfa.breakdownLabel(r.change), style: const TextStyle(color: KoloColors.muted)),
+            const SizedBox(height: 24),
+            FilledButton(onPressed: () => context.pop(), child: const Text('Nouvelle vente')),
+          ]),
+        ),
+      );
+    }
+    final received = parseAmount(_received.text);
+    final change = received - cart.total;
+    return Scaffold(
+      appBar: AppBar(title: const Text('Encaisser')),
+      body: ListView(padding: const EdgeInsets.all(20), children: [
+        const Text('Total à payer', style: TextStyle(color: KoloColors.muted)),
+        Text(Fcfa.format(cart.total), style: KoloTheme.amount(36)),
+        const SizedBox(height: 20),
+        TextField(
+          controller: _received,
+          autofocus: true,
+          keyboardType: TextInputType.number,
+          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+          style: KoloTheme.amount(26),
+          decoration: const InputDecoration(labelText: 'Le client donne', suffixText: 'F'),
+          onChanged: (_) => setState(() {}),
+        ),
+        const SizedBox(height: 10),
+        Wrap(spacing: 8, children: [
+          for (final v in {cart.total, ((cart.total + 999) ~/ 1000) * 1000, ((cart.total + 4999) ~/ 5000) * 5000, 10000}.where((v) => v >= cart.total))
+            ActionChip(label: Text(Fcfa.format(v)), onPressed: () => setState(() => _received.text = '$v')),
+        ]),
+        const SizedBox(height: 16),
+        if (_received.text.isNotEmpty)
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(color: change >= 0 ? KoloColors.mint : KoloColors.dangerSoft, borderRadius: BorderRadius.circular(12)),
+            child: Text(
+              change >= 0 ? 'Rendu : ${Fcfa.format(change)}${change > 0 ? ' (${Fcfa.breakdownLabel(change)})' : ''}' : 'Il manque ${Fcfa.format(-change)}.',
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+          ),
+        ErrorNote(_error),
+        const SizedBox(height: 20),
+        BusyButton(label: 'Valider la vente', busy: _busy, onPressed: cart.isEmpty || change < 0 ? null : _validate),
+        const SizedBox(height: 8),
+        const Text('Mobile money et crédit : bientôt dans cette version.', textAlign: TextAlign.center, style: TextStyle(color: KoloColors.muted, fontSize: 13)),
+      ]),
+    );
+  }
+}

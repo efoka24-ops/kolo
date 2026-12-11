@@ -1,0 +1,83 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../providers.dart';
+import '../theme.dart';
+
+/// État de la synchro affiché en haut des écrans (FR-048).
+class SyncState {
+  const SyncState(this.pending, this.lastSuccess, this.oldestPending);
+  final int pending;
+  final DateTime? lastSuccess;
+  final DateTime? oldestPending;
+
+  /// Bannière rouge (FR-049) : une donnée attend depuis plus de 24 h sans synchro réussie depuis.
+  bool isStale(DateTime now) {
+    if (pending == 0 || oldestPending == null) return false;
+    final since = lastSuccess != null && lastSuccess!.isAfter(oldestPending!) ? lastSuccess! : oldestPending!;
+    return now.difference(since) > const Duration(hours: 24);
+  }
+}
+
+final syncStateProvider = FutureProvider<SyncState>((ref) async {
+  ref.watch(dataVersionProvider);
+  final store = ref.watch(eventStoreProvider);
+  final engine = ref.watch(syncEngineProvider);
+  final oldest = await ref.watch(databaseProvider).scalar(
+      "SELECT MIN(e.occurred_at) FROM local_events e JOIN outbox o ON o.event_id = e.event_id WHERE o.status = 'pending'") as String?;
+  return SyncState(await store.pendingCount(), await engine?.lastSuccess(), oldest == null ? null : DateTime.tryParse(oldest));
+});
+
+/// Lance une synchro puis rafraîchit les écrans.
+Future<String?> runSync(WidgetRef ref) async {
+  final engine = ref.read(syncEngineProvider);
+  if (engine == null) return null;
+  final r = await engine.run();
+  ref.read(dataVersionProvider.notifier).bump();
+  return r.ok ? null : r.error!.message;
+}
+
+class SyncBadge extends ConsumerWidget {
+  const SyncBadge({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(syncStateProvider).value;
+    final pending = state?.pending ?? 0;
+    final ok = pending == 0;
+    return ActionChip(
+      avatar: Icon(ok ? Icons.cloud_done_outlined : Icons.cloud_upload_outlined, size: 18, color: ok ? KoloColors.green : KoloColors.gold),
+      label: Text(ok ? 'À jour' : '$pending en attente'),
+      backgroundColor: ok ? KoloColors.mint : const Color(0xFFFCEFD9),
+      side: BorderSide.none,
+      onPressed: () async {
+        final error = await runSync(ref);
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error ?? 'Synchronisation terminée.')));
+        }
+      },
+    );
+  }
+}
+
+class StaleSyncBanner extends ConsumerWidget {
+  const StaleSyncBanner({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(syncStateProvider).value;
+    if (state == null || !state.isStale(DateTime.now())) return const SizedBox.shrink();
+    final days = DateTime.now().difference(state.lastSuccess ?? state.oldestPending!).inDays;
+    return Container(
+      width: double.infinity,
+      color: KoloColors.danger,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      child: Text(
+        days < 1
+            ? 'Pas de sauvegarde depuis plus de 24 h. Connecte-toi à Internet.'
+            : 'Tes données n’ont pas été sauvegardées depuis $days jour${days > 1 ? 's' : ''}. Connecte-toi à Internet.',
+        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+      ),
+    );
+  }
+}
