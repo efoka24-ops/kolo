@@ -22,6 +22,9 @@ final class RoleMatrix
         'cash_movement.recorded' => self::ALL,
         'cash_session.closed' => self::ALL,
         'sale.validated' => self::ALL,
+        // Un caissier peut l'envoyer ; SaleCancelProjector vérifie la personne qui a autorisé.
+        'sale.cancelled' => self::ALL,
+        'discount.upserted' => self::MANAGERS,
         'customer.upserted' => self::ALL,
         'customer.credit_limit_set' => self::MANAGERS,
         'settings.updated' => self::MANAGERS,

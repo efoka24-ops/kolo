@@ -325,10 +325,22 @@ final class KoloSchema
         $t->addColumn('change_given', 'integer', ['default' => 0]);
         $t->addColumn('status', 'string', ['length' => 16, 'default' => 'validated']);
         self::uuid($t, 'cancels_sale_id', false);
+        $t->addColumn('cancel_reason', 'string', ['length' => 255, 'notnull' => false]);
+        self::uuid($t, 'cancelled_by', false);
         $t->addColumn('occurred_at', 'string', ['length' => 32]);
         $t->setPrimaryKey(['id']);
         $t->addUniqueIndex(['shop_id', 'ticket_no'], 'uniq_sale_ticket');
         $t->addIndex(['shop_id', 'occurred_at'], 'idx_sales_shop_date');
+
+        $t = $s->createTable('discounts');
+        self::uuid($t, 'id');
+        self::uuid($t, 'shop_id');
+        $t->addColumn('label', 'string', ['length' => 60]);
+        $t->addColumn('amount', 'integer');
+        $t->addColumn('active', 'boolean', ['default' => true]);
+        $t->addColumn('updated_at', 'string', ['length' => 32]);
+        $t->setPrimaryKey(['id']);
+        $t->addIndex(['shop_id'], 'idx_discounts_shop');
 
         $t = $s->createTable('sale_lines');
         self::uuid($t, 'id');

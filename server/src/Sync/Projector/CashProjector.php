@@ -110,12 +110,12 @@ final class CashProjector extends BaseProjector
         return $alerts;
     }
 
-    /** Fond de caisse + espèces encaissées + entrées − sorties. */
+    /** Fond de caisse + espèces encaissées + entrées − sorties. Une vente annulée est compensée par sa vente inverse (montants négatifs). */
     private function theoretical(string $sessionId, int $float): int
     {
         $cash = (int) $this->db->fetchOne(
             "SELECT COALESCE(SUM(p.amount), 0) FROM payments p JOIN sales s ON s.id = p.sale_id
-             WHERE s.session_id = ? AND p.method = 'cash' AND s.status = 'validated'",
+             WHERE s.session_id = ? AND p.method = 'cash'",
             [$sessionId]
         );
         $in = (int) $this->db->fetchOne("SELECT COALESCE(SUM(amount), 0) FROM cash_movements WHERE session_id = ? AND type = 'in'", [$sessionId]);
