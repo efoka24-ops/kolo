@@ -117,6 +117,18 @@ final class TeamTest extends KoloTestCase
         self::assertSame(['rejected', 'rejected'], array_column($r['acks'], 'status'));
     }
 
+    public function testOwnerIsAlertedAtTheTenthWrongPin(): void
+    {
+        $fail = fn (int $n): array => $this->event($this->device, $this->shop, $this->owner, 'pin.failed', ['user_id' => $this->owner, 'count' => $n]);
+        $r = $this->push($this->token, $this->device, array_map($fail, range(1, 9)));
+        self::assertSame(0, (int) $this->db->fetchOne('SELECT COUNT(*) FROM alerts'));
+        self::assertSame(['applied'], array_values(array_unique(array_column($r['acks'], 'status'))));
+        $r = $this->push($this->token, $this->device, [$fail(10)]);
+        self::assertSame('flagged', $r['acks'][0]['status']);
+        self::assertSame('pin_failures', $this->db->fetchOne('SELECT type FROM alerts'));
+        self::assertSame(1, (int) $this->db->fetchOne("SELECT COUNT(*) FROM outgoing_mails WHERE template = 'alert'"));
+    }
+
     public function testPlanLimitAndOwnerProtected(): void
     {
         [$m] = $this->add();

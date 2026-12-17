@@ -1,3 +1,5 @@
+import com.android.build.api.variant.LibraryAndroidComponentsExtension
+
 allprojects {
     repositories {
         google()
@@ -14,6 +16,12 @@ rootProject.layout.buildDirectory.value(newBuildDir)
 subprojects {
     val newSubprojectBuildDir: Directory = newBuildDir.dir(project.name)
     project.layout.buildDirectory.value(newSubprojectBuildDir)
+}
+// Même NDK pour l'application et tous ses modules.
+subprojects {
+    plugins.withId("com.android.library") {
+        extensions.getByType(LibraryAndroidComponentsExtension::class.java).finalizeDsl { it.ndkVersion = "27.1.12297006" }
+    }
 }
 subprojects {
     project.evaluationDependsOn(":app")

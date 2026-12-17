@@ -226,7 +226,7 @@ Particularités de l'hébergement : la racine web est la racine FTP (`/home/trug
 - [ ] T090 [US7] Créer l'écran « Qui tient la caisse ? » (maquette 1) dans `mobile/lib/features/onboarding/who_is_cashier_screen.dart` : tuiles des membres, PIN de 4 points, clavier, biométrie, mention « PIN lié à ce téléphone · 5 essais, puis blocage 15 min » ; accès en moins de 3 s
 - [ ] T091 [US7] Implémenter le verrouillage après 5 minutes d'inactivité dans `mobile/lib/core/auth/inactivity_lock.dart` (FR-007)
 - [ ] T092 [US7] Appliquer la matrice des droits dans l'application (menus et actions masqués pour le caissier : rapports de marge, paramètres, équipe) dans `mobile/lib/core/auth/permissions.dart`
-- [ ] T093 [US7] Envoyer l'e-mail d'alerte au propriétaire au 10e échec cumulé de PIN dans `server/app/Domain/Notifications/PinFailureAlert.php`
+- [X] T093 [US7] Envoyer l'e-mail d'alerte au propriétaire au 10e échec cumulé de PIN dans `server/app/Domain/Notifications/PinFailureAlert.php`
 - [ ] T094 [US7] Ajouter les cas US7 (8 scénarios) à la feuille « P2 Équipe & sécurité » dans `docs/qualif/cases.py`
 
 ### User Story 8 — Sessions simultanées et survente hors ligne (P2)
