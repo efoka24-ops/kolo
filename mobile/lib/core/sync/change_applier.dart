@@ -38,6 +38,10 @@ class ChangeApplier {
           'user_id': d['user_id'], 'shop_id': d['shop_id'], 'membership_id': d['id'], 'name': d['name'], 'role': d['role'],
           'can_cancel_sales': _bool(d['can_cancel_sales']), 'status': d['status'] ?? 'active',
         });
+      case 'discount':
+        await db.upsertRow('discounts', {
+          'id': d['id'], 'shop_id': d['shop_id'], 'label': d['label'], 'amount': _int(d['amount']), 'active': _bool(d['active'] ?? true), 'updated_at': d['updated_at'],
+        });
       case 'alert':
         await db.upsertRow('alerts', {
           'id': d['id'], 'shop_id': d['shop_id'], 'type': d['type'], 'message': d['message'], 'status': d['status'] ?? 'open', 'raised_at': d['raised_at'],

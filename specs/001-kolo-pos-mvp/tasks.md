@@ -247,10 +247,10 @@ Particularités de l'hébergement : la racine web est la racine FTP (`/home/trug
 
 **Test indépendant** : vendre, annuler avec le PIN du gérant ; stock restauré, ticket marqué annulé, entrée d'audit.
 
-- [ ] T100 [P] [US9] Créer la table `discounts` (`label`, `amount`) côté mobile et serveur, et l'écran de gestion des remises dans `mobile/lib/features/settings/discounts_screen.dart`
-- [ ] T101 [US9] Appliquer une remise de la liste au panier (jamais supérieure au total, affichée au ticket) dans `mobile/lib/features/sale/cart_controller.dart`
-- [ ] T102 [US9] Implémenter l'annulation dans `mobile/lib/features/sale/cancel_sale_service.dart` : PIN d'un gérant si le caissier n'a pas le droit, motif obligatoire, vente inverse liée, restauration du stock (mouvement `sale_cancel`), de l'encours et des points, rattachement à la session ouverte de celui qui annule, ticket d'origine inchangé, événement `sale.cancelled`
-- [ ] T103 [US9] Implémenter le projecteur `sale.cancelled` et l'alerte `cancel_ratio` (> 10 % des ventes du jour d'un caissier) au gérant et au back-office dans `server/app/Sync/Projectors/SaleCancelProjector.php`
+- [X] T100 [P] [US9] Créer la table `discounts` (`label`, `amount`) côté mobile et serveur, et l'écran de gestion des remises dans `mobile/lib/features/settings/discounts_screen.dart`
+- [X] T101 [US9] Appliquer une remise de la liste au panier (jamais supérieure au total, affichée au ticket) dans `mobile/lib/features/sale/cart_controller.dart`
+- [X] T102 [US9] Implémenter l'annulation dans `mobile/lib/features/sale/cancel_sale_service.dart` : PIN d'un gérant si le caissier n'a pas le droit, motif obligatoire, vente inverse liée, restauration du stock (mouvement `sale_cancel`), de l'encours et des points, rattachement à la session ouverte de celui qui annule, ticket d'origine inchangé, événement `sale.cancelled`
+- [X] T103 [US9] Implémenter le projecteur `sale.cancelled` et l'alerte `cancel_ratio` (> 10 % des ventes du jour d'un caissier) au gérant et au back-office dans `server/app/Sync/Projectors/SaleCancelProjector.php`
 - [ ] T104 [US9] Ajouter les cas US9 et dérouler la feuille « P2 Équipe & sécurité » à 100 % dans `docs/qualif/cases.py`
 
 ---

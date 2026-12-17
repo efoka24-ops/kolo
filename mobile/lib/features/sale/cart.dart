@@ -42,9 +42,25 @@ class Cart {
     for (final l in lines) {
       if (l.productId == productId) l.qtyMilli = qtyMilli;
     }
+    _checkDiscount();
   }
 
-  void remove(String productId) => lines.removeWhere((l) => l.productId == productId);
+  void remove(String productId) {
+    lines.removeWhere((l) => l.productId == productId);
+    _checkDiscount();
+  }
+
+  /// Applique une remise ; refusée (false) si elle dépasse le panier (FR-026).
+  bool applyDiscount(int amount) {
+    if (amount < 0 || amount > subtotal) return false;
+    discount = amount;
+    return true;
+  }
+
+  /// Un panier réduit sous le montant de la remise la perd.
+  void _checkDiscount() {
+    if (discount > subtotal) discount = 0;
+  }
 
   void clear() {
     lines.clear();

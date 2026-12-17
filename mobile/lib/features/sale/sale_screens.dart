@@ -10,6 +10,7 @@ import '../../app/widgets/kolo_widgets.dart';
 import '../../core/money/fcfa.dart';
 import '../cash_session/cash_session_screens.dart';
 import '../catalog/catalog_screens.dart';
+import '../settings/discounts_screen.dart';
 import 'cart.dart';
 import 'receipt.dart';
 import 'sale_service.dart';
@@ -165,8 +166,31 @@ class _CartBar extends ConsumerWidget {
   const _CartBar({required this.cart});
   final Cart cart;
 
+  Future<void> _discount(BuildContext context, WidgetRef ref, List<Map<String, Object?>> list) async {
+    final amount = await showModalBottomSheet<int>(
+      context: context,
+      builder: (context) => SafeArea(
+        child: ListView(shrinkWrap: true, padding: const EdgeInsets.symmetric(vertical: 12), children: [
+          ListTile(title: Text('Remise', style: Theme.of(context).textTheme.titleLarge)),
+          for (final d in list)
+            ListTile(
+              enabled: (d['amount'] as int) <= cart.subtotal,
+              title: Text(d['label'] as String),
+              subtitle: (d['amount'] as int) <= cart.subtotal ? null : const Text('Plus grande que le panier'),
+              trailing: Text(Fcfa.format(d['amount'] as int), style: KoloTheme.amount(16)),
+              onTap: () => Navigator.pop(context, d['amount'] as int),
+            ),
+          if (cart.discount > 0) ListTile(leading: const Icon(Icons.close), title: const Text('Retirer la remise'), onTap: () => Navigator.pop(context, 0)),
+        ]),
+      ),
+    );
+    if (amount != null) ref.read(cartProvider.notifier).touch((c) => c.applyDiscount(amount));
+  }
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) => Container(
+  Widget build(BuildContext context, WidgetRef ref) {
+    final discounts = ref.watch(discountsProvider).value ?? const [];
+    return Container(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
         decoration: const BoxDecoration(color: Colors.white, border: Border(top: BorderSide(color: KoloColors.line))),
         child: SafeArea(
@@ -193,6 +217,15 @@ class _CartBar extends ConsumerWidget {
               ]),
               ]),
             ),
+            if (discounts.isNotEmpty || cart.discount > 0)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  onPressed: () => _discount(context, ref, discounts),
+                  icon: const Icon(Icons.sell_outlined, size: 18),
+                  label: Text(cart.discount > 0 ? 'Remise : ${Fcfa.format(-cart.discount)}' : 'Ajouter une remise'),
+                ),
+              ),
             const SizedBox(height: 8),
             FilledButton(
               onPressed: () => context.push('/vendre/encaisser'),
@@ -201,6 +234,7 @@ class _CartBar extends ConsumerWidget {
           ]),
         ),
       );
+  }
 }
 
 /// Encaissement espèces : le rendu s'affiche billet par billet.

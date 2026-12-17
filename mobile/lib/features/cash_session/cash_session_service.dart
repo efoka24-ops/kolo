@@ -59,7 +59,8 @@ class CashSessionService {
     final s = await db.row('SELECT opening_float FROM cash_sessions WHERE id = ?', [sessionId]);
     if (s == null) throw CashSessionError('Session inconnue.');
     Future<int> sum(String sql) async => ((await db.scalar(sql, [sessionId])) as int?) ?? 0;
-    const sales = "FROM payments p JOIN sales v ON v.id = p.sale_id WHERE v.session_id = ? AND v.status = 'validated'";
+    // Une vente annulée est compensée par sa vente inverse, aux montants négatifs.
+    const sales = 'FROM payments p JOIN sales v ON v.id = p.sale_id WHERE v.session_id = ?';
     return ClosingFigures(
       openingFloat: s['opening_float'] as int,
       cashSales: await sum("SELECT COALESCE(SUM(p.amount), 0) $sales AND p.method = 'cash'"),

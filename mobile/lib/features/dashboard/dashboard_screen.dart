@@ -114,6 +114,8 @@ class DashboardScreen extends ConsumerWidget {
                     OutlinedButton.icon(onPressed: () => context.push('/caisse/mouvement'), icon: const Icon(Icons.swap_vert), label: const Text('Dépense ou apport')),
                     const SizedBox(height: 8),
                   ],
+                  OutlinedButton.icon(onPressed: () => context.push('/ventes'), icon: const Icon(Icons.receipt_long_outlined), label: const Text('Voir les ventes')),
+                  const SizedBox(height: 8),
                   OutlinedButton.icon(
                     onPressed: () => context.push(openSession == null ? '/caisse/ouvrir' : '/caisse/cloturer'),
                     icon: Icon(openSession == null ? Icons.lock_open : Icons.lock_outline),

@@ -8,6 +8,7 @@ class Permissions {
 
   bool get manageTeam => isOwner;
   bool get editCatalog => isManager;
+  bool get editDiscounts => isManager;
   bool get seeReports => isManager;
 
   /// Le caissier ne voit que ses propres ventes du jour.
@@ -15,6 +16,7 @@ class Permissions {
 
   bool allowsPath(String path) {
     if (path.startsWith('/equipe')) return manageTeam;
+    if (path.startsWith('/remises')) return editDiscounts;
     if (path.startsWith('/rapports')) return seeReports;
     if (path.startsWith('/stock/nouveau')) return editCatalog;
     return true;

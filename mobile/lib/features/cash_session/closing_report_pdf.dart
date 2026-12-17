@@ -23,7 +23,8 @@ Future<Uint8List> closingReportPdf(KoloDatabase db, CashSessionService cash, Str
   if (s == null || s['status'] != 'closed') throw CashSessionError('Le rapport existe seulement après la clôture.');
   final f = await cash.figures(sessionId);
   final moves = await db.rows('SELECT * FROM cash_movements WHERE session_id = ? ORDER BY occurred_at', [sessionId]);
-  final sales = await db.scalar("SELECT COUNT(*) FROM sales WHERE session_id = ? AND status = 'validated'", [sessionId]);
+  final sales = await db.scalar('SELECT COUNT(*) FROM sales WHERE session_id = ? AND cancels_sale_id IS NULL', [sessionId]);
+  final cancels = await db.scalar('SELECT COUNT(*) FROM sales WHERE session_id = ? AND cancels_sale_id IS NOT NULL', [sessionId]) as int;
   pw.Widget line(String label, int v) => pw.Padding(
         padding: const pw.EdgeInsets.symmetric(vertical: 3),
         child: pw.Row(mainAxisAlignment: pw.MainAxisAlignment.spaceBetween, children: [pw.Text(_plain(label)), pw.Text(_plain(Fcfa.format(v)))]),
@@ -39,6 +40,7 @@ Future<Uint8List> closingReportPdf(KoloDatabase db, CashSessionService cash, Str
       pw.Text('Ouverte le ${_date(s['opened_at'])}, clôturée le ${_date(s['closed_at'])}'),
       pw.Divider(),
       pw.Text('Ventes : $sales'),
+      if (cancels > 0) pw.Text('Annulations : $cancels'),
       line('Fond de caisse', f.openingFloat),
       line('Ventes en espèces', f.cashSales),
       line('Apports', f.deposits),

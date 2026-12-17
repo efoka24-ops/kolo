@@ -8,8 +8,10 @@ import '../features/catalog/scan_screen.dart';
 import '../features/dashboard/dashboard_screen.dart';
 import '../features/onboarding/onboarding_screens.dart';
 import '../features/sale/sale_screens.dart';
+import '../features/sale/sales_history_screens.dart';
 import '../core/auth/permissions.dart';
 import '../features/onboarding/pin_screens.dart';
+import '../features/settings/discounts_screen.dart';
 import '../features/settings/settings_screens.dart';
 import 'providers.dart';
 import 'session.dart';
@@ -50,6 +52,9 @@ GoRouter buildRouter(Ref ref) {
       GoRoute(path: '/verrou', builder: (_, _) => const WhoIsCashierScreen()),
       GoRoute(path: '/reglages', builder: (_, _) => const SettingsScreen()),
       GoRoute(path: '/equipe', builder: (_, _) => const TeamScreen()),
+      GoRoute(path: '/remises', builder: (_, _) => const DiscountsScreen()),
+      GoRoute(path: '/ventes', builder: (_, _) => const SalesHistoryScreen()),
+      GoRoute(path: '/ventes/:id', builder: (_, state) => SaleDetailScreen(saleId: state.pathParameters['id']!)),
       GoRoute(path: '/commerce', builder: (_, _) => const ShopFormScreen()),
       GoRoute(path: '/caisse/ouvrir', builder: (_, _) => const OpenSessionScreen()),
       GoRoute(path: '/caisse/cloturer', builder: (_, _) => const ClosingScreen()),
