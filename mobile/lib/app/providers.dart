@@ -13,7 +13,7 @@ import '../features/sale/sale_service.dart';
 import 'session.dart';
 
 /// Adresse de l'API : surchargeable à la construction (--dart-define=KOLO_API=…).
-const apiBaseUrl = String.fromEnvironment('KOLO_API', defaultValue: 'http://kolo.trugroup.cm/api/v1');
+const apiBaseUrl = String.fromEnvironment('KOLO_API', defaultValue: 'https://kolo.trugroup.cm/api/v1');
 
 final databaseProvider = Provider<KoloDatabase>((ref) {
   final db = KoloDatabase(driftDatabase(name: 'kolo'));
