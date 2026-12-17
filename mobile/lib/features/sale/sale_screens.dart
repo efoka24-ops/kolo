@@ -19,7 +19,11 @@ final cartProvider = NotifierProvider<CartNotifier, Cart>(CartNotifier.new);
 
 class CartNotifier extends Notifier<Cart> {
   @override
-  Cart build() => Cart();
+  Cart build() {
+    // Nouveau panier quand la personne qui tient la caisse change.
+    ref.watch(sessionProvider.select((s) => s.value?.userId));
+    return Cart();
+  }
   void touch(void Function(Cart) f) {
     f(state);
     ref.notifyListeners();
@@ -221,7 +225,8 @@ class _CashPaymentScreenState extends ConsumerState<CashPaymentScreen> {
       final s = await ref.read(sessionProvider.future);
       final open = await ref.read(openSessionProvider.future);
       final cart = ref.read(cartProvider);
-      cart.customerId ??= s.defaultCustomerId;
+      cart.customerId ??= s.defaultCustomerId ??
+          await ref.read(databaseProvider).scalar('SELECT id FROM customers WHERE shop_id = ? AND is_default = 1', [s.shopId]) as String?;
       final r = await ref.read(saleServiceProvider).payCash(actorOf(s, sessionId: open!['id'] as String)!, cart,
           seriesPrefix: s.seriesPrefix!, received: parseAmount(_received.text));
       ref.read(cartProvider.notifier).touch((c) => c.clear());

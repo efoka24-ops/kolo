@@ -220,12 +220,12 @@ Particularités de l'hébergement : la racine web est la racine FTP (`/home/trug
 
 - [X] T085 [US7] Implémenter `POST /api/v1/memberships/{id}/activation-code` (réservé au propriétaire, code 6 chiffres, 15 min, usage unique, renvoyé pour affichage `owner_screen`) et `POST /api/v1/auth/activate` (MSISDN + code + appareil) dans `server/app/Http/Api/Auth/ActivationController.php` ; e-mail de bienvenue sans code si le membre a un e-mail
 - [X] T086 [US7] Implémenter les projecteurs `membership.created` / `membership.disabled` (payload `user_name`, `user_msisdn`, `user_email?`, `role`) et le refus d'accès dès la synchro suivante pour un utilisateur désactivé dans `server/app/Sync/Projectors/MembershipProjector.php`
-- [ ] T087 [US7] Créer l'onglet « Équipe » des paramètres dans `mobile/lib/features/settings/team_screen.dart` : ajout (nom, MSISDN, rôle, e-mail facultatif, droit d'annuler), affichage du code d'activation en grand, désactivation et réactivation
-- [ ] T088 [US7] Créer l'écran d'activation d'un membre dans `mobile/lib/features/onboarding/activate_member_screen.dart` (MSISDN + code)
+- [X] T087 [US7] Créer l'onglet « Équipe » des paramètres dans `mobile/lib/features/settings/team_screen.dart` : ajout (nom, MSISDN, rôle, e-mail facultatif, droit d'annuler), affichage du code d'activation en grand, désactivation et réactivation
+- [X] T088 [US7] Créer l'écran d'activation d'un membre dans `mobile/lib/features/onboarding/activate_member_screen.dart` (MSISDN + code)
 - [ ] T089 [US7] Implémenter le PIN local dans `mobile/lib/core/auth/pin_service.dart` : 4 à 6 chiffres, PBKDF2-SHA256 100 000 itérations, sel en stockage sécurisé, jamais transmis ; 5 échecs → verrouillage 15 min sur ce téléphone ; événement `pin.failed` ; biométrie via `local_auth`
-- [ ] T090 [US7] Créer l'écran « Qui tient la caisse ? » (maquette 1) dans `mobile/lib/features/onboarding/who_is_cashier_screen.dart` : tuiles des membres, PIN de 4 points, clavier, biométrie, mention « PIN lié à ce téléphone · 5 essais, puis blocage 15 min » ; accès en moins de 3 s
-- [ ] T091 [US7] Implémenter le verrouillage après 5 minutes d'inactivité dans `mobile/lib/core/auth/inactivity_lock.dart` (FR-007)
-- [ ] T092 [US7] Appliquer la matrice des droits dans l'application (menus et actions masqués pour le caissier : rapports de marge, paramètres, équipe) dans `mobile/lib/core/auth/permissions.dart`
+- [X] T090 [US7] Créer l'écran « Qui tient la caisse ? » (maquette 1) dans `mobile/lib/features/onboarding/who_is_cashier_screen.dart` : tuiles des membres, PIN de 4 points, clavier, biométrie, mention « PIN lié à ce téléphone · 5 essais, puis blocage 15 min » ; accès en moins de 3 s
+- [X] T091 [US7] Implémenter le verrouillage après 5 minutes d'inactivité dans `mobile/lib/core/auth/inactivity_lock.dart` (FR-007)
+- [X] T092 [US7] Appliquer la matrice des droits dans l'application (menus et actions masqués pour le caissier : rapports de marge, paramètres, équipe) dans `mobile/lib/core/auth/permissions.dart`
 - [X] T093 [US7] Envoyer l'e-mail d'alerte au propriétaire au 10e échec cumulé de PIN dans `server/app/Domain/Notifications/PinFailureAlert.php`
 - [ ] T094 [US7] Ajouter les cas US7 (8 scénarios) à la feuille « P2 Équipe & sécurité » dans `docs/qualif/cases.py`
 

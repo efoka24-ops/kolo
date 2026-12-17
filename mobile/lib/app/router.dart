@@ -8,18 +8,24 @@ import '../features/catalog/scan_screen.dart';
 import '../features/dashboard/dashboard_screen.dart';
 import '../features/onboarding/onboarding_screens.dart';
 import '../features/sale/sale_screens.dart';
+import '../core/auth/permissions.dart';
+import '../features/onboarding/pin_screens.dart';
+import '../features/settings/settings_screens.dart';
 import 'providers.dart';
 import 'session.dart';
 import 'shell.dart';
 import 'widgets/sync_widgets.dart';
 
-const _publicPaths = {'/bienvenue', '/inscription', '/connexion', '/confirmation', '/mot-de-passe'};
+const _publicPaths = {'/activation', '/bienvenue', '/inscription', '/connexion', '/confirmation', '/mot-de-passe'};
 
 /// Où envoyer la personne selon l'état de sa session.
-String? redirectFor(SessionData? s, String path) {
+String? redirectFor(SessionData? s, String path, {bool locked = false}) {
   if (s == null) return null; // session en cours de chargement
   if (!s.signedIn) return _publicPaths.contains(path) ? null : '/bienvenue';
   if (!s.ready) return path == '/commerce' ? null : '/commerce';
+  if (s.mustSetPin) return path == '/pin' ? null : '/pin';
+  if (s.hasPin && locked) return path == '/verrou' || (_publicPaths.contains(path) && path != '/bienvenue') ? null : '/verrou';
+  if (path == '/verrou' || !Permissions(s.role).allowsPath(path)) return '/jour';
   if (_publicPaths.contains(path) || path == '/commerce') return '/jour';
   return null;
 }
@@ -27,17 +33,23 @@ String? redirectFor(SessionData? s, String path) {
 GoRouter buildRouter(Ref ref) {
   final refresh = ValueNotifier(0);
   ref.listen(sessionProvider, (_, _) => refresh.value++);
+  ref.listen(appLockProvider, (_, _) => refresh.value++);
   ref.onDispose(refresh.dispose);
   return GoRouter(
     initialLocation: '/jour',
     refreshListenable: refresh,
-    redirect: (context, state) => redirectFor(ref.read(sessionProvider).value, state.matchedLocation),
+    redirect: (context, state) => redirectFor(ref.read(sessionProvider).value, state.matchedLocation, locked: ref.read(appLockProvider)),
     routes: [
       GoRoute(path: '/bienvenue', builder: (_, _) => const WelcomeScreen()),
       GoRoute(path: '/inscription', builder: (_, _) => const SignupScreen()),
       GoRoute(path: '/connexion', builder: (_, _) => const LoginScreen()),
       GoRoute(path: '/mot-de-passe', builder: (_, _) => const ForgotPasswordScreen()),
       GoRoute(path: '/confirmation', builder: (_, state) => ConfirmCodeScreen(pending: state.extra! as PendingAuth)),
+      GoRoute(path: '/activation', builder: (_, _) => const ActivateMemberScreen()),
+      GoRoute(path: '/pin', builder: (_, _) => const SetPinScreen()),
+      GoRoute(path: '/verrou', builder: (_, _) => const WhoIsCashierScreen()),
+      GoRoute(path: '/reglages', builder: (_, _) => const SettingsScreen()),
+      GoRoute(path: '/equipe', builder: (_, _) => const TeamScreen()),
       GoRoute(path: '/commerce', builder: (_, _) => const ShopFormScreen()),
       GoRoute(path: '/caisse/ouvrir', builder: (_, _) => const OpenSessionScreen()),
       GoRoute(path: '/caisse/cloturer', builder: (_, _) => const ClosingScreen()),

@@ -36,7 +36,12 @@ Future<String?> runSync(WidgetRef ref) async {
   final version = ref.read(dataVersionProvider.notifier);
   if (engine == null) return null;
   final r = await engine.run();
-  if (ref.context.mounted) version.bump();
+  if (!ref.context.mounted) return null;
+  // Accès retiré par le propriétaire (US7, scénario 8).
+  if (r.error != null && (r.error!.status == 401 || r.error!.code == 'user_disabled')) {
+    await ref.read(sessionProvider.notifier).forgetCurrent();
+  }
+  version.bump();
   return r.ok ? null : r.error!.message;
 }
 

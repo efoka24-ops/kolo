@@ -2,6 +2,7 @@ import 'package:drift_flutter/drift_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/api/api_client.dart';
+import '../core/auth/pin_service.dart';
 import '../core/db/database.dart';
 import '../core/events/event_store.dart';
 import '../core/sync/change_applier.dart';
@@ -41,7 +42,34 @@ class SessionNotifier extends AsyncNotifier<SessionData> {
     await ref.read(sessionStoreProvider).save(next);
     state = AsyncData(next);
   }
+
+  /// Passe la caisse à une autre personne déjà activée sur ce téléphone.
+  Future<void> switchTo(SessionData person) => save((_) => person);
+
+  /// Accès retiré par le propriétaire : la personne disparaît de ce téléphone.
+  Future<void> forgetCurrent() async {
+    final s = state.requireValue;
+    if (s.userId == null) return;
+    final store = ref.read(sessionStoreProvider);
+    await store.forget(s.userId!);
+    final others = await store.persons(s.deviceId);
+    ref.read(appLockProvider.notifier).lock();
+    await save((_) => others.where((p) => p.hasPin).firstOrNull ?? SessionData(deviceId: s.deviceId));
+  }
 }
+
+/// Écran verrouillé : vrai au démarrage et après 5 minutes sans toucher l'écran (FR-007).
+/// Sans effet tant que la personne n'a pas de PIN.
+class AppLock extends Notifier<bool> {
+  @override
+  bool build() => true;
+  void lock() => state = true;
+  void unlock() => state = false;
+}
+
+final appLockProvider = NotifierProvider<AppLock, bool>(AppLock.new);
+
+final pinServiceProvider = Provider((ref) => PinService(ref.watch(databaseProvider), ref.watch(tokenVaultProvider), ref.watch(eventStoreProvider)));
 
 final sessionProvider = AsyncNotifierProvider<SessionNotifier, SessionData>(SessionNotifier.new);
 

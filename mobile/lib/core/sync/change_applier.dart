@@ -33,12 +33,17 @@ class ChangeApplier {
           'id': d['id'], 'shop_id': d['shop_id'], 'name': d['name'], 'msisdn': d['msisdn'], 'credit_limit': _int(d['credit_limit'] ?? 0),
           'balance': _int(d['balance'] ?? 0), 'points': _int(d['points'] ?? 0), 'is_default': _bool(d['is_default']), 'updated_at': d['updated_at'],
         });
+      case 'membership':
+        await db.upsertRow('members', {
+          'user_id': d['user_id'], 'shop_id': d['shop_id'], 'membership_id': d['id'], 'name': d['name'], 'role': d['role'],
+          'can_cancel_sales': _bool(d['can_cancel_sales']), 'status': d['status'] ?? 'active',
+        });
       case 'alert':
         await db.upsertRow('alerts', {
           'id': d['id'], 'shop_id': d['shop_id'], 'type': d['type'], 'message': d['message'], 'status': d['status'] ?? 'open', 'raised_at': d['raised_at'],
         });
       default:
-        // cash_session, sale, plan, membership… : gérés dans les phases suivantes.
+        // cash_session, sale, plan… : gérés dans les phases suivantes.
         break;
     }
   }

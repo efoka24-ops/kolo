@@ -47,6 +47,7 @@ class WelcomeScreen extends StatelessWidget {
                 onPressed: () => context.push('/connexion'),
                 child: const Text('Me connecter'),
               ),
+              TextButton(onPressed: () => context.push('/activation'), child: const Text('J’ai un code d’activation')),
             ]),
           ),
         ),
@@ -242,7 +243,10 @@ class _ConfirmCodeScreenState extends ConsumerState<ConfirmCodeScreen> {
       final r = p.purpose == 'signup'
           ? await api.signup(challengeId: p.challengeId, code: _code.text.trim(), name: p.name!, email: p.email, msisdn: p.msisdn!, password: p.password, deviceId: session.deviceId)
           : await api.login(email: p.email, password: p.password, challengeId: p.challengeId, code: _code.text.trim(), deviceId: session.deviceId);
-      await ref.read(sessionProvider.notifier).save((s) => applySessionResponse(s, r));
+      final userId = (r['user'] as Map)['id'] as String;
+      final hasPin = await ref.read(pinServiceProvider).hasPin(userId);
+      await ref.read(sessionProvider.notifier).save((s) => applySessionResponse(s, r).copyWith(hasPin: hasPin));
+      ref.read(appLockProvider.notifier).unlock();
       if (!mounted) return;
       context.go(ref.read(sessionProvider).requireValue.ready ? '/jour' : '/commerce');
     } catch (e) {
@@ -279,7 +283,9 @@ SessionData applySessionResponse(SessionData s, Map<String, dynamic> r) {
   final memberships = (r['memberships'] as List? ?? const []).cast<Map>();
   final device = (r['device'] as Map? ?? const {}).cast<String, dynamic>();
   final m = memberships.isEmpty ? null : memberships.first.cast<String, dynamic>();
-  return s.copyWith(
+  // Repart de zéro : rien de la personne précédente ne doit rester (rôle, client par défaut…).
+  return SessionData(
+    deviceId: s.deviceId,
     token: r['token'] as String?,
     userId: user['id'] as String,
     userName: user['name'] as String?,

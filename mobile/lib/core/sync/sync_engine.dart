@@ -48,11 +48,27 @@ class SyncEngine {
   /// Applique un changement reçu aux tables locales (fourni par les fonctionnalités).
   final Future<void> Function(Map<String, dynamic> change)? applyChange;
   final String Function() _now;
-  bool _running = false;
+  Future<SyncResult>? _current;
 
-  Future<SyncResult> run() async {
-    if (_running) return SyncResult();
-    _running = true;
+  /// Une seule synchro à la fois. Avec [wait], attend celle en cours puis en lance une complète
+  /// (sinon un événement écrit entre-temps pourrait ne pas être parti).
+  Future<SyncResult> run({bool wait = false}) async {
+    if (_current != null) {
+      if (!wait) return SyncResult();
+      while (_current != null) {
+        await _current;
+      }
+    }
+    final job = _run();
+    _current = job;
+    try {
+      return await job;
+    } finally {
+      _current = null;
+    }
+  }
+
+  Future<SyncResult> _run() async {
     final result = SyncResult();
     try {
       await _push(result);
@@ -61,8 +77,6 @@ class SyncEngine {
     } on ApiError catch (e) {
       result.error = e;
       await _setState('last_error', '${e.status} ${e.code}');
-    } finally {
-      _running = false;
     }
     return result;
   }

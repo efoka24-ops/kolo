@@ -33,6 +33,9 @@ class OnboardingApi {
   }) =>
       api.post('/auth/login', {'email': email, 'password': password, 'challenge_id': challengeId, 'code': code, 'device': _device(deviceId)});
 
+  Future<Map<String, dynamic>> activate({required String msisdn, required String code, required String deviceId}) =>
+      api.post('/auth/activate', {'msisdn': msisdn, 'code': code, 'device': _device(deviceId)});
+
   Future<Map<String, dynamic>> passwordReset(String email) => api.post('/auth/password-reset', {'email': email});
 
   Future<Map<String, dynamic>> createShop(Map<String, Object?> shop) => api.post('/shops', shop);

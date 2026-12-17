@@ -1,5 +1,8 @@
+import 'dart:convert';
+
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
+import '../core/auth/pin_service.dart';
 import '../core/db/database.dart';
 
 /// Ce que le téléphone sait de la personne connectée et de son commerce.
@@ -14,6 +17,7 @@ class SessionData {
     this.role,
     this.seriesPrefix,
     this.defaultCustomerId,
+    this.hasPin = false,
   });
 
   final String deviceId;
@@ -26,8 +30,13 @@ class SessionData {
   final String? seriesPrefix;
   final String? defaultCustomerId;
 
+  /// La personne a défini un PIN sur ce téléphone.
+  final bool hasPin;
+
   bool get signedIn => token != null && userId != null;
   bool get ready => signedIn && shopId != null && seriesPrefix != null;
+  /// Gérants et caissiers doivent avoir un PIN ; le propriétaire seul peut s'en passer.
+  bool get mustSetPin => ready && !hasPin && role != 'owner';
   bool get isManager => role == 'owner' || role == 'manager';
 
   SessionData copyWith({
@@ -39,6 +48,7 @@ class SessionData {
     String? role,
     String? seriesPrefix,
     String? defaultCustomerId,
+    bool? hasPin,
   }) =>
       SessionData(
         deviceId: deviceId,
@@ -50,6 +60,7 @@ class SessionData {
         role: role ?? this.role,
         seriesPrefix: seriesPrefix ?? this.seriesPrefix,
         defaultCustomerId: defaultCustomerId ?? this.defaultCustomerId,
+        hasPin: hasPin ?? this.hasPin,
       );
 
   Map<String, String?> toMap() => {
@@ -67,23 +78,34 @@ class SessionData {
 abstract class TokenVault {
   Future<String?> read();
   Future<void> write(String? token);
+  Future<String?> readKey(String key);
+  Future<void> writeKey(String key, String? value);
 }
 
 class SecureTokenVault implements TokenVault {
   static const _key = 'kolo_device_token';
   final _storage = const FlutterSecureStorage();
   @override
-  Future<String?> read() => _storage.read(key: _key);
+  Future<String?> read() => readKey(_key);
   @override
-  Future<void> write(String? token) => token == null ? _storage.delete(key: _key) : _storage.write(key: _key, value: token);
+  Future<void> write(String? token) => writeKey(_key, token);
+  @override
+  Future<String?> readKey(String key) => _storage.read(key: key);
+  @override
+  Future<void> writeKey(String key, String? value) => value == null ? _storage.delete(key: key) : _storage.write(key: key, value: value);
 }
 
 class MemoryTokenVault implements TokenVault {
   String? value;
+  final keys = <String, String>{};
   @override
   Future<String?> read() async => value;
   @override
   Future<void> write(String? token) async => value = token;
+  @override
+  Future<String?> readKey(String key) async => keys[key];
+  @override
+  Future<void> writeKey(String key, String? v) async => v == null ? keys.remove(key) : keys[key] = v;
 }
 
 class SessionStore {
@@ -110,6 +132,7 @@ class SessionStore {
       role: m['session.role'],
       seriesPrefix: m['session.series_prefix'],
       defaultCustomerId: m['session.default_customer_id'],
+      hasPin: m['session.user_id'] != null && await vault.readKey(PinService.keyOf(m['session.user_id']!)) != null,
     );
   }
 
@@ -118,5 +141,35 @@ class SessionStore {
     for (final e in s.toMap().entries) {
       await db.exec('INSERT OR REPLACE INTO sync_state (key, value) VALUES (?, ?)', ['session.${e.key}', e.value]);
     }
+    if (s.ready) {
+      await vault.writeKey(_tokenKey(s.userId!), s.token);
+      await db.exec('INSERT OR REPLACE INTO sync_state (key, value) VALUES (?, ?)', ['person.${s.userId}', jsonEncode(s.toMap())]);
+    }
+  }
+
+  static String _tokenKey(String userId) => 'kolo_token_$userId';
+
+  /// Personnes activées sur ce téléphone, avec leur propre jeton.
+  Future<List<SessionData>> persons(String deviceId) async {
+    final out = <SessionData>[];
+    for (final r in await db.rows("SELECT value FROM sync_state WHERE key LIKE 'person.%' ORDER BY key")) {
+      final m = (jsonDecode(r['value'] as String) as Map).cast<String, dynamic>();
+      final id = m['user_id'] as String;
+      final token = await vault.readKey(_tokenKey(id));
+      if (token == null) continue;
+      out.add(SessionData(
+        deviceId: deviceId, token: token, userId: id, userName: m['user_name'] as String?, shopId: m['shop_id'] as String?,
+        shopName: m['shop_name'] as String?, role: m['role'] as String?, seriesPrefix: m['series_prefix'] as String?,
+        defaultCustomerId: m['default_customer_id'] as String?, hasPin: await vault.readKey(PinService.keyOf(id)) != null,
+      ));
+    }
+    return out;
+  }
+
+  /// Retire une personne de ce téléphone. Ses ventes pas encore envoyées restent et partiront.
+  Future<void> forget(String userId) async {
+    await vault.writeKey(_tokenKey(userId), null);
+    await vault.writeKey(PinService.keyOf(userId), null);
+    await db.exec('DELETE FROM sync_state WHERE key = ?', ['person.$userId']);
   }
 }

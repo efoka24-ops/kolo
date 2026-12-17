@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'app/providers.dart';
 import 'app/router.dart';
 import 'app/theme.dart';
+import 'core/auth/inactivity_lock.dart';
 
 void main() {
   runApp(const ProviderScope(child: KoloApp()));
@@ -24,6 +25,7 @@ class KoloApp extends ConsumerWidget {
       debugShowCheckedModeBanner: false,
       theme: KoloTheme.light(),
       routerConfig: ref.watch(routerProvider),
+      builder: (_, child) => InactivityLock(child: child!),
       supportedLocales: const [Locale('fr'), Locale('en')],
       // Français par défaut ; anglais seulement si le téléphone est en anglais.
       locale: WidgetsBinding.instance.platformDispatcher.locale.languageCode == 'en' ? const Locale('en') : const Locale('fr'),

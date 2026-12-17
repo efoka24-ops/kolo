@@ -5,7 +5,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kolo/app/providers.dart';
 import 'package:kolo/app/router.dart';
 import 'package:kolo/app/session.dart';
+import 'package:kolo/core/auth/pin_service.dart';
 import 'package:kolo/core/db/database.dart';
+import 'package:kolo/core/events/event_store.dart';
 import 'package:kolo/main.dart';
 
 const _ready = SessionData(
@@ -16,7 +18,7 @@ const _ready = SessionData(
 void main() {
   late KoloDatabase db;
 
-  Future<void> start(WidgetTester tester, {SessionData? session}) async {
+  Future<void> start(WidgetTester tester, {SessionData? session, String? pin}) async {
     tester.platformDispatcher.localesTestValue = const [Locale('fr', 'CM')];
     tester.platformDispatcher.localeTestValue = const Locale('fr', 'CM');
     addTearDown(tester.platformDispatcher.clearLocaleTestValue);
@@ -26,13 +28,15 @@ void main() {
     addTearDown(tester.view.reset);
     db = KoloDatabase(NativeDatabase.memory());
     final vault = MemoryTokenVault()..value = session?.token;
+    final pins = PinService(db, vault, EventStore(db), iterations: 3, derive: (i) async => pbkdf2(i));
+    if (pin != null) await pins.setPin(session!.userId!, pin);
     if (session != null) {
       await db.exec("INSERT INTO sync_state (key, value) VALUES ('device_id', ?)", [session.deviceId]);
       await SessionStore(db, vault, () => 'x').save(session);
       await db.insertRow('customers', {'id': 'cust-0', 'shop_id': 'shop-1', 'name': 'Client divers', 'is_default': 1, 'updated_at': 'x'});
     }
     await tester.pumpWidget(ProviderScope(
-      overrides: [databaseProvider.overrideWithValue(db), tokenVaultProvider.overrideWithValue(vault)],
+      overrides: [databaseProvider.overrideWithValue(db), tokenVaultProvider.overrideWithValue(vault), pinServiceProvider.overrideWithValue(pins)],
       child: const KoloApp(),
     ));
     await tester.pumpAndSettle();
@@ -114,6 +118,35 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Caisse clôturée'), findsOneWidget);
     expect(await db.scalar('SELECT COUNT(*) FROM local_events'), 4);
+    await stop(tester);
+  });
+
+  testWidgets('caissier : verrou au démarrage, PIN, puis seulement ses écrans', (tester) async {
+    final cashier = SessionData(
+      deviceId: 'dev-1', token: 'jeton', userId: 'user-2', userName: 'Bob', shopId: 'shop-1',
+      shopName: 'Épicerie Bello', role: 'cashier', seriesPrefix: 'C01',
+    );
+    await start(tester, session: cashier, pin: '4827');
+    expect(find.text('Qui tient la caisse ?'), findsOneWidget);
+    Future<void> type(String pin) async {
+      for (final d in pin.split('')) {
+        await tester.tap(find.widgetWithText(OutlinedButton, d));
+        await tester.pumpAndSettle();
+      }
+    }
+
+    await type('4820');
+    expect(find.text('PIN incorrect. Encore 4 essais.'), findsOneWidget);
+    await type('4827');
+    expect(find.text('Mes ventes du jour'), findsOneWidget);
+    expect(find.text('Rapports'), findsNothing);
+    await tester.tap(find.byTooltip('Réglages'));
+    await tester.pumpAndSettle();
+    expect(find.text('Équipe'), findsNothing);
+    // Cinq minutes sans toucher l'écran.
+    await tester.pump(const Duration(minutes: 5, seconds: 1));
+    await tester.pumpAndSettle();
+    expect(find.text('Qui tient la caisse ?'), findsOneWidget);
     await stop(tester);
   });
 }
