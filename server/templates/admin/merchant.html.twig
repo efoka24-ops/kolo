@@ -41,6 +41,31 @@
                     <button class="btn red" type="submit">Suspendre le commerce</button>
                 </form>
             {% endif %}
+        {% endif %}
+        {% if can.finance %}
+            <form method="post" action="/admin/commercants/{{ shop.id }}/prolonger" id="prolonger" class="mt">
+                <input type="hidden" name="_csrf" value="{{ csrf }}">
+                <div class="filters">
+                    <select name="plan" aria-label="Plan" style="max-width:160px">{% for code, label in {basique: 'Basique', standard: 'Standard', premium: 'Premium'} %}<option value="{{ code }}" {{ code == shop.plan_code ? 'selected' }}>{{ label }}</option>{% endfor %}</select>
+                    <select name="days" aria-label="Durée" style="max-width:140px">{% for d, l in {7: '7 jours', 30: '1 mois', 90: '3 mois', 365: '1 an'} %}<option value="{{ d }}" {{ d == 30 ? 'selected' }}>{{ l }}</option>{% endfor %}</select>
+                </div>
+                <label class="field"><span>Motif</span><input type="text" name="reason" maxlength="300" required minlength="5" placeholder="Ex. : geste commercial, paiement reçu hors Kolo"></label>
+                <button class="btn ghost" type="submit">Prolonger ou changer de plan</button>
+            </form>
+        {% endif %}
+        {% if can.support %}
+            {% set members = users|filter(u => u.role != 'owner' and u.status == 'active') %}
+            {% if members|length %}
+            <form method="post" action="/admin/commercants/{{ shop.id }}/transferer" class="mt">
+                <input type="hidden" name="_csrf" value="{{ csrf }}">
+                <label class="field"><span>Transférer la propriété à</span><select name="user_id">{% for u in members %}<option value="{{ u.user_id }}">{{ u.name }} ({{ u.role == 'manager' ? 'gérant' : 'caissier' }})</option>{% endfor %}</select></label>
+                <label class="field"><span>Motif (litige sur une adresse ou un numéro…)</span><input type="text" name="reason" maxlength="300" required minlength="5"></label>
+                <button class="btn ghost" type="submit">Transférer la propriété</button>
+            </form>
+            {% endif %}
+        {% endif %}
+        {% if can.support or can.finance %}
+            <form method="post" action="/admin/commercants/{{ shop.id }}/export" class="mt"><input type="hidden" name="_csrf" value="{{ csrf }}"><button class="btn ghost" type="submit">Exporter les ventes (litige fiscal, CSV)</button></form>
         {% else %}
             <p class="muted">Votre rôle permet de consulter cette fiche, sans action.</p>
         {% endif %}

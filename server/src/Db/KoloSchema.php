@@ -400,6 +400,16 @@ final class KoloSchema
         $t->setPrimaryKey(['id']);
         $t->addIndex(['target_type', 'target_id'], 'idx_admin_audit_target');
 
+        $t = $s->createTable('campaigns');
+        self::uuid($t, 'id');
+        $t->addColumn('segment', 'string', ['length' => 24]);
+        $t->addColumn('subject', 'string', ['length' => 150]);
+        $t->addColumn('body', 'text');
+        $t->addColumn('recipients', 'integer', ['default' => 0]);
+        self::uuid($t, 'sent_by', false);
+        $t->addColumn('created_at', 'string', ['length' => 32]);
+        $t->setPrimaryKey(['id']);
+
         $t = $s->createTable('settings');
         $t->addColumn('name', 'string', ['length' => 48]);
         $t->addColumn('value', 'string', ['length' => 255]);

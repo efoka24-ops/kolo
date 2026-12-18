@@ -32,7 +32,7 @@ final class AdminView
             'active' => $active,
             'csrf' => $this->auth->csrf($request),
             'flash' => $flash[0] ?? null,
-            'counts' => [
+            'nav_counts' => [
                 'alerts' => (int) $this->db->fetchOne("SELECT COUNT(*) FROM alerts WHERE status = 'open'"),
                 'tickets' => (int) $this->db->fetchOne("SELECT COUNT(*) FROM support_tickets WHERE status = 'new'"),
             ],

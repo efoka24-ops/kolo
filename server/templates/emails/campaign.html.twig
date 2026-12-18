@@ -1,0 +1,7 @@
+{% extends 'emails/_layout.html.twig' %}
+{% block content %}
+<p>{{ locale == 'en' ? 'Hello' : 'Bonjour' }} {{ name }},</p>
+<div style="white-space:pre-line">{{ body }}</div>
+<p style="margin-top:22px">{{ locale == 'en' ? 'The Kolo team · TRU GROUP' : 'L’équipe Kolo · TRU GROUP' }}</p>
+<p style="font-size:12px;color:#5B6B62">{{ locale == 'en' ? 'You receive this message as the owner of' : 'Vous recevez ce message en tant que propriétaire de' }} {{ shop_name }} {{ locale == 'en' ? 'on Kolo.' : 'sur Kolo.' }}</p>
+{% endblock %}

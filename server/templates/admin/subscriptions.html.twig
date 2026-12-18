@@ -1,0 +1,27 @@
+{% extends 'admin/_layout.html.twig' %}
+{% import 'admin/_fmt.html.twig' as f %}
+{% block title %}Abonnements{% endblock %}
+{% block main %}
+<p class="kicker">Abonnements</p>
+<h1>Abonnements</h1>
+<section class="grid k3">
+    {% for p in plans %}
+    <div class="card kpi"><div class="l">{{ p.name }}</div><div class="v">{{ f.n(p.shops) }}</div>
+        <div class="s">{% if p.price_fcfa is null %}tarif à définir{% elseif p.price_fcfa == 0 %}gratuit{% else %}{{ f.money(p.price_fcfa) }}/mois · {{ f.money(p.price_fcfa * p.shops) }}/mois au total{% endif %}</div></div>
+    {% endfor %}
+</section>
+<h2 class="mt">Échéances dépassées ou dans les 7 jours</h2>
+<div class="table"><table>
+    <thead><tr><th>Commerce</th><th>Propriétaire</th><th>Plan</th><th>Échéance</th><th></th></tr></thead>
+    <tbody>
+    {% for s in expiring %}
+        <tr><td><a href="/admin/commercants/{{ s.id }}"><strong>{{ s.name }}</strong></a></td><td>{{ s.owner }}</td><td>{{ s.plan_code|capitalize }}</td>
+            <td>{{ f.dt(s.plan_expires_at) }} {% if s.plan_expires_at < now %}<span class="st bad">dépassée</span>{% else %}<span class="st wait">proche</span>{% endif %}</td>
+            <td><a class="btn small ghost" href="/admin/commercants/{{ s.id }}#prolonger">Prolonger</a></td></tr>
+    {% else %}
+        <tr><td colspan="5" class="muted">Aucune échéance proche.</td></tr>
+    {% endfor %}
+    </tbody>
+</table></div>
+<p class="note">Le paiement des abonnements par TRU GROUP Money, les reçus et les relances automatiques par e-mail arrivent avec la tâche T142. En attendant, la prolongation se fait depuis la fiche du commerce, avec un motif consigné au journal.</p>
+{% endblock %}

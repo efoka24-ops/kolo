@@ -2,6 +2,7 @@
 
 namespace App\Sync\Projector;
 
+use App\Support\Rules;
 use App\Sync\EventContext;
 use App\Sync\RejectEvent;
 
@@ -94,7 +95,7 @@ final class CashProjector extends BaseProjector
             ), $id, 'manager', false);
             ++$alerts;
         }
-        if (0 !== $gap) {
+        if (abs($gap) > Rules::value($this->db, 'cash_gap_alert_fcfa')) {
             $this->alerts->raise($e->shopId, 'cash_gap', sprintf(
                 'Écart de caisse de %s%s F à la clôture. À vérifier avec la personne concernée.',
                 $gap > 0 ? '+' : '', number_format($gap, 0, ',', ' ')

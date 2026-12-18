@@ -6,13 +6,10 @@ use App\Admin\AdminInvitations;
 use App\Admin\AdminMetrics;
 use App\Admin\Totp;
 use App\Support\Ids;
-use App\Tests\KoloTestCase;
 
 /** Back-office Super admin TRU GROUP (US22) : connexion à deux facteurs, rôles, pages, suspension. */
-final class AdminTest extends KoloTestCase
+final class AdminTest extends AdminTestCase
 {
-    private const PASSWORD = 'un-mot-de-passe-solide';
-
     public function testTotpMatchesRfc6238Vectors(): void
     {
         $secret = Totp::base32('12345678901234567890');
@@ -184,48 +181,5 @@ final class AdminTest extends KoloTestCase
         self::assertStringNotContainsString('/admin/invitation/', $body);
         self::assertSame('super_admin', $this->db->fetchOne("SELECT role FROM admin_users WHERE email = 'emma@trugroup.cm'"));
         self::assertSame(1, (int) $this->db->fetchOne("SELECT COUNT(*) FROM outgoing_mails WHERE template = 'admin_invite' AND status = 'sent'"));
-    }
-
-    private string $lastLink = '';
-
-    /** Invite un agent, suit le lien, choisit le mot de passe et le code. Renvoie la clé TOTP. */
-    private function activate(string $email, string $name, string $role): string
-    {
-        $this->lastLink = parse_url(static::getContainer()->get(AdminInvitations::class)->invite($email, $name, $role, null), PHP_URL_PATH);
-        $crawler = $this->client->request('GET', $this->lastLink);
-        self::assertResponseIsSuccessful();
-        self::assertStringContainsString('<svg', (string) $this->client->getResponse()->getContent());
-        $secret = str_replace(' ', '', $crawler->filter('code.key')->text());
-        $form = $crawler->selectButton('Activer mon compte')->form();
-        $this->client->submit($form, ['password' => 'court', 'password_again' => 'court', 'code' => Totp::code($secret, Totp::step(time()))]);
-        self::assertSelectorTextContains('.error', '12 caractères');
-        $this->client->submit($form, ['password' => self::PASSWORD, 'password_again' => self::PASSWORD, 'code' => Totp::code($secret, Totp::step(time()))]);
-
-        return $secret;
-    }
-
-    private function password(string $email, string $password): void
-    {
-        $crawler = $this->client->request('GET', '/admin/connexion');
-        $this->client->submit($crawler->selectButton('Continuer')->form(), ['email' => $email, 'password' => $password]);
-    }
-
-    private function code(string $code): void
-    {
-        $crawler = $this->client->request('GET', '/admin/connexion/code');
-        $this->client->submit($crawler->selectButton('Se connecter')->form(), ['code' => $code]);
-    }
-
-    private function logout(): void
-    {
-        $crawler = $this->client->request('GET', '/admin');
-        $this->client->submit($crawler->selectButton('Se déconnecter')->form());
-    }
-
-    private function post(string $uri, array $fields = []): void
-    {
-        $this->client->request('GET', '/admin');
-        $csrf = $this->client->getCrawler()->filter('input[name=_csrf]')->attr('value');
-        $this->client->request('POST', $uri, $fields + ['_csrf' => $csrf]);
     }
 }

@@ -87,7 +87,7 @@ final class AdminPagesController
         $admin = $this->auth->require($request);
         $shop = $this->shop($id);
         $users = $this->db->fetchAllAssociative(
-            'SELECT u.name, u.email, u.email_verified_at, u.msisdn, u.msisdn_verified_at, m.role, m.status
+            'SELECT u.id AS user_id, u.name, u.email, u.email_verified_at, u.msisdn, u.msisdn_verified_at, m.role, m.status
                FROM memberships m JOIN users u ON u.id = m.user_id WHERE m.shop_id = ? ORDER BY m.role, u.name',
             [$id]
         );

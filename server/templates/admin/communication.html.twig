@@ -1,0 +1,32 @@
+{% extends 'admin/_layout.html.twig' %}
+{% import 'admin/_fmt.html.twig' as f %}
+{% block title %}Communication{% endblock %}
+{% block main %}
+<p class="kicker">Opérations</p>
+<h1>Communication</h1>
+<section class="grid k2">
+    <div class="card">
+        <h2>Écrire aux commerçants</h2>
+        {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+        <form method="post">
+            <input type="hidden" name="_csrf" value="{{ csrf }}">
+            <label class="field"><span>À qui</span><select name="segment">{% for k, l in segments %}<option value="{{ k }}" {{ form.segment|default('') == k ? 'selected' }}>{{ l }} ({{ segment_counts[k] }})</option>{% endfor %}</select></label>
+            <label class="field"><span>Objet</span><input type="text" name="subject" maxlength="150" value="{{ form.subject|default('') }}" required></label>
+            <label class="field"><span>Message</span><textarea name="body" rows="9" required>{{ form.body|default('') }}</textarea></label>
+            <p class="small muted">Chaque propriétaire reçoit « Bonjour [son nom], » puis votre message, signé « L’équipe Kolo · TRU GROUP ». Envoyé depuis noreply@trugroup.cm.</p>
+            <label class="small" style="display:block;margin:10px 0"><input type="checkbox" name="confirm" value="envoyer"> J’ai relu : envoyer maintenant</label>
+            <button class="btn" type="submit">Envoyer</button>
+        </form>
+    </div>
+    <div>
+        <h2>Messages envoyés</h2>
+        <div class="table"><table><tbody>
+        {% for c in history %}
+            <tr><td class="small">{{ f.dt(c.created_at) }}<br><span class="muted">{{ c.agent }}</span></td><td><strong>{{ c.subject }}</strong><br><span class="small muted">{{ segments[c.segment] ?? c.segment }} · {{ c.recipients }} destinataire{{ c.recipients > 1 ? 's' }}</span></td></tr>
+        {% else %}
+            <tr><td class="muted">Aucun message envoyé.</td></tr>
+        {% endfor %}
+        </tbody></table></div>
+    </div>
+</section>
+{% endblock %}

@@ -2,6 +2,7 @@
 
 namespace App\Admin;
 
+use App\Support\Rules;
 use Doctrine\DBAL\Connection;
 
 /**
@@ -91,7 +92,7 @@ final class AdminMetrics
             'cashed_mobile_money' => $methods['mobile_money'] ?? 0,
             'sales' => (int) $sales['validated'],
             'cancel_rate' => 0 === $done ? null : round((int) $sales['cancelled'] * 100 / $done, 1),
-            'cancel_threshold' => (float) ($this->setting('cancel_ratio_percent') ?? 10),
+            'cancel_threshold' => (float) Rules::value($this->db, 'cancel_ratio_percent'),
             'methods' => [
                 'cash' => $methods['cash'] ?? 0,
                 'mobile_money' => $methods['mobile_money'] ?? 0,
@@ -176,7 +177,7 @@ final class AdminMetrics
 
     private function sync(string $now): array
     {
-        $limit = gmdate('Y-m-d\TH:i:s.000\Z', strtotime($now) - 86400);
+        $limit = gmdate('Y-m-d\TH:i:s.000\Z', strtotime($now) - 3600 * Rules::value($this->db, 'stale_sync_hours'));
         $total = (int) $this->db->fetchOne("SELECT COUNT(*) FROM devices WHERE status = 'active' AND shop_id IS NOT NULL");
         $fresh = (int) $this->db->fetchOne("SELECT COUNT(*) FROM devices WHERE status = 'active' AND shop_id IS NOT NULL AND last_sync_at >= ?", [$limit]);
 

@@ -2,6 +2,7 @@
 
 namespace App\Sync\Projector;
 
+use App\Support\Rules;
 use App\Support\Ids;
 use App\Support\Qty;
 use App\Sync\EventContext;
@@ -98,7 +99,7 @@ final class SaleCancelProjector extends BaseProjector
         return $id;
     }
 
-    /** Plus de 10 % des ventes du jour annulées pour un caissier : une seule alerte par personne et par jour. */
+    /** Plus de N % (10 par défaut, réglable) des ventes du jour annulées pour un caissier : une seule alerte par personne et par jour. */
     private function checkRatio(EventContext $e, string $cashierId): int
     {
         $tz = new \DateTimeZone(self::TIMEZONE);
@@ -117,7 +118,8 @@ final class SaleCancelProjector extends BaseProjector
         );
         $n = (int) $row['n'];
         $c = (int) $row['c'];
-        if ($c * 10 <= $n) {
+        $limit = Rules::value($this->db, 'cancel_ratio_percent');
+        if ($c * 100 <= $n * $limit) {
             return 0;
         }
         $ref = $cashierId.':'.$start->format('Y-m-d');
@@ -126,8 +128,8 @@ final class SaleCancelProjector extends BaseProjector
         }
         $name = $this->db->fetchOne('SELECT name FROM users WHERE id = ?', [$cashierId]);
         $this->alerts->raise($e->shopId, 'cancel_ratio', sprintf(
-            'Ventes annulées aujourd\'hui pour %s : %d sur %d, soit plus de 10 %%. Il y a souvent une raison simple : à voir ensemble.',
-            $name ?: 'un membre de l\'équipe', $c, $n
+            'Ventes annulées aujourd\'hui pour %s : %d sur %d, soit plus de %d %%. Il y a souvent une raison simple : à voir ensemble.',
+            $name ?: 'un membre de l\'équipe', $c, $n, $limit
         ), $ref);
 
         return 1;

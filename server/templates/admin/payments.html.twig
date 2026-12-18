@@ -1,0 +1,26 @@
+{% extends 'admin/_layout.html.twig' %}
+{% import 'admin/_fmt.html.twig' as f %}
+{% block title %}Paiements TRU GROUP Money{% endblock %}
+{% block main %}
+<p class="kicker">Opérations · 30 derniers jours</p>
+<h1>Paiements TRU GROUP Money</h1>
+<section class="grid k4">
+    <div class="card kpi"><div class="l">Volume encaissé</div><div class="v">{{ f.money(kpi.volume) }}</div></div>
+    <div class="card kpi"><div class="l">Transactions</div><div class="v">{{ f.n(kpi.tx) }}</div></div>
+    <div class="card kpi"><div class="l">Échecs (PIN, solde, délai)</div><div class="v{{ kpi.failed ? ' down' }}" style="{{ kpi.failed ? 'color:var(--danger)' }}">{{ kpi.tx ? (kpi.failed * 100 / kpi.tx)|number_format(1, ',', ' ') ~ ' %' : '—' }}</div></div>
+    <div class="card kpi"><div class="l">Remboursements après annulation</div><div class="v">{{ f.n(kpi.refunds) }}</div><div class="s">{{ f.money(kpi.refunded) }}</div></div>
+</section>
+<div class="table mt"><table>
+    <thead><tr><th>Heure</th><th>Commerce</th><th>Ticket</th><th class="num">Montant</th><th>Référence opérateur</th><th>Statut</th></tr></thead>
+    <tbody>
+    {% for p in rows %}
+        <tr><td>{{ f.dt(p.occurred_at) }}</td><td><a href="/admin/commercants/{{ p.shop_id }}"><strong>{{ p.shop_name }}</strong></a></td><td>#{{ p.ticket_no }}</td>
+            <td class="num"><strong>{{ f.money(p.amount) }}</strong></td><td class="small muted">{{ p.operator_ref ?: '—' }}</td>
+            <td>{% if p.amount < 0 %}<span class="st info">Remboursé</span>{% else %}{{ {confirmed: '<span class="st ok">Confirmé</span>', pending: '<span class="st wait">En attente</span>', failed: '<span class="st bad">Échec</span>'}[p.status]|default(p.status)|raw }}{% endif %}</td></tr>
+    {% else %}
+        <tr><td colspan="6" class="muted">Aucun paiement TRU GROUP Money sur la période. Le paiement depuis la caisse arrive avec la tâche T129.</td></tr>
+    {% endfor %}
+    </tbody>
+</table></div>
+<p class="note">La conformité (KYC marchand, lutte anti-blanchiment) est portée par TRU GROUP Money ; Kolo n’est que l’intermédiaire technique. Le numéro du client n’est jamais affiché en entier.</p>
+{% endblock %}

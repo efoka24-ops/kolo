@@ -1,0 +1,20 @@
+{% extends 'admin/_layout.html.twig' %}
+{% block title %}Règles et seuils{% endblock %}
+{% block main %}
+<p class="kicker">Configuration</p>
+<h1>Règles et seuils</h1>
+<form method="post" action="/admin/regles">
+    <input type="hidden" name="_csrf" value="{{ csrf }}">
+    <div class="grid k2">
+    {% for r in rules %}
+        <div class="card">
+            <label class="field"><span>{{ r.label }}</span>
+                <input type="text" name="{{ r.name }}" value="{{ r.value }}" inputmode="numeric" {{ can.super ? '' : 'disabled' }} style="max-width:180px;font:700 1.3rem var(--display)"></label>
+            <p class="small muted" style="margin:0">{{ r.help }} Par défaut : {{ r.default }} (de {{ r.min }} à {{ r.max }}).</p>
+        </div>
+    {% endfor %}
+    </div>
+    {% if can.super %}<p class="mt"><button class="btn" type="submit">Enregistrer les règles</button></p>{% endif %}
+</form>
+<p class="note">Règles du PIN appliquées sur les téléphones (fixées par la spécification) : 4 à 6 chiffres, 5 erreurs puis blocage de 15 minutes, verrouillage après 5 minutes d’inactivité. Chaque changement est consigné au journal.</p>
+{% endblock %}

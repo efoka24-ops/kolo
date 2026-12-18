@@ -9,12 +9,16 @@
         <nav aria-label="Back-office">
             {{ m.item('/admin', 'Vue d’ensemble', 'overview', active) }}
             {{ m.item('/admin/commercants', 'Commerçants', 'merchants', active) }}
-            {{ m.item('/admin/alertes', 'Alertes et audit', 'alerts', active, counts.alerts) }}
+            {% if can.finance %}{{ m.item('/admin/abonnements', 'Abonnements', 'subscriptions', active) }}{% endif %}
+            {{ m.item('/admin/alertes', 'Alertes et audit', 'alerts', active, nav_counts.alerts) }}
             <div class="group">Configuration</div>
             {{ m.item('/admin/plans', 'Plans et tarifs', 'plans', active) }}
+            {{ m.item('/admin/regles', 'Règles et seuils', 'rules', active) }}
             {% if can.super %}{{ m.item('/admin/equipe', 'Équipe et droits', 'team', active) }}{% endif %}
             <div class="group">Opérations</div>
-            {% if can.support %}{{ m.item('/admin/support', 'Support', 'support', active, counts.tickets) }}{% endif %}
+            {% if can.finance %}{{ m.item('/admin/paiements', 'Paiements TG Money', 'payments', active) }}{% endif %}
+            {% if can.support %}{{ m.item('/admin/support', 'Support', 'support', active, nav_counts.tickets) }}{% endif %}
+            {% if can.support %}{{ m.item('/admin/communication', 'Communication', 'communication', active) }}{% endif %}
             {% if can.super %}{{ m.item('/admin/supervision', 'Supervision technique', 'supervision', active) }}{% endif %}
         </nav>
         <div class="who">
