@@ -3,11 +3,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kolo/app/router.dart';
 import 'package:kolo/app/session.dart';
 import 'package:kolo/core/api/api_client.dart';
+import 'package:kolo/core/auth/biometrics.dart';
 import 'package:kolo/core/auth/pin_service.dart';
 import 'package:kolo/core/db/database.dart';
 import 'package:kolo/core/events/event_store.dart';
 import 'package:kolo/core/sync/change_applier.dart';
 import 'package:kolo/core/sync/sync_engine.dart';
+import 'package:kolo/features/settings/devices_screen.dart';
 import 'package:kolo/features/settings/team_service.dart';
 
 class _Server implements SyncTransport {
@@ -25,6 +27,19 @@ class _Server implements SyncTransport {
   Future<Map<String, dynamic>> pull(String cursor, int limit) async {
     if (!online) throw ApiError(0, 'network', 'hors ligne');
     return {'changes': [], 'next_cursor': cursor, 'has_more': false};
+  }
+}
+
+class _Finger implements Biometrics {
+  bool present = true;
+  bool match = true;
+  int asked = 0;
+  @override
+  Future<bool> available() async => present;
+  @override
+  Future<bool> authenticate(String reason) async {
+    asked++;
+    return match;
   }
 }
 
@@ -78,6 +93,42 @@ void main() {
     expect((await pins.verify(actor, '0000')).remaining, 4, reason: 'le compteur repart après un succès');
   });
 
+  test('empreinte : au choix de la personne, jamais pendant un blocage, retombe sur le PIN', () async {
+    final finger = _Finger();
+    final pins = PinService(db, vault, events, iterations: 5, derive: (i) async => pbkdf2(i), clock: () => now, biometrics: finger);
+    await pins.setBiometrics('bob', true);
+    expect(await pins.biometricsEnabled('bob'), isFalse, reason: 'pas de PIN, pas d’empreinte');
+    await pins.setPin('bob', '4827');
+    expect(await pins.biometricsEnabled('bob'), isTrue);
+    expect(await pins.biometricsEnabled('awa'), isFalse, reason: 'chacun son choix');
+    expect((await pins.verifyBiometrics(actor)).ok, isTrue);
+
+    finger.match = false;
+    expect((await pins.verifyBiometrics(actor)).ok, isFalse);
+    expect(await db.rows("SELECT 1 FROM local_events WHERE type = 'pin.failed'"), isEmpty, reason: 'un doigt mal posé n’est pas un PIN faux');
+
+    finger.match = true;
+    for (var i = 0; i < 5; i++) {
+      await pins.verify(actor, '0000');
+    }
+    final asked = finger.asked;
+    final locked = await pins.verifyBiometrics(actor);
+    expect(locked.ok, isFalse);
+    expect(locked.lockedUntil, isNotNull);
+    expect(finger.asked, asked, reason: 'le capteur n’est même pas sollicité pendant le blocage');
+
+    now = now.add(const Duration(minutes: 16));
+    expect((await pins.verifyBiometrics(actor)).ok, isTrue);
+    finger.present = false;
+    expect(await pins.biometricsEnabled('bob'), isFalse, reason: 'empreintes retirées du téléphone');
+    finger.present = true;
+    await pins.clear('bob');
+    await pins.setPin('bob', '4827');
+    expect(await pins.biometricsEnabled('bob'), isFalse, reason: 'effacer le PIN efface aussi le choix');
+    expect(await pins.biometricsAvailable(), isTrue);
+    expect(await service().biometricsAvailable(), isFalse, reason: 'sans lecteur');
+  });
+
   test('deux personnes sur un téléphone, chacune son jeton ; une personne retirée disparaît', () async {
     final store = SessionStore(db, vault, () => 'dev');
     await service().setPin('awa', '4827');
@@ -101,10 +152,22 @@ void main() {
     expect(redirectFor(cashier, '/pin', locked: true), '/verrou');
     expect(redirectFor(cashier, '/activation', locked: true), isNull);
     expect(redirectFor(cashier, '/verrou'), '/jour');
-    for (final p in ['/rapports', '/equipe', '/stock/nouveau', '/categories']) {
+    for (final p in ['/rapports', '/equipe', '/stock/nouveau', '/categories', '/appareils']) {
       expect(redirectFor(cashier, p), '/jour');
       expect(redirectFor(awa, p), isNull);
     }
+  });
+
+  test('appareils : depuis quand un téléphone n’a pas synchronisé', () {
+    final at = DateTime.utc(2026, 12, 17, 8);
+    expect(describeSync(null, at), 'Jamais synchronisé');
+    expect(describeSync(at, at.add(const Duration(seconds: 20))), 'Synchronisé à l’instant');
+    expect(describeSync(at, at.add(const Duration(minutes: 5))), 'Synchronisé il y a 5 min');
+    expect(describeSync(at, at.add(const Duration(hours: 3))), 'Synchronisé il y a 3 h');
+    expect(describeSync(at, at.add(const Duration(days: 2))), startsWith('Dernière synchro le 17/12 à '));
+    expect(isLate(at, at.add(const Duration(hours: 23))), isFalse);
+    expect(isLate(at, at.add(const Duration(hours: 25))), isTrue);
+    expect(isLate(null, at), isTrue);
   });
 
   test('équipe : refus du serveur annulé sur le téléphone, réseau exigé', () async {

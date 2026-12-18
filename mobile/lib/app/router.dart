@@ -13,6 +13,7 @@ import '../features/sale/sales_history_screens.dart';
 import '../core/auth/permissions.dart';
 import '../features/onboarding/pin_screens.dart';
 import '../features/settings/categories_screen.dart';
+import '../features/settings/devices_screen.dart';
 import '../features/settings/discounts_screen.dart';
 import '../features/settings/settings_screens.dart';
 import 'providers.dart';
@@ -57,6 +58,7 @@ GoRouter buildRouter(Ref ref) {
       GoRoute(path: '/produit/:id', builder: (_, state) => ProductStockScreen(productId: state.pathParameters['id']!)),
       GoRoute(path: '/categories', builder: (_, _) => const CategoriesScreen()),
       GoRoute(path: '/remises', builder: (_, _) => const DiscountsScreen()),
+      GoRoute(path: '/appareils', builder: (_, _) => const DevicesScreen()),
       GoRoute(path: '/ventes', builder: (_, _) => const SalesHistoryScreen()),
       GoRoute(path: '/ventes/:id', builder: (_, state) => SaleDetailScreen(saleId: state.pathParameters['id']!)),
       GoRoute(path: '/commerce', builder: (_, _) => const ShopFormScreen()),

@@ -222,7 +222,7 @@ Particularités de l'hébergement : la racine web est la racine FTP (`/home/trug
 - [X] T086 [US7] Implémenter les projecteurs `membership.created` / `membership.disabled` (payload `user_name`, `user_msisdn`, `user_email?`, `role`) et le refus d'accès dès la synchro suivante pour un utilisateur désactivé dans `server/app/Sync/Projectors/MembershipProjector.php`
 - [X] T087 [US7] Créer l'onglet « Équipe » des paramètres dans `mobile/lib/features/settings/team_screen.dart` : ajout (nom, MSISDN, rôle, e-mail facultatif, droit d'annuler), affichage du code d'activation en grand, désactivation et réactivation
 - [X] T088 [US7] Créer l'écran d'activation d'un membre dans `mobile/lib/features/onboarding/activate_member_screen.dart` (MSISDN + code)
-- [ ] T089 [US7] Implémenter le PIN local dans `mobile/lib/core/auth/pin_service.dart` : 4 à 6 chiffres, PBKDF2-SHA256 100 000 itérations, sel en stockage sécurisé, jamais transmis ; 5 échecs → verrouillage 15 min sur ce téléphone ; événement `pin.failed` ; biométrie via `local_auth`
+- [X] T089 [US7] Implémenter le PIN local dans `mobile/lib/core/auth/pin_service.dart` : 4 à 6 chiffres, PBKDF2-SHA256 100 000 itérations, sel en stockage sécurisé, jamais transmis ; 5 échecs → verrouillage 15 min sur ce téléphone ; événement `pin.failed` ; biométrie via `local_auth`
 - [X] T090 [US7] Créer l'écran « Qui tient la caisse ? » (maquette 1) dans `mobile/lib/features/onboarding/who_is_cashier_screen.dart` : tuiles des membres, PIN de 4 points, clavier, biométrie, mention « PIN lié à ce téléphone · 5 essais, puis blocage 15 min » ; accès en moins de 3 s
 - [X] T091 [US7] Implémenter le verrouillage après 5 minutes d'inactivité dans `mobile/lib/core/auth/inactivity_lock.dart` (FR-007)
 - [X] T092 [US7] Appliquer la matrice des droits dans l'application (menus et actions masqués pour le caissier : rapports de marge, paramètres, équipe) dans `mobile/lib/core/auth/permissions.dart`
@@ -237,7 +237,7 @@ Particularités de l'hébergement : la racine web est la racine FTP (`/home/trug
 
 - [X] T095 [US8] Détecter la survente à la réception (stock projeté négatif) et créer l'alerte « Produit X en rupture de stock observée, N unités vendues hors stock (caissier B). À régulariser. » dans `server/app/Domain/Catalog/OversellDetector.php` ; alerte redescendue par `sync/pull` et envoyée par e-mail au gérant
 - [X] T096 [US8] Créer la carte « Survente détectée à la synchronisation » avec le bouton « Régulariser (+N reçus du fournisseur) » dans `mobile/lib/features/catalog/widgets/oversell_alert_card.dart`, qui crée un mouvement `in` avec motif « Réception fournisseur » et clôt l'alerte
-- [ ] T097 [US8] Créer l'onglet « Appareils » des paramètres (appareils, séries de tickets, dernière synchro) dans `mobile/lib/features/settings/devices_screen.dart`
+- [X] T097 [US8] Créer l'onglet « Appareils » des paramètres (appareils, séries de tickets, dernière synchro) dans `mobile/lib/features/settings/devices_screen.dart`
 - [ ] T098 [US8] Exécuter la campagne SC-007 / SC-009 (1 000 ventes hors ligne sur 3 téléphones, puis synchro : zéro perte, zéro doublon, aucun trou par série) avec `mobile/integration_test/campaign_1000_sales_test.dart` et `php artisan kolo:verify-chain`
 - [ ] T099 [US8] Ajouter les cas US8 à la feuille « P2 Équipe & sécurité » dans `docs/qualif/cases.py`
 

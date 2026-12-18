@@ -142,6 +142,37 @@ paths:
             schema: { $ref: '#/components/schemas/ShopInput' }
       responses:
         '201': { description: Commerce créé, content: { application/json: { schema: { type: object, properties: { shop_id: { type: string, format: uuid }, status: { type: string, enum: [incomplete, active] }, series_prefix: { type: string, example: C01 } } } } } }
+  /devices:
+    get:
+      summary: Téléphones du commerce (onglet « Appareils », propriétaire et gérant)
+      description: Ni numéro de téléphone ni empreinte de chaîne. Les contre-passations d'annulation ne comptent pas comme tickets.
+      responses:
+        '200':
+          description: Liste des téléphones
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  devices:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        device_id: { type: string, format: uuid }
+                        this_phone: { type: boolean }
+                        label: { type: string, nullable: true }
+                        platform: { type: string, example: android }
+                        app_version: { type: string, nullable: true }
+                        user_name: { type: string, nullable: true, description: Personne qui a inscrit le téléphone }
+                        series_prefix: { type: string, example: C01 }
+                        series_status: { type: string, example: open }
+                        status: { type: string, enum: [active, disabled] }
+                        last_seq: { type: integer }
+                        last_sync_at: { type: string, format: date-time, nullable: true }
+                        tickets: { type: integer }
+                        last_ticket_no: { type: string, nullable: true, example: C01-000042 }
+        '403': { description: Caissier, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
   /sync/push:
     post:
       summary: Envoyer un lot d'événements (idempotent)

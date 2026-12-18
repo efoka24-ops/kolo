@@ -2,6 +2,7 @@ import 'package:drift_flutter/drift_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/api/api_client.dart';
+import '../core/auth/biometrics.dart';
 import '../core/auth/pin_service.dart';
 import '../core/db/database.dart';
 import '../core/events/event_store.dart';
@@ -76,7 +77,8 @@ class AppLock extends Notifier<bool> {
 
 final appLockProvider = NotifierProvider<AppLock, bool>(AppLock.new);
 
-final pinServiceProvider = Provider((ref) => PinService(ref.watch(databaseProvider), ref.watch(tokenVaultProvider), ref.watch(eventStoreProvider)));
+final biometricsProvider = Provider<Biometrics>((ref) => DeviceBiometrics());
+final pinServiceProvider = Provider((ref) => PinService(ref.watch(databaseProvider), ref.watch(tokenVaultProvider), ref.watch(eventStoreProvider), biometrics: ref.watch(biometricsProvider)));
 
 final sessionProvider = AsyncNotifierProvider<SessionNotifier, SessionData>(SessionNotifier.new);
 

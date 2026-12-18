@@ -92,6 +92,27 @@ class _SetPinScreenState extends ConsumerState<SetPinScreen> {
   final _again = TextEditingController();
   bool _busy = false;
   String? _error;
+  bool _bioAvailable = false;
+  bool _bio = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadBio();
+  }
+
+  Future<void> _loadBio() async {
+    final s = await ref.read(sessionProvider.future);
+    final pins = ref.read(pinServiceProvider);
+    final available = await pins.biometricsAvailable();
+    final on = available && await pins.biometricsEnabled(s.userId!);
+    if (mounted) {
+      setState(() {
+        _bioAvailable = available;
+        _bio = on;
+      });
+    }
+  }
 
   @override
   void dispose() {
@@ -102,6 +123,9 @@ class _SetPinScreenState extends ConsumerState<SetPinScreen> {
   }
 
   Future<void> _save() async {
+    final hasPin = ref.read(sessionProvider).value?.hasPin ?? false;
+    // Avec un PIN déjà en place, on peut ne changer que le choix de l'empreinte.
+    final onlyBio = hasPin && _pin.text.isEmpty && _again.text.isEmpty;
     if (_pin.text != _again.text) {
       setState(() => _error = 'Les deux codes sont différents.');
       return;
@@ -117,7 +141,8 @@ class _SetPinScreenState extends ConsumerState<SetPinScreen> {
         final r = await pins.verify(actorOf(s)!, _old.text);
         if (!r.ok) throw PinError(pinMessage(r));
       }
-      await pins.setPin(s.userId!, _pin.text);
+      if (!onlyBio) await pins.setPin(s.userId!, _pin.text);
+      if (_bioAvailable) await pins.setBiometrics(s.userId!, _bio);
       ref.read(appLockProvider.notifier).unlock();
       await ref.read(sessionProvider.notifier).save((s) => s.copyWith(hasPin: true));
       // Retour là où le PIN a été demandé (une annulation, par exemple), sinon au tableau du jour.
@@ -152,9 +177,17 @@ class _SetPinScreenState extends ConsumerState<SetPinScreen> {
         if (hasPin) _field(_old, 'PIN actuel'),
         _field(_pin, 'Nouveau PIN'),
         _field(_again, 'Répète le nouveau PIN'),
+        if (_bioAvailable)
+          CheckboxListTile(
+            contentPadding: EdgeInsets.zero,
+            value: _bio,
+            onChanged: (v) => setState(() => _bio = v ?? false),
+            title: const Text('Ouvrir ma session avec mon empreinte'),
+            subtitle: const Text('Toute empreinte enregistrée dans ce téléphone ouvrira ta session : à cocher seulement si le téléphone est à toi.'),
+          ),
         ErrorNote(_error),
         const SizedBox(height: 12),
-        BusyButton(label: 'Enregistrer mon PIN', busy: _busy, onPressed: _save),
+        BusyButton(label: hasPin ? 'Enregistrer' : 'Enregistrer mon PIN', busy: _busy, onPressed: _save),
       ]),
     );
   }
@@ -187,6 +220,51 @@ class _WhoIsCashierScreenState extends ConsumerState<WhoIsCashierScreen> {
   bool _busy = false;
   String? _error;
 
+  /// Personnes de ce téléphone qui ont choisi l'empreinte.
+  final Set<String> _bioUsers = {};
+
+  @override
+  void initState() {
+    super.initState();
+    _loadBio();
+  }
+
+  Future<void> _loadBio() async {
+    final s = await ref.read(sessionProvider.future);
+    final persons = await ref.read(sessionStoreProvider).persons(s.deviceId);
+    final pins = ref.read(pinServiceProvider);
+    final on = <String>{};
+    for (final p in persons) {
+      if (p.userId != null && await pins.biometricsEnabled(p.userId!)) on.add(p.userId!);
+    }
+    if (mounted) setState(() => _bioUsers.addAll(on));
+  }
+
+  Future<void> _fingerprint(SessionData person) async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    final r = await ref.read(pinServiceProvider).verifyBiometrics(actorOf(person)!);
+    if (!mounted) return;
+    if (!r.ok) {
+      setState(() {
+        _busy = false;
+        _error = r.lockedUntil != null ? pinMessage(r) : 'Empreinte non reconnue. Tape ton PIN.';
+      });
+      return;
+    }
+    await _open(person);
+  }
+
+  Future<void> _open(SessionData person) async {
+    if (person.userId != ref.read(sessionProvider).requireValue.userId) {
+      await ref.read(sessionProvider.notifier).switchTo(person);
+    }
+    ref.read(dataVersionProvider.notifier).bump();
+    ref.read(appLockProvider.notifier).unlock();
+  }
+
   Future<void> _tap(String digit, SessionData person) async {
     if (_busy || _pin.length >= 6) return;
     setState(() {
@@ -206,11 +284,7 @@ class _WhoIsCashierScreenState extends ConsumerState<WhoIsCashierScreen> {
       });
       return;
     }
-    if (person.userId != ref.read(sessionProvider).requireValue.userId) {
-      await ref.read(sessionProvider.notifier).switchTo(person);
-    }
-    ref.read(dataVersionProvider.notifier).bump();
-    ref.read(appLockProvider.notifier).unlock();
+    await _open(person);
   }
 
   @override
@@ -264,7 +338,19 @@ class _WhoIsCashierScreenState extends ConsumerState<WhoIsCashierScreen> {
           for (final row in const [['1', '2', '3'], ['4', '5', '6'], ['7', '8', '9']])
             Row(children: [for (final d in row) key(d, () => _tap(d, person))]),
           Row(children: [
-            const Expanded(child: SizedBox()),
+            if (_bioUsers.contains(person.userId))
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.all(5),
+                  child: OutlinedButton(
+                    style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(56), backgroundColor: Colors.white),
+                    onPressed: _busy ? null : () => _fingerprint(person),
+                    child: const Icon(Icons.fingerprint, size: 30, color: KoloColors.forest, semanticLabel: 'Empreinte'),
+                  ),
+                ),
+              )
+            else
+              const Expanded(child: SizedBox()),
             key('0', () => _tap('0', person)),
             key('⌫', () => setState(() => _pin = _pin.isEmpty ? '' : _pin.substring(0, _pin.length - 1))),
           ]),

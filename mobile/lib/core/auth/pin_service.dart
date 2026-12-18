@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import '../../app/session.dart';
 import '../db/database.dart';
 import '../events/event_store.dart';
+import 'biometrics.dart';
 
 class PinError implements Exception {
   PinError(this.message);
@@ -42,7 +43,7 @@ String pbkdf2(PinInput i) {
 /// PIN lié à ce téléphone (FR-006 à FR-008) : jamais transmis, seule son empreinte salée est gardée,
 /// dans le stockage sécurisé. Cinq erreurs bloquent la personne 15 minutes.
 class PinService {
-  PinService(this.db, this.vault, this.events, {Future<String> Function(PinInput)? derive, DateTime Function()? clock, this.iterations = 100000})
+  PinService(this.db, this.vault, this.events, {Future<String> Function(PinInput)? derive, DateTime Function()? clock, this.iterations = 100000, this.biometrics})
       : _derive = derive ?? ((i) => compute(pbkdf2, i)),
         _clock = clock ?? DateTime.now;
 
@@ -53,10 +54,34 @@ class PinService {
   final TokenVault vault;
   final EventStore events;
   final int iterations;
+  final Biometrics? biometrics;
   final Future<String> Function(PinInput) _derive;
   final DateTime Function() _clock;
 
   static String keyOf(String userId) => 'kolo_pin_$userId';
+  static String bioKeyOf(String userId) => 'kolo_bio_$userId';
+
+  /// Le téléphone a un lecteur d'empreinte avec au moins une empreinte enregistrée.
+  Future<bool> biometricsAvailable() async => await biometrics?.available() ?? false;
+
+  /// La personne a choisi d'ouvrir sa session avec l'empreinte sur ce téléphone (et a un PIN).
+  Future<bool> biometricsEnabled(String userId) async =>
+      await vault.readKey(bioKeyOf(userId)) == '1' && await hasPin(userId) && await biometricsAvailable();
+
+  Future<void> setBiometrics(String userId, bool on) => vault.writeKey(bioKeyOf(userId), on ? '1' : null);
+
+  /// Ouvre la session par l'empreinte. Ne contourne pas le blocage : une personne bloquée attend
+  /// les 15 minutes, empreinte ou non. Un échec d'empreinte ne compte pas comme un PIN faux
+  /// (le téléphone a son propre blocage du capteur) : on retombe simplement sur le PIN.
+  Future<PinResult> verifyBiometrics(Actor actor) async {
+    final id = actor.userId;
+    final locked = await lockedUntil(id);
+    if (locked != null) return PinResult(ok: false, lockedUntil: locked);
+    if (!await biometricsEnabled(id)) return const PinResult(ok: false);
+    if (!await biometrics!.authenticate('Ouvre ta session Kolo')) return const PinResult(ok: false);
+    await _reset(id);
+    return const PinResult(ok: true);
+  }
 
   Future<bool> hasPin(String userId) async => await vault.readKey(keyOf(userId)) != null;
 
@@ -77,6 +102,7 @@ class PinService {
 
   Future<void> clear(String userId) async {
     await vault.writeKey(keyOf(userId), null);
+    await vault.writeKey(bioKeyOf(userId), null);
     await _reset(userId);
   }
 
