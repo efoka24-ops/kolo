@@ -30,7 +30,7 @@ php "$HERE/zip.php" "$STAGE/pkg" "$STAGE/kolo-build.zip"
 sed "s/__TOKEN__/$UNPACK_TOKEN/" "$HERE/unpack.php.tpl" > "$STAGE/$UNPACK_NAME"
 
 FTP="ftp://$FTP_HOST"
-up() { curl -sS --ftp-create-dirs --user "$FTP_USER:$FTP_PASS" -T "$1" "$FTP/$2"; }
+up() { curl -sS --retry 2 --connect-timeout 60 --speed-limit 1 --speed-time 600 --ftp-create-dirs --user "$FTP_USER:$FTP_PASS" -T "$1" "$FTP/$2"; }
 
 echo "4/6 Envoi FTP"
 up "$HERE/app.htaccess" app/.htaccess
