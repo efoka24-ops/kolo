@@ -1,0 +1,2 @@
+{% set labels = {active: ['Actif', 'ok'], incomplete: ['Configuration incomplète', 'wait'], suspended: ['Suspendu', 'bad']} %}
+{% set l = labels[status] ?? [status, 'mute'] %}<span class="st {{ l[1] }}">{{ l[0] }}</span>

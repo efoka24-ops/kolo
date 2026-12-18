@@ -1,0 +1,16 @@
+{% extends 'admin/_base.html.twig' %}
+{% block title %}Connexion{% endblock %}
+{% block body %}
+<div class="center"><div class="box">
+    <a class="brand" href="/" style="display:flex;align-items:center;gap:10px;color:#0B5D3B;font:700 1.5rem var(--display);text-decoration:none">{% include 'site/_mark.html.twig' %}<span>kolo</span></a>
+    <h1>Back-office TRU GROUP</h1>
+    <p class="muted">Réservé aux agents TRU GROUP. Les commerçants utilisent l’application Kolo.</p>
+    {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+    <form method="post" action="/admin/connexion">
+        <input type="hidden" name="_csrf" value="{{ csrf }}">
+        <label class="field"><span>Adresse e-mail</span><input type="email" name="email" value="{{ email }}" autocomplete="username" required autofocus></label>
+        <label class="field"><span>Mot de passe</span><input type="password" name="password" autocomplete="current-password" required></label>
+        <button class="btn" type="submit">Continuer</button>
+    </form>
+</div></div>
+{% endblock %}

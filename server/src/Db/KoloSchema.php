@@ -50,6 +50,7 @@ final class KoloSchema
         $t->addColumn('status', 'string', ['length' => 16, 'default' => 'incomplete']);
         $t->addColumn('plan_code', 'string', ['length' => 16, 'default' => 'basique']);
         $t->addColumn('plan_expires_at', 'string', ['length' => 32, 'notnull' => false]);
+        $t->addColumn('status_before_suspension', 'string', ['length' => 16, 'notnull' => false]);
         self::stamps($t);
         $t->setPrimaryKey(['id']);
         $t->addIndex(['owner_id'], 'idx_shops_owner');
@@ -363,6 +364,48 @@ final class KoloSchema
         $t->addColumn('status', 'string', ['length' => 16, 'default' => 'confirmed']);
         $t->setPrimaryKey(['id']);
         $t->addIndex(['sale_id'], 'idx_payments_sale');
+
+        // Back-office Super admin TRU GROUP (US22). Comptes séparés de ceux des commerçants.
+        $t = $s->createTable('admin_users');
+        self::uuid($t, 'id');
+        $t->addColumn('email', 'string', ['length' => 190]);
+        $t->addColumn('name', 'string', ['length' => 120]);
+        $t->addColumn('role', 'string', ['length' => 16]); // super_admin | support | finance | read_only
+        $t->addColumn('password_hash', 'string', ['length' => 255, 'notnull' => false]);
+        $t->addColumn('totp_secret', 'string', ['length' => 64, 'notnull' => false]);
+        $t->addColumn('totp_last_step', 'bigint', ['default' => 0]);
+        $t->addColumn('status', 'string', ['length' => 16, 'default' => 'invited']); // invited | active | disabled
+        $t->addColumn('failed_logins', 'integer', ['default' => 0]);
+        $t->addColumn('locked_until', 'string', ['length' => 32, 'notnull' => false]);
+        $t->addColumn('last_login_at', 'string', ['length' => 32, 'notnull' => false]);
+        self::stamps($t);
+        $t->setPrimaryKey(['id']);
+        $t->addUniqueIndex(['email'], 'uniq_admin_email');
+
+        $t = $s->createTable('admin_invitations');
+        $t->addColumn('token_hash', 'string', ['length' => 64, 'fixed' => true]);
+        self::uuid($t, 'admin_id');
+        $t->addColumn('expires_at', 'string', ['length' => 32]);
+        $t->addColumn('used_at', 'string', ['length' => 32, 'notnull' => false]);
+        $t->setPrimaryKey(['token_hash']);
+
+        $t = $s->createTable('admin_audit_entries');
+        $t->addColumn('id', 'bigint', ['autoincrement' => true]);
+        self::uuid($t, 'admin_id', false);
+        $t->addColumn('action', 'string', ['length' => 48]);
+        $t->addColumn('target_type', 'string', ['length' => 24, 'notnull' => false]);
+        $t->addColumn('target_id', 'string', ['length' => 64, 'notnull' => false]);
+        $t->addColumn('details', 'string', ['length' => 500, 'notnull' => false]);
+        $t->addColumn('created_at', 'string', ['length' => 32]);
+        $t->setPrimaryKey(['id']);
+        $t->addIndex(['target_type', 'target_id'], 'idx_admin_audit_target');
+
+        $t = $s->createTable('settings');
+        $t->addColumn('name', 'string', ['length' => 48]);
+        $t->addColumn('value', 'string', ['length' => 255]);
+        $t->addColumn('updated_at', 'string', ['length' => 32]);
+        self::uuid($t, 'updated_by', false);
+        $t->setPrimaryKey(['name']);
 
         return $s;
     }

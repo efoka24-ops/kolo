@@ -1,0 +1,36 @@
+{% extends 'admin/_layout.html.twig' %}
+{% import 'admin/_fmt.html.twig' as f %}
+{% block title %}Commerçants{% endblock %}
+{% block main %}
+<p class="kicker">Commerçants</p>
+<h1>Commerçants</h1>
+<form class="filters" method="get" action="/admin/commercants" role="search">
+    <input type="search" name="q" value="{{ q }}" placeholder="Commerce, propriétaire, e-mail ou numéro" aria-label="Rechercher">
+    {% if filter %}<input type="hidden" name="filtre" value="{{ filter }}">{% endif %}
+    <button class="btn small" type="submit">Rechercher</button>
+    {% for key, label in {'': 'Tous', 'payants': 'Payants', 'risque': 'À risque', 'incomplets': 'Configuration incomplète', 'suspendus': 'Suspendus'} %}
+        <a class="chip {{ key == filter ? 'on' }}" href="?filtre={{ key }}{% if q %}&q={{ q|url_encode }}{% endif %}">{{ label }}</a>
+    {% endfor %}
+</form>
+<div class="table"><table>
+    <thead><tr><th>Commerce</th><th>Propriétaire</th><th>Plan</th><th>Statut</th><th class="num">Téléphones</th><th>Dernière synchro</th><th class="num">Ventes 24 h</th><th class="num">Alertes</th><th>Inscrit le</th></tr></thead>
+    <tbody>
+    {% for s in shops %}
+        <tr>
+            <td><a href="/admin/commercants/{{ s.id }}"><strong>{{ s.name }}</strong></a><br><span class="small muted">{{ s.address }}</span></td>
+            <td>{{ s.owner_name }}</td>
+            <td>{{ s.plan_code|capitalize }}</td>
+            <td>{% include 'admin/_shop_status.html.twig' with {status: s.status} %}</td>
+            <td class="num">{{ s.devices }}</td>
+            <td>{{ f.ago(s.last_sync_at) }}</td>
+            <td class="num">{{ s.sales_24h }}</td>
+            <td class="num">{% if s.alerts > 0 %}<span class="st bad">{{ s.alerts }}</span>{% else %}0{% endif %}</td>
+            <td>{{ f.dt(s.created_at) }}</td>
+        </tr>
+    {% else %}
+        <tr><td colspan="9" class="muted">Aucun commerce ne correspond.</td></tr>
+    {% endfor %}
+    </tbody>
+</table></div>
+<p class="note">200 commerces au plus, les plus récents d’abord. Affinez avec la recherche.</p>
+{% endblock %}

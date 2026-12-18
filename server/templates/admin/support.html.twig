@@ -1,0 +1,27 @@
+{% extends 'admin/_layout.html.twig' %}
+{% import 'admin/_fmt.html.twig' as f %}
+{% block title %}Support{% endblock %}
+{% block main %}
+<p class="kicker">Opérations</p>
+<h1>Support</h1>
+<div class="table"><table>
+    <thead><tr><th>Reçu le</th><th>De</th><th>Message</th><th>Statut</th><th></th></tr></thead>
+    <tbody>
+    {% for t in tickets %}
+        <tr>
+            <td class="small">{{ f.dt(t.created_at) }}<br><span class="muted">{{ t.source == 'app' ? 'Application' : 'Site' }}</span></td>
+            <td><strong>{{ t.name }}</strong><br><a class="small" href="mailto:{{ t.email }}">{{ t.email }}</a>{% if t.msisdn %}<br><span class="small">{{ t.msisdn }}</span>{% endif %}{% if t.shop_name %}<br><span class="small muted">{{ t.shop_name }}</span>{% endif %}</td>
+            <td style="max-width:520px;white-space:pre-line">{{ t.message }}</td>
+            <td>{{ {new: '<span class="st bad">Nouveau</span>', open: '<span class="st wait">En cours</span>', closed: '<span class="st mute">Clos</span>'}[t.status]|raw }}{% if t.agent %}<br><span class="small muted">{{ t.agent }}</span>{% endif %}</td>
+            <td><form method="post"><input type="hidden" name="_csrf" value="{{ csrf }}"><input type="hidden" name="id" value="{{ t.id }}">
+                {% if t.status == 'new' %}<button class="btn small" name="status" value="open">Je m’en occupe</button>{% endif %}
+                {% if t.status != 'closed' %}<button class="btn small ghost" name="status" value="closed">Clore</button>{% else %}<button class="btn small ghost" name="status" value="open">Rouvrir</button>{% endif %}
+            </form></td>
+        </tr>
+    {% else %}
+        <tr><td colspan="5" class="muted">Aucun message.</td></tr>
+    {% endfor %}
+    </tbody>
+</table></div>
+<p class="note">Chaque message arrive aussi par e-mail à tru.partners@trugroup.cm. Répondez depuis votre messagerie.</p>
+{% endblock %}

@@ -1,0 +1,5 @@
+{# Formats d'affichage : nombres à la française, montants en F CFA, dates à l'heure du Cameroun. #}
+{% macro n(v) %}{{ (v ?? 0)|number_format(0, ',', ' ') }}{% endmacro %}
+{% macro money(v) %}{% set v = v ?? 0 %}{% if v >= 1000000 %}{{ (v / 1000000)|number_format(v >= 10000000 ? 0 : 1, ',', ' ') }} M F{% else %}{{ v|number_format(0, ',', ' ') }} F{% endif %}{% endmacro %}
+{% macro dt(iso) %}{% if iso %}{{ iso|date('d/m/Y H:i', 'Africa/Douala') }}{% else %}—{% endif %}{% endmacro %}
+{% macro ago(iso) %}{% if not iso %}jamais{% else %}{% set s = 'now'|date('U') - iso|date('U') %}{% if s < 60 %}à l’instant{% elseif s < 3600 %}il y a {{ (s / 60)|round(0, 'floor') }} min{% elseif s < 86400 %}il y a {{ (s / 3600)|round(0, 'floor') }} h{% else %}il y a {{ (s / 86400)|round(0, 'floor') }} j{% endif %}{% endif %}{% endmacro %}

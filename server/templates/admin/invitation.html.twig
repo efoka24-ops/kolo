@@ -1,0 +1,20 @@
+{% extends 'admin/_base.html.twig' %}
+{% block title %}Activer mon compte{% endblock %}
+{% block body %}
+<div class="center"><div class="box wide">
+    <h1>Bienvenue {{ invite.name }}</h1>
+    <p class="muted">Compte <strong>{{ role_label }}</strong> pour {{ invite.email }}. Deux étapes : votre mot de passe, puis votre code de connexion.</p>
+    {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+    <form method="post">
+        <input type="hidden" name="_csrf" value="{{ csrf }}">
+        <h2>1. Votre mot de passe</h2>
+        <label class="field"><span>Mot de passe (12 caractères au moins)</span><input type="password" name="password" minlength="12" autocomplete="new-password" required></label>
+        <label class="field"><span>Le même, une seconde fois</span><input type="password" name="password_again" minlength="12" autocomplete="new-password" required></label>
+        <h2>2. Votre code de connexion</h2>
+        <p class="small muted">Dans Google Authenticator ou Microsoft Authenticator : « Ajouter », puis scannez ce QR code. Sans appareil photo, saisissez la clé à la main.</p>
+        <div class="qr">{{ qr|raw }}<div><span class="small muted">Clé</span><br><code class="key">{{ secret }}</code></div></div>
+        <label class="field"><span>Code à 6 chiffres affiché par l’application</span><input class="code-input" type="text" name="code" inputmode="numeric" maxlength="7" autocomplete="one-time-code" required></label>
+        <button class="btn" type="submit">Activer mon compte</button>
+    </form>
+</div></div>
+{% endblock %}

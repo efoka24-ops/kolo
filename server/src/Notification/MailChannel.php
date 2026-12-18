@@ -24,6 +24,7 @@ final class MailChannel implements NotificationChannel
             'password_reset' => 'Kolo : choisir un nouveau mot de passe',
             'alert' => 'Kolo : une alerte sur votre commerce',
             'support_copy' => 'Nouveau message du site Kolo',
+            'admin_invite' => 'Votre accès au back-office Kolo',
         ],
         'en' => [
             'signup_confirmed' => 'Welcome to Kolo',
@@ -31,6 +32,7 @@ final class MailChannel implements NotificationChannel
             'password_reset' => 'Kolo: choose a new password',
             'alert' => 'Kolo: an alert about your shop',
             'support_copy' => 'New message from the Kolo website',
+            'admin_invite' => 'Your access to the Kolo back-office',
         ],
     ];
 

@@ -1,0 +1,15 @@
+{% extends 'admin/_base.html.twig' %}
+{% block title %}Code de connexion{% endblock %}
+{% block body %}
+<div class="center"><div class="box">
+    <h1>Code de connexion</h1>
+    <p class="muted">Ouvrez votre application d’authentification et tapez le code à 6 chiffres de « Kolo TRU GROUP ».</p>
+    {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+    <form method="post" action="/admin/connexion/code">
+        <input type="hidden" name="_csrf" value="{{ csrf }}">
+        <label class="field"><span>Code</span><input class="code-input" type="text" name="code" inputmode="numeric" pattern="[0-9 ]{6,7}" maxlength="7" autocomplete="one-time-code" required autofocus></label>
+        <button class="btn" type="submit">Se connecter</button>
+    </form>
+    <p class="note"><a href="/admin/connexion">Recommencer</a></p>
+</div></div>
+{% endblock %}

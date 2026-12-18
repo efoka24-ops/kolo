@@ -1,0 +1,282 @@
+<?php
+
+namespace App\Controller\Admin;
+
+use App\Admin\AdminAudit;
+use App\Admin\AdminAuth;
+use App\Admin\AdminInvitations;
+use App\Admin\AdminMetrics;
+use App\Admin\AdminView;
+use App\Support\Clock;
+use Doctrine\DBAL\Connection;
+use Symfony\Component\HttpFoundation\RedirectResponse;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\Routing\Attribute\Route;
+
+/**
+ * Back-office Super admin TRU GROUP (US22). Aucune page ne montre de PIN, de fiche client
+ * d'un commerçant, ni ne permet de modifier une vente, un ticket ou une clôture.
+ */
+final class AdminPagesController
+{
+    public function __construct(
+        private readonly Connection $db,
+        private readonly AdminAuth $auth,
+        private readonly AdminView $view,
+        private readonly AdminMetrics $metrics,
+        private readonly AdminAudit $audit,
+        private readonly AdminInvitations $invitations,
+    ) {
+    }
+
+    #[Route('/admin', name: 'admin_overview', methods: ['GET'])]
+    public function overview(Request $request): Response
+    {
+        $admin = $this->auth->require($request);
+        $period = (string) $request->query->get('periode', 'mois');
+        if (!isset(AdminMetrics::PERIODS[$period])) {
+            $period = 'mois';
+        }
+
+        return $this->view->render($request, $admin, 'admin/overview.html.twig', 'overview', [
+            'm' => $this->metrics->overview($period), 'periods' => AdminMetrics::PERIODS,
+        ]);
+    }
+
+    #[Route('/admin/commercants', name: 'admin_merchants', methods: ['GET'])]
+    public function merchants(Request $request): Response
+    {
+        $admin = $this->auth->require($request);
+        $q = trim((string) $request->query->get('q', ''));
+        $filter = (string) $request->query->get('filtre', '');
+        $where = ['1 = 1'];
+        $params = [];
+        if ('' !== $q) {
+            $where[] = '(LOWER(s.name) LIKE ? OR LOWER(u.name) LIKE ? OR LOWER(u.email) LIKE ? OR u.msisdn LIKE ?)';
+            $like = '%'.mb_strtolower($q).'%';
+            array_push($params, $like, $like, $like, '%'.preg_replace('/\D/', '', $q).'%');
+        }
+        $since = gmdate('Y-m-d\TH:i:s.000\Z', time() - 86400);
+        $where[] = match ($filter) {
+            'payants' => "s.plan_code <> 'basique'",
+            'incomplets' => "s.status = 'incomplete'",
+            'suspendus' => "s.status = 'suspended'",
+            'risque' => "EXISTS (SELECT 1 FROM alerts a WHERE a.shop_id = s.id AND a.status = 'open')",
+            default => '1 = 1',
+        };
+        $rows = $this->db->fetchAllAssociative(
+            'SELECT s.id, s.name, s.status, s.plan_code, s.created_at, s.address, u.name AS owner_name,
+                    (SELECT COUNT(*) FROM devices d WHERE d.shop_id = s.id) AS devices,
+                    (SELECT MAX(d.last_sync_at) FROM devices d WHERE d.shop_id = s.id) AS last_sync_at,
+                    (SELECT COUNT(*) FROM alerts a WHERE a.shop_id = s.id AND a.status = \'open\') AS alerts,
+                    (SELECT COUNT(*) FROM sales v WHERE v.shop_id = s.id AND v.status = \'validated\' AND v.occurred_at >= ?) AS sales_24h
+               FROM shops s JOIN users u ON u.id = s.owner_id
+              WHERE '.implode(' AND ', $where).'
+              ORDER BY s.created_at DESC LIMIT 200',
+            [$since, ...$params]
+        );
+
+        return $this->view->render($request, $admin, 'admin/merchants.html.twig', 'merchants', ['shops' => $rows, 'q' => $q, 'filter' => $filter]);
+    }
+
+    #[Route('/admin/commercants/{id}', name: 'admin_merchant', methods: ['GET'], requirements: ['id' => '[0-9a-f-]{36}'])]
+    public function merchant(Request $request, string $id): Response
+    {
+        $admin = $this->auth->require($request);
+        $shop = $this->shop($id);
+        $users = $this->db->fetchAllAssociative(
+            'SELECT u.name, u.email, u.email_verified_at, u.msisdn, u.msisdn_verified_at, m.role, m.status
+               FROM memberships m JOIN users u ON u.id = m.user_id WHERE m.shop_id = ? ORDER BY m.role, u.name',
+            [$id]
+        );
+        $devices = $this->db->fetchAllAssociative(
+            'SELECT label, platform, app_version, series_prefix, status, last_sync_at, last_seq_received FROM devices WHERE shop_id = ? ORDER BY series_prefix',
+            [$id]
+        );
+        $activity = $this->db->fetchAssociative(
+            "SELECT COUNT(*) AS sales, SUM(total) AS total, MAX(occurred_at) AS last_sale,
+                    SUM(CASE WHEN occurred_at >= ? THEN 1 ELSE 0 END) AS sales_30d
+               FROM sales WHERE shop_id = ? AND status = 'validated'",
+            [gmdate('Y-m-d\TH:i:s.000\Z', time() - 30 * 86400), $id]
+        );
+        $alerts = $this->db->fetchAllAssociative('SELECT type, message, status, raised_at FROM alerts WHERE shop_id = ? ORDER BY raised_at DESC LIMIT 20', [$id]);
+        $journal = $this->db->fetchAllAssociative(
+            "SELECT e.action, e.details, e.created_at, a.name AS agent FROM admin_audit_entries e LEFT JOIN admin_users a ON a.id = e.admin_id
+              WHERE e.target_type = 'shop' AND e.target_id = ? ORDER BY e.id DESC LIMIT 20",
+            [$id]
+        );
+        $plan = $this->db->fetchAssociative('SELECT * FROM plans WHERE code = ?', [$shop['plan_code']]);
+
+        return $this->view->render($request, $admin, 'admin/merchant.html.twig', 'merchants', [
+            'shop' => $shop, 'users' => $users, 'devices' => $devices, 'activity' => $activity, 'alerts' => $alerts,
+            'journal' => $journal, 'plan' => $plan ?: null, 'owner' => $this->db->fetchOne('SELECT name FROM users WHERE id = ?', [$shop['owner_id']]),
+        ]);
+    }
+
+    #[Route('/admin/commercants/{id}/suspendre', name: 'admin_merchant_suspend', methods: ['POST'], requirements: ['id' => '[0-9a-f-]{36}'])]
+    public function suspend(Request $request, string $id): Response
+    {
+        $admin = $this->auth->require($request, ['support']);
+        $this->auth->checkCsrf($request);
+        $shop = $this->shop($id);
+        $reason = trim((string) $request->request->get('reason', ''));
+        if ('suspended' !== $shop['status']) {
+            if (mb_strlen($reason) < 5) {
+                $this->view->flash($request, 'Indiquez le motif de la suspension.');
+
+                return new RedirectResponse("/admin/commercants/$id");
+            }
+            $this->db->update('shops', ['status' => 'suspended', 'status_before_suspension' => $shop['status'], 'updated_at' => Clock::now()], ['id' => $id]);
+            $this->audit->log($admin['id'], 'shop_suspended', 'shop', $id, $reason);
+            $this->view->flash($request, 'Commerce suspendu. Ses téléphones ne peuvent plus synchroniser ; rien n’est perdu.');
+        }
+
+        return new RedirectResponse("/admin/commercants/$id");
+    }
+
+    #[Route('/admin/commercants/{id}/reactiver', name: 'admin_merchant_reactivate', methods: ['POST'], requirements: ['id' => '[0-9a-f-]{36}'])]
+    public function reactivate(Request $request, string $id): Response
+    {
+        $admin = $this->auth->require($request, ['support']);
+        $this->auth->checkCsrf($request);
+        $shop = $this->shop($id);
+        if ('suspended' === $shop['status']) {
+            $this->db->update('shops', ['status' => $shop['status_before_suspension'] ?? 'active', 'status_before_suspension' => null, 'updated_at' => Clock::now()], ['id' => $id]);
+            $this->audit->log($admin['id'], 'shop_reactivated', 'shop', $id);
+            $this->view->flash($request, 'Commerce réactivé. Les téléphones vont envoyer ce qu’ils ont gardé.');
+        }
+
+        return new RedirectResponse("/admin/commercants/$id");
+    }
+
+    #[Route('/admin/alertes', name: 'admin_alerts', methods: ['GET'])]
+    public function alerts(Request $request): Response
+    {
+        $admin = $this->auth->require($request);
+        $alerts = $this->db->fetchAllAssociative(
+            "SELECT a.type, a.message, a.raised_at, s.id AS shop_id, s.name AS shop_name FROM alerts a JOIN shops s ON s.id = a.shop_id
+              WHERE a.status = 'open' ORDER BY a.raised_at DESC LIMIT 200"
+        );
+        $journal = $this->db->fetchAllAssociative(
+            'SELECT e.action, e.target_type, e.target_id, e.details, e.created_at, a.name AS agent
+               FROM admin_audit_entries e LEFT JOIN admin_users a ON a.id = e.admin_id ORDER BY e.id DESC LIMIT 100'
+        );
+
+        return $this->view->render($request, $admin, 'admin/alerts.html.twig', 'alerts', ['alerts' => $alerts, 'journal' => $journal]);
+    }
+
+    #[Route('/admin/plans', name: 'admin_plans', methods: ['GET', 'POST'])]
+    public function plans(Request $request): Response
+    {
+        $admin = $this->auth->require($request);
+        if ($request->isMethod('POST')) {
+            $admin = $this->auth->require($request, ['super_admin']);
+            $this->auth->checkCsrf($request);
+            foreach ($this->db->fetchAllAssociative('SELECT code, price_fcfa FROM plans') as $p) {
+                $raw = trim((string) $request->request->get('price_'.$p['code'], ''));
+                $price = '' === $raw ? null : (int) preg_replace('/\D/', '', $raw);
+                if ($price !== (null === $p['price_fcfa'] ? null : (int) $p['price_fcfa'])) {
+                    $this->db->update('plans', ['price_fcfa' => $price], ['code' => $p['code']]);
+                    $this->audit->log($admin['id'], 'plan_price_changed', 'plan', $p['code'], sprintf('%s → %s F', $p['price_fcfa'] ?? 'à définir', $price ?? 'à définir'));
+                }
+            }
+            $this->view->flash($request, 'Tarifs enregistrés. Ils s’appliquent aux nouveaux abonnements.');
+
+            return new RedirectResponse('/admin/plans');
+        }
+        $plans = $this->db->fetchAllAssociative(
+            'SELECT p.*, (SELECT COUNT(*) FROM shops s WHERE s.plan_code = p.code) AS shops FROM plans p ORDER BY p.sort'
+        );
+
+        return $this->view->render($request, $admin, 'admin/plans.html.twig', 'plans', ['plans' => $plans]);
+    }
+
+    #[Route('/admin/equipe', name: 'admin_team', methods: ['GET', 'POST'])]
+    public function team(Request $request): Response
+    {
+        $admin = $this->auth->require($request, ['super_admin']);
+        $error = null;
+        if ($request->isMethod('POST')) {
+            $this->auth->checkCsrf($request);
+            $action = (string) $request->request->get('action', 'invite');
+            $target = (string) $request->request->get('id', '');
+            if ('invite' === $action) {
+                try {
+                    $this->invitations->invite((string) $request->request->get('email'), (string) $request->request->get('name'), (string) $request->request->get('role'), $admin['id']);
+                    $this->audit->log($admin['id'], 'agent_invited', 'admin_user', null, (string) $request->request->get('role'));
+                    $this->view->flash($request, 'Invitation envoyée par e-mail (valable 48 heures).');
+
+                    return new RedirectResponse('/admin/equipe');
+                } catch (\InvalidArgumentException $e) {
+                    $error = $e->getMessage();
+                }
+            } elseif (\in_array($action, ['disable', 'enable'], true) && $target !== $admin['id']) {
+                $this->db->update('admin_users', ['status' => 'disable' === $action ? 'disabled' : 'active', 'updated_at' => Clock::now()], ['id' => $target, 'status' => 'disable' === $action ? 'active' : 'disabled']);
+                $this->audit->log($admin['id'], 'disable' === $action ? 'agent_disabled' : 'agent_enabled', 'admin_user', $target);
+
+                return new RedirectResponse('/admin/equipe');
+            }
+        }
+        $agents = $this->db->fetchAllAssociative('SELECT id, name, email, role, status, last_login_at FROM admin_users ORDER BY status, name');
+
+        return $this->view->render($request, $admin, 'admin/team.html.twig', 'team', ['agents' => $agents, 'roles' => AdminAuth::ROLES, 'error' => $error]);
+    }
+
+    #[Route('/admin/support', name: 'admin_support', methods: ['GET', 'POST'])]
+    public function support(Request $request): Response
+    {
+        $admin = $this->auth->require($request, ['support']);
+        if ($request->isMethod('POST')) {
+            $this->auth->checkCsrf($request);
+            $id = (string) $request->request->get('id', '');
+            $status = (string) $request->request->get('status', '');
+            if (\in_array($status, ['new', 'open', 'closed'], true)) {
+                $this->db->update('support_tickets', ['status' => $status, 'assigned_to' => 'new' === $status ? null : $admin['id']], ['id' => $id]);
+                $this->audit->log($admin['id'], 'ticket_'.$status, 'support_ticket', $id);
+            }
+
+            return new RedirectResponse('/admin/support');
+        }
+        $tickets = $this->db->fetchAllAssociative(
+            "SELECT t.*, s.name AS shop_name, a.name AS agent FROM support_tickets t
+               LEFT JOIN shops s ON s.id = t.shop_id LEFT JOIN admin_users a ON a.id = t.assigned_to
+              ORDER BY CASE t.status WHEN 'new' THEN 0 WHEN 'open' THEN 1 ELSE 2 END, t.created_at DESC LIMIT 200"
+        );
+
+        return $this->view->render($request, $admin, 'admin/support.html.twig', 'support', ['tickets' => $tickets]);
+    }
+
+    #[Route('/admin/supervision', name: 'admin_supervision', methods: ['GET'])]
+    public function supervision(Request $request): Response
+    {
+        $admin = $this->auth->require($request, ['super_admin']);
+        $since = gmdate('Y-m-d\TH:i:s.000\Z', time() - 86400);
+
+        return $this->view->render($request, $admin, 'admin/supervision.html.twig', 'supervision', [
+            'versions' => $this->db->fetchAllAssociative(
+                "SELECT COALESCE(app_version, '?') AS version, platform, COUNT(*) AS devices,
+                        SUM(CASE WHEN last_sync_at >= ? THEN 1 ELSE 0 END) AS fresh
+                   FROM devices WHERE status = 'active' GROUP BY app_version, platform ORDER BY version DESC",
+                [$since]
+            ),
+            'events' => $this->db->fetchAllAssociative('SELECT status, COUNT(*) AS n FROM events WHERE received_at >= ? GROUP BY status', [$since]),
+            'rejected' => $this->db->fetchAllAssociative(
+                "SELECT e.type, e.reason, e.received_at, s.name AS shop_name FROM events e LEFT JOIN shops s ON s.id = e.shop_id
+                  WHERE e.status = 'rejected' ORDER BY e.received_at DESC LIMIT 30"
+            ),
+            'mails' => $this->db->fetchAllAssociative('SELECT template, status, COUNT(*) AS n FROM outgoing_mails WHERE created_at >= ? GROUP BY template, status', [$since]),
+        ]);
+    }
+
+    private function shop(string $id): array
+    {
+        $shop = $this->db->fetchAssociative('SELECT * FROM shops WHERE id = ?', [$id]);
+        if (false === $shop) {
+            throw new NotFoundHttpException();
+        }
+
+        return $shop;
+    }
+}

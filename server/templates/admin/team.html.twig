@@ -1,0 +1,35 @@
+{% extends 'admin/_layout.html.twig' %}
+{% import 'admin/_fmt.html.twig' as f %}
+{% block title %}Équipe et droits{% endblock %}
+{% block main %}
+<p class="kicker">Configuration</p>
+<h1>Équipe et droits</h1>
+<section class="grid k2">
+    <div class="table"><table>
+        <thead><tr><th>Agent</th><th>Rôle</th><th>Statut</th><th>Dernière connexion</th><th></th></tr></thead>
+        <tbody>
+        {% for a in agents %}
+            <tr><td><strong>{{ a.name }}</strong><br><span class="small muted">{{ a.email }}</span></td><td>{{ roles[a.role] ?? a.role }}</td>
+                <td>{{ {active: '<span class="st ok">Actif</span>', invited: '<span class="st wait">Invité</span>', disabled: '<span class="st mute">Désactivé</span>'}[a.status]|raw }}</td>
+                <td class="small">{{ f.dt(a.last_login_at) }}</td>
+                <td>{% if a.id != admin.id and a.status in ['active', 'disabled'] %}
+                    <form method="post" class="inline"><input type="hidden" name="_csrf" value="{{ csrf }}"><input type="hidden" name="id" value="{{ a.id }}">
+                        <button class="btn small ghost" name="action" value="{{ a.status == 'active' ? 'disable' : 'enable' }}">{{ a.status == 'active' ? 'Désactiver' : 'Réactiver' }}</button></form>
+                {% endif %}</td></tr>
+        {% endfor %}
+        </tbody>
+    </table></div>
+    <div class="card">
+        <h2>Inviter un agent</h2>
+        {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+        <form method="post">
+            <input type="hidden" name="_csrf" value="{{ csrf }}"><input type="hidden" name="action" value="invite">
+            <label class="field"><span>Nom</span><input type="text" name="name" maxlength="120" required></label>
+            <label class="field"><span>E-mail professionnel</span><input type="email" name="email" maxlength="190" required></label>
+            <label class="field"><span>Rôle</span><select name="role">{% for k, l in roles %}<option value="{{ k }}" {{ k == 'read_only' ? 'selected' }}>{{ l }}</option>{% endfor %}</select></label>
+            <button class="btn" type="submit">Envoyer l’invitation</button>
+        </form>
+        <p class="note">L’agent reçoit un lien valable 48 heures pour choisir son mot de passe et activer son code à 6 chiffres. Support : commerçants et messages. Finance : abonnements et paiements. Lecture seule : consulter.</p>
+    </div>
+</section>
+{% endblock %}

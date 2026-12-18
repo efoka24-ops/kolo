@@ -1,0 +1,81 @@
+{% extends 'admin/_layout.html.twig' %}
+{% import 'admin/_fmt.html.twig' as f %}
+{% block title %}Vue d’ensemble{% endblock %}
+{% block main %}
+<div class="head">
+    <div>
+        <p class="kicker">Vue d’ensemble · {{ m.bounds.label }}</p>
+        <h1>Bonjour {{ admin.name|split(' ')|first }}</h1>
+    </div>
+    <nav class="seg" aria-label="Période">
+        {% for key, label in periods %}<a href="?periode={{ key }}" class="{{ key == m.period ? 'on' }}">{{ label }}</a>{% endfor %}
+    </nav>
+</div>
+
+<section class="grid k6">
+    <div class="card kpi"><div class="l">Commerces actifs</div><div class="v">{{ f.n(m.active_shops) }}</div>
+        <div class="s {{ m.active_change is not null and m.active_change >= 0 ? 'up' : 'down' }}">{% if m.active_change is not null %}{{ m.active_change >= 0 ? '+' }}{{ m.active_change }} % vs {{ m.bounds.prevLabel }}{% else %}au moins une vente{% endif %}</div></div>
+    <div class="card kpi"><div class="l">Nouveaux commerces</div><div class="v">{{ f.n(m.new_shops) }}</div><div class="s">{{ m.bounds.label }}</div></div>
+    <div class="card kpi"><div class="l">Abonnés payants</div><div class="v">{{ f.n(m.paying) }}</div><div class="s up">{% if m.new_paying %}+{{ m.new_paying }} sur la période{% else %}Standard et Premium{% endif %}</div></div>
+    <div class="card kpi"><div class="l">Revenu mensuel récurrent</div><div class="v green">{{ f.money(m.mrr) }}</div><div class="s">{% if m.mrr_unpriced %}hors {{ m.mrr_unpriced }} abonnement{{ m.mrr_unpriced > 1 ? 's' }} sans tarif{% else %}abonnements en cours{% endif %}</div></div>
+    <div class="card kpi"><div class="l">Encaissé via Kolo</div><div class="v">{{ f.money(m.cashed) }}</div><div class="s">dont {{ f.money(m.cashed_mobile_money) }} en TRU GROUP Money</div></div>
+    <div class="card kpi"><div class="l">Taux d’annulation</div><div class="v{{ m.cancel_rate is not null and m.cancel_rate > m.cancel_threshold ? ' down' }}">{{ m.cancel_rate is null ? '—' : (m.cancel_rate|number_format(1, ',', ' ') ~ ' %') }}</div><div class="s">seuil d’alerte : {{ m.cancel_threshold|number_format(0) }} %</div></div>
+</section>
+
+<section class="grid k2 mt">
+    <div class="card">
+        <div class="head"><h2>Inscriptions et commerces actifs</h2><span class="small muted">12 semaines</span></div>
+        {% set top = max(1, max(m.weeks|map(w => max(w.signups, w.active)))) %}
+        <div class="bars" role="img" aria-label="Inscriptions et commerces actifs par semaine">
+            {% for w in m.weeks %}
+            <div class="w" title="Semaine du {{ w.label }} : {{ w.signups }} inscription(s), {{ w.active }} commerce(s) actif(s)">
+                <i class="b b1" style="height:{{ (w.signups * 100 / top)|round }}%"></i><i class="b b2" style="height:{{ (w.active * 100 / top)|round }}%"></i>
+                <span>{{ w.label }}</span>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="legend"><span><i style="background:var(--pale)"></i>Inscriptions</span><span><i style="background:var(--forest)"></i>Commerces actifs (au moins une vente dans la semaine)</span></div>
+    </div>
+    <div class="card funnel">
+        <h2>Entonnoir d’activation · {{ m.bounds.label }}</h2>
+        {% set shades = ['#BFE3CF', '#7FC9A0', '#3FAE7A', '#0B5D3B'] %}
+        {% for r in m.funnel %}
+        <div class="row"><div class="top"><span>{{ r.label }}</span><span><strong>{{ f.n(r.count) }}</strong> · {{ r.percent }} %</span></div>
+            <div class="track"><i style="width:{{ r.percent }}%;background:{{ shades[loop.index0] }}"></i></div></div>
+        {% endfor %}
+        <p class="note">Objectif du cahier des charges : moins de 5 % d’abandon à l’inscription.</p>
+    </div>
+</section>
+
+<section class="grid k3 mt">
+    <div class="card">
+        <h2>Santé de la synchronisation</h2>
+        <dl class="kv">
+            <dt>Téléphones à jour (moins de 24 h)</dt><dd style="color:var(--green)">{{ m.sync.fresh_percent is null ? '—' : (m.sync.fresh_percent|number_format(1, ',', ' ') ~ ' %') }}</dd>
+            <dt>Sans synchro depuis plus de 24 h</dt><dd style="color:var(--danger)">{{ f.n(m.sync.stale) }}</dd>
+            <dt>Événements reçus (24 h)</dt><dd>{{ f.n(m.sync.received_24h) }}</dd>
+            <dt>Événements refusés (24 h)</dt><dd>{{ f.n(m.sync.rejected_24h) }}</dd>
+        </dl>
+    </div>
+    <div class="card">
+        <h2>Moyens de paiement en caisse</h2>
+        {% set t = max(1, m.methods_total) %}
+        <div class="stack" role="img" aria-label="Répartition des paiements">
+            <i style="width:{{ m.methods.cash * 100 / t }}%;background:var(--forest)"></i><i style="width:{{ m.methods.mobile_money * 100 / t }}%;background:var(--gold)"></i><i style="width:{{ m.methods.credit * 100 / t }}%;background:var(--leaf)"></i>
+        </div>
+        <div class="split">
+            <span>Espèces {{ (m.methods.cash * 100 / t)|round }} %</span>
+            <span>TRU GROUP Money {{ (m.methods.mobile_money * 100 / t)|round }} %</span>
+            <span>Crédit {{ (m.methods.credit * 100 / t)|round }} %</span>
+        </div>
+        {% if m.methods_total == 0 %}<p class="note">Aucun paiement sur la période.</p>{% endif %}
+    </div>
+    <div class="card alert">
+        <h2>À traiter aujourd’hui</h2>
+        <p>{{ m.todo.alerts }} alerte{{ m.todo.alerts > 1 ? 's' }} de fraude ou d’anomalie</p>
+        <p>{{ m.todo.tickets }} message{{ m.todo.tickets > 1 ? 's' }} de support non lu{{ m.todo.tickets > 1 ? 's' }}</p>
+        <p>{{ m.todo.no_legal_ids }} commerce{{ m.todo.no_legal_ids > 1 ? 's' }} sans RCCM ni NIU</p>
+        <a class="btn red" href="/admin/alertes">Ouvrir les alertes</a>
+    </div>
+</section>
+{% endblock %}

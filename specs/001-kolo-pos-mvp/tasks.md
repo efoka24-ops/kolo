@@ -373,9 +373,9 @@ Particularités de l'hébergement : la racine web est la racine FTP (`/home/trug
 
 **Test indépendant** : 3 annulations sur 20 ventes → l'alerte apparaît dans le back-office avec le commerce et le caissier.
 
-- [ ] T145 [US22] Créer `admin_users` (`role` `super_admin|support|finance|read_only`, second facteur TOTP) et `admin_audit_entries`, l'authentification `/admin` séparée et les *policies* par rôle dans `server/app/Http/Admin/Auth/` et `server/app/Policies/Admin/`
-- [ ] T146 [US22] Calculer les agrégats quotidiens (commerces actifs, nouveaux, payants, revenu, encaissé, taux d'annulation, entonnoir d'activation, santé de la synchro, moyens de paiement) dans `server/app/Domain/Admin/DailyAggregates.php`, lancés par le planificateur
-- [ ] T147 [US22] Créer la « Vue d'ensemble » (maquette « Super admin TRU GROUP ») dans `server/resources/views/admin/overview.blade.php`
+- [X] T145 [US22] Créer `admin_users` (`role` `super_admin|support|finance|read_only`, second facteur TOTP) et `admin_audit_entries`, l'authentification `/admin` séparée et les *policies* par rôle dans `server/app/Http/Admin/Auth/` et `server/app/Policies/Admin/`
+- [X] T146 [US22] Calculer les agrégats quotidiens (commerces actifs, nouveaux, payants, revenu, encaissé, taux d'annulation, entonnoir d'activation, santé de la synchro, moyens de paiement) dans `server/app/Domain/Admin/DailyAggregates.php`, lancés par le planificateur (calculés à la demande depuis les tables ; à pré-calculer si le volume l’exige)
+- [X] T147 [US22] Créer la « Vue d'ensemble » (maquette « Super admin TRU GROUP ») dans `server/resources/views/admin/overview.blade.php`
 - [ ] T148 [US22] Créer « Commerçants » et la fiche commerçant (utilisateurs avec e-mail et MSISDN « non vérifié », appareils, suspendre, réactiver, transférer la propriété, prolonger, export pour litige fiscal) dans `server/resources/views/admin/merchants/`, sans aucune donnée des clients des commerçants (FR-054)
 - [ ] T149 [P] [US22] Créer « Abonnements » (répartition, paiements échoués, relances par e-mail) et « Alertes et audit » (journal en lecture seule) dans `server/resources/views/admin/`
 - [ ] T150 [P] [US22] Créer « Configuration » : « Plans et tarifs » (maquette ; un nouveau tarif s'applique aux nouveaux abonnements, abonnés prévenus 7 jours avant), « Règles et seuils », « Équipe et droits » dans `server/resources/views/admin/config/`

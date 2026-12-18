@@ -1,0 +1,28 @@
+{% extends 'admin/_layout.html.twig' %}
+{% import 'admin/_fmt.html.twig' as f %}
+{% block title %}Supervision technique{% endblock %}
+{% block main %}
+<p class="kicker">Opérations</p>
+<h1>Supervision technique</h1>
+<section class="grid k2">
+    <div>
+        <h2>Versions installées</h2>
+        <div class="table"><table>
+            <thead><tr><th>Version</th><th>Système</th><th class="num">Téléphones</th><th class="num">À jour (24 h)</th></tr></thead>
+            <tbody>{% for v in versions %}<tr><td><strong>{{ v.version }}</strong></td><td>{{ v.platform }}</td><td class="num">{{ v.devices }}</td><td class="num">{{ v.fresh }}</td></tr>{% else %}<tr><td colspan="4" class="muted">Aucun téléphone.</td></tr>{% endfor %}</tbody>
+        </table></div>
+    </div>
+    <div>
+        <h2>Synchro et e-mails (24 h)</h2>
+        <div class="card"><dl class="kv">
+            {% for e in events %}<dt>Événements « {{ e.status }} »</dt><dd>{{ f.n(e.n) }}</dd>{% else %}<dt>Événements reçus</dt><dd>0</dd>{% endfor %}
+            {% for m in mails %}<dt>E-mails {{ m.template }} · {{ m.status }}</dt><dd>{{ f.n(m.n) }}</dd>{% endfor %}
+        </dl></div>
+    </div>
+</section>
+<h2 class="mt">Derniers événements refusés</h2>
+<div class="table"><table>
+    <thead><tr><th>Reçu le</th><th>Commerce</th><th>Type</th><th>Raison</th></tr></thead>
+    <tbody>{% for r in rejected %}<tr><td class="small">{{ f.dt(r.received_at) }}</td><td>{{ r.shop_name ?: '—' }}</td><td>{{ r.type }}</td><td class="small">{{ r.reason }}</td></tr>{% else %}<tr><td colspan="4" class="muted">Aucun refus.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

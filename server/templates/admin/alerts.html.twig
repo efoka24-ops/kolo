@@ -1,0 +1,33 @@
+{% extends 'admin/_layout.html.twig' %}
+{% import 'admin/_fmt.html.twig' as f %}
+{% block title %}Alertes et audit{% endblock %}
+{% block main %}
+<p class="kicker">Alertes et audit</p>
+<h1>Alertes et audit</h1>
+<h2>Alertes ouvertes ({{ alerts|length }})</h2>
+<div class="table"><table>
+    <thead><tr><th>Levée le</th><th>Commerce</th><th>Type</th><th>Message</th></tr></thead>
+    <tbody>
+    {% for a in alerts %}
+        <tr><td class="small">{{ f.dt(a.raised_at) }}</td><td><a href="/admin/commercants/{{ a.shop_id }}"><strong>{{ a.shop_name }}</strong></a></td>
+            <td><span class="st bad">{{ {cancel_ratio: 'Annulations', oversell: 'Survente', cash_gap: 'Écart de caisse', pin_failures: 'PIN bloqués', double_session: 'Double caisse', session_divergence: 'Clôture divergente', ticket_gap: 'Trou de tickets', ticket_series: 'Série de tickets', credit_over_limit: 'Crédit au-delà du plafond', duplicate_barcode: 'Code-barres en double'}[a.type] ?? a.type }}</span></td>
+            <td>{{ a.message }}</td></tr>
+    {% else %}
+        <tr><td colspan="4" class="muted">Aucune alerte ouverte.</td></tr>
+    {% endfor %}
+    </tbody>
+</table></div>
+<p class="note">Les alertes sont closes par le gérant ou le propriétaire dans l’application, ou automatiquement (par exemple, une survente régularisée).</p>
+<h2 class="mt">Journal des agents (lecture seule)</h2>
+<div class="table"><table>
+    <thead><tr><th>Date</th><th>Agent</th><th>Action</th><th>Sur</th><th>Détail</th></tr></thead>
+    <tbody>
+    {% for j in journal %}
+        <tr><td class="small">{{ f.dt(j.created_at) }}</td><td>{{ j.agent ?: 'système' }}</td><td>{% include 'admin/_action.html.twig' with {action: j.action} %}</td>
+            <td class="small">{% if j.target_type == 'shop' %}<a href="/admin/commercants/{{ j.target_id }}">commerce</a>{% else %}{{ j.target_type ?: '—' }}{% endif %}</td><td class="small">{{ j.details }}</td></tr>
+    {% else %}
+        <tr><td colspan="5" class="muted">Rien encore.</td></tr>
+    {% endfor %}
+    </tbody>
+</table></div>
+{% endblock %}

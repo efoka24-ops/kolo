@@ -1,0 +1,30 @@
+{% extends 'admin/_base.html.twig' %}
+{% macro item(href, label, key, active, count = 0) %}<a href="{{ href }}" class="{{ key == active ? 'on' }}">{{ label }}{% if count %}<span class="count">{{ count }}</span>{% endif %}</a>{% endmacro %}
+{% import _self as m %}
+{% block body %}
+<div class="shell">
+    <aside class="side">
+        <a class="brand" href="/admin">{% include 'site/_mark.html.twig' %}<span>kolo</span></a>
+        <span class="badge-role">{{ role_label }} · TRU GROUP</span>
+        <nav aria-label="Back-office">
+            {{ m.item('/admin', 'Vue d’ensemble', 'overview', active) }}
+            {{ m.item('/admin/commercants', 'Commerçants', 'merchants', active) }}
+            {{ m.item('/admin/alertes', 'Alertes et audit', 'alerts', active, counts.alerts) }}
+            <div class="group">Configuration</div>
+            {{ m.item('/admin/plans', 'Plans et tarifs', 'plans', active) }}
+            {% if can.super %}{{ m.item('/admin/equipe', 'Équipe et droits', 'team', active) }}{% endif %}
+            <div class="group">Opérations</div>
+            {% if can.support %}{{ m.item('/admin/support', 'Support', 'support', active, counts.tickets) }}{% endif %}
+            {% if can.super %}{{ m.item('/admin/supervision', 'Supervision technique', 'supervision', active) }}{% endif %}
+        </nav>
+        <div class="who">
+            Connecté : {{ admin.name }}<br>
+            <form method="post" action="/admin/deconnexion" class="inline"><input type="hidden" name="_csrf" value="{{ csrf }}"><button type="submit">Se déconnecter</button></form>
+        </div>
+    </aside>
+    <main>
+        {% if flash %}<p class="flash" role="status">{{ flash }}</p>{% endif %}
+        {% block main %}{% endblock %}
+    </main>
+</div>
+{% endblock %}

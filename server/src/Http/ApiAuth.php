@@ -69,6 +69,11 @@ final class ApiAuth
                 throw new ApiException(403, 'user_disabled', 'Votre accès a été désactivé par le propriétaire.');
             }
             $role = false === $membership ? null : $membership['role'];
+            // Suspendu par TRU GROUP (back-office) : rien n'est perdu, tout reste sur le téléphone
+            // et repart à la réactivation.
+            if ('suspended' === $this->db->fetchOne('SELECT status FROM shops WHERE id = ?', [$row['shop_id']])) {
+                throw new ApiException(403, 'shop_suspended', 'Ce commerce est suspendu. Vos données restent sur le téléphone. Contactez TRU GROUP : tru.partners@trugroup.cm.');
+            }
         }
 
         return new AuthContext($row['user_id'], $row['device_id'], $row['shop_id'], $role);

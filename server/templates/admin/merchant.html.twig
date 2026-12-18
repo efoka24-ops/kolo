@@ -1,0 +1,103 @@
+{% extends 'admin/_layout.html.twig' %}
+{% import 'admin/_fmt.html.twig' as f %}
+{% block title %}{{ shop.name }}{% endblock %}
+{% block main %}
+<p class="kicker"><a href="/admin/commercants">Commerçants</a> · fiche</p>
+<div class="head">
+    <h1>{{ shop.name }}</h1>
+    <div>{% include 'admin/_shop_status.html.twig' with {status: shop.status} %}</div>
+</div>
+
+<section class="grid k4">
+    <div class="card kpi"><div class="l">Ventes (total)</div><div class="v">{{ f.n(activity.sales) }}</div><div class="s">{{ f.n(activity.sales_30d) }} sur 30 jours</div></div>
+    <div class="card kpi"><div class="l">Encaissé (total)</div><div class="v">{{ f.money(activity.total) }}</div><div class="s">dernière vente : {{ f.ago(activity.last_sale) }}</div></div>
+    <div class="card kpi"><div class="l">Plan</div><div class="v">{{ plan ? plan.name : shop.plan_code|capitalize }}</div><div class="s">{% if shop.plan_expires_at %}jusqu’au {{ f.dt(shop.plan_expires_at) }}{% else %}sans échéance{% endif %}</div></div>
+    <div class="card kpi"><div class="l">Téléphones</div><div class="v">{{ devices|length }}</div><div class="s">inscrit le {{ f.dt(shop.created_at) }}</div></div>
+</section>
+
+<section class="grid k2 mt">
+    <div class="card">
+        <h2>Informations légales</h2>
+        <dl class="kv">
+            <dt>Propriétaire</dt><dd>{{ owner }}</dd>
+            <dt>Adresse</dt><dd>{{ shop.address ?: '—' }}</dd>
+            <dt>Secteur</dt><dd>{{ shop.sector ?: '—' }}</dd>
+            <dt>RCCM</dt><dd>{{ shop.rccm ?: '—' }}</dd>
+            <dt>NIU</dt><dd>{{ shop.niu ?: '—' }}</dd>
+            <dt>Régime fiscal</dt><dd>{{ shop.tax_regime ?: '—' }}</dd>
+            <dt>Langue</dt><dd>{{ shop.locale == 'en' ? 'Anglais' : 'Français' }}</dd>
+        </dl>
+    </div>
+    <div class="card">
+        <h2>Actions</h2>
+        {% if can.support %}
+            {% if shop.status == 'suspended' %}
+                <p class="small muted">Suspendu : les téléphones gardent leurs données mais ne peuvent plus synchroniser.</p>
+                <form method="post" action="/admin/commercants/{{ shop.id }}/reactiver"><input type="hidden" name="_csrf" value="{{ csrf }}"><button class="btn" type="submit">Réactiver le commerce</button></form>
+            {% else %}
+                <form method="post" action="/admin/commercants/{{ shop.id }}/suspendre">
+                    <input type="hidden" name="_csrf" value="{{ csrf }}">
+                    <label class="field"><span>Motif (obligatoire, consigné au journal)</span><input type="text" name="reason" maxlength="300" required minlength="5" placeholder="Ex. : fraude signalée, demande du propriétaire"></label>
+                    <button class="btn red" type="submit">Suspendre le commerce</button>
+                </form>
+            {% endif %}
+        {% else %}
+            <p class="muted">Votre rôle permet de consulter cette fiche, sans action.</p>
+        {% endif %}
+        <p class="note">Aucune vente, aucun ticket ni aucune clôture ne peut être modifié depuis le back-office. Les fiches clients du commerçant ne sont pas visibles.</p>
+    </div>
+</section>
+
+<h2 class="mt">Utilisateurs</h2>
+<div class="table"><table>
+    <thead><tr><th>Nom</th><th>Rôle</th><th>E-mail</th><th>Numéro</th><th>Accès</th></tr></thead>
+    <tbody>
+    {% for u in users %}
+        <tr>
+            <td><strong>{{ u.name }}</strong></td>
+            <td>{{ {owner: 'Propriétaire', manager: 'Gérant', cashier: 'Caissier'}[u.role] ?? u.role }}</td>
+            <td>{{ u.email ?: '—' }}{% if u.email and not u.email_verified_at %} <span class="st wait">non vérifié</span>{% endif %}</td>
+            <td>{{ u.msisdn }}{% if not u.msisdn_verified_at %} <span class="st wait">non vérifié</span>{% endif %}</td>
+            <td>{% if u.status == 'active' %}<span class="st ok">Actif</span>{% else %}<span class="st mute">Désactivé</span>{% endif %}</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table></div>
+
+<h2 class="mt">Téléphones</h2>
+<div class="table"><table>
+    <thead><tr><th>Série</th><th>Appareil</th><th>Version</th><th>Dernière synchro</th><th class="num">Événements reçus</th><th>Statut</th></tr></thead>
+    <tbody>
+    {% for d in devices %}
+        <tr><td><strong>{{ d.series_prefix ?: '—' }}</strong></td><td>{{ d.label ?: 'Téléphone' }} · {{ d.platform }}</td><td>{{ d.app_version ?: '?' }}</td>
+            <td>{{ f.ago(d.last_sync_at) }}</td><td class="num">{{ f.n(d.last_seq_received) }}</td>
+            <td>{% if d.status == 'active' %}<span class="st ok">Actif</span>{% else %}<span class="st mute">{{ d.status }}</span>{% endif %}</td></tr>
+    {% else %}
+        <tr><td colspan="6" class="muted">Aucun téléphone.</td></tr>
+    {% endfor %}
+    </tbody>
+</table></div>
+
+<section class="grid k2 mt">
+    <div>
+        <h2>Alertes</h2>
+        <div class="table"><table><tbody>
+        {% for a in alerts %}
+            <tr><td class="small">{{ f.dt(a.raised_at) }}</td><td>{{ a.message }}</td><td>{% if a.status == 'open' %}<span class="st bad">Ouverte</span>{% else %}<span class="st mute">Close</span>{% endif %}</td></tr>
+        {% else %}
+            <tr><td class="muted">Aucune alerte.</td></tr>
+        {% endfor %}
+        </tbody></table></div>
+    </div>
+    <div>
+        <h2>Journal des agents</h2>
+        <div class="table"><table><tbody>
+        {% for j in journal %}
+            <tr><td class="small">{{ f.dt(j.created_at) }}</td><td>{% include 'admin/_action.html.twig' with {action: j.action} %}{% if j.details %} — {{ j.details }}{% endif %}</td><td class="small muted">{{ j.agent ?: 'système' }}</td></tr>
+        {% else %}
+            <tr><td class="muted">Aucune action d’agent sur ce commerce.</td></tr>
+        {% endfor %}
+        </tbody></table></div>
+    </div>
+</section>
+{% endblock %}

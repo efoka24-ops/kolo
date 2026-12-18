@@ -2,6 +2,8 @@
 
 namespace App\Controller\Ops;
 
+use App\Admin\AdminAudit;
+use App\Admin\AdminInvitations;
 use App\Db\PlanSeeder;
 use App\Db\SchemaUpdater;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -20,6 +22,8 @@ final class DeployController
         private readonly SchemaUpdater $schema,
         private readonly PlanSeeder $plans,
         private readonly KernelInterface $kernel,
+        private readonly AdminInvitations $invitations,
+        private readonly AdminAudit $audit,
         private readonly string $deployToken,
     ) {
     }
@@ -27,13 +31,7 @@ final class DeployController
     #[Route('/deploy/migrate')]
     public function migrate(Request $request): JsonResponse
     {
-        if (!$request->isMethod('POST')) {
-            throw new NotFoundHttpException();
-        }
-        $given = (string) $request->headers->get('X-Deploy-Token', '');
-        if (strlen($this->deployToken) < 32 || !hash_equals($this->deployToken, $given)) {
-            throw new NotFoundHttpException();
-        }
+        $this->guard($request);
         $statements = $this->schema->update();
         $seeded = $this->plans->seed();
 
@@ -43,6 +41,36 @@ final class DeployController
             'plans_added' => $seeded,
             'old_caches_removed' => $this->removeOldCaches(),
         ]);
+    }
+
+    /**
+     * Invite un Super admin du back-office (le premier, ou en secours si plus personne ne peut se
+     * connecter). Le lien d'activation part uniquement par e-mail : il n'apparaît pas dans la réponse.
+     */
+    #[Route('/deploy/admin-invite')]
+    public function adminInvite(Request $request): JsonResponse
+    {
+        $this->guard($request);
+        $body = json_decode((string) $request->getContent(), true) ?: [];
+        try {
+            $this->invitations->invite((string) ($body['email'] ?? ''), (string) ($body['name'] ?? ''), 'super_admin', null);
+        } catch (\InvalidArgumentException $e) {
+            return new JsonResponse(['status' => 'refused', 'message' => $e->getMessage()], 422);
+        }
+        $this->audit->log(null, 'bootstrap_invite', 'admin_user');
+
+        return new JsonResponse(['status' => 'sent']);
+    }
+
+    private function guard(Request $request): void
+    {
+        if (!$request->isMethod('POST')) {
+            throw new NotFoundHttpException();
+        }
+        $given = (string) $request->headers->get('X-Deploy-Token', '');
+        if (strlen($this->deployToken) < 32 || !hash_equals($this->deployToken, $given)) {
+            throw new NotFoundHttpException();
+        }
     }
 
     private function removeOldCaches(): int
