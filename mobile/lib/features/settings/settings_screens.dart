@@ -24,6 +24,8 @@ class SettingsScreen extends ConsumerWidget {
             ListTile(leading: const Icon(Icons.storefront_outlined), title: Text(s.shopName ?? ''), subtitle: Text(s.userName ?? '')),
             if (Permissions(s.role).manageTeam)
               ListTile(leading: const Icon(Icons.group_outlined), title: const Text('Équipe'), subtitle: const Text('Gérants et caissiers'), onTap: () => context.push('/equipe')),
+            if (Permissions(s.role).editCatalog)
+              ListTile(leading: const Icon(Icons.palette_outlined), title: const Text('Catégories'), subtitle: const Text('Noms et couleurs en caisse'), onTap: () => context.push('/categories')),
             if (Permissions(s.role).editDiscounts)
               ListTile(leading: const Icon(Icons.sell_outlined), title: const Text('Remises'), subtitle: const Text('Montants que les caissiers peuvent appliquer'), onTap: () => context.push('/remises')),
             ListTile(

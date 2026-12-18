@@ -43,14 +43,7 @@ class CatalogService {
     String? expiryDate,
   }) async {
     final clean = name.trim();
-    if (clean.isEmpty) throw CatalogError('name', 'Le nom est obligatoire.');
-    if (salePrice <= 0) throw CatalogError('sale_price', 'Le prix de vente doit être supérieur à 0.');
-    if (!units.contains(unit)) throw CatalogError('unit', 'Unité inconnue.');
-    final code = barcode?.trim().isEmpty ?? true ? null : barcode!.trim();
-    if (code != null) {
-      final taken = await db.row('SELECT name FROM products WHERE shop_id = ? AND barcode = ? AND active = 1', [actor.shopId, code]);
-      if (taken != null) throw CatalogError('barcode', 'Ce code-barres est déjà utilisé par « ${taken['name']} ».');
-    }
+    final code = await _check(actor, name: clean, salePrice: salePrice, unit: unit, barcode: barcode);
     final stock = _qty(initialStock, 'initial_stock');
     if (stock < 0) throw CatalogError('initial_stock', 'Le stock initial ne peut pas être négatif.');
     final threshold = _qty(alertThreshold, 'alert_threshold');
@@ -85,25 +78,46 @@ class CatalogService {
     return id;
   }
 
-  Future<void> updateProduct(Actor actor, String productId, {String? name, int? salePrice, String? barcode, String? categoryId}) async {
-    final payload = <String, Object?>{'product_id': productId};
-    final set = <String, Object?>{};
-    if (name != null) {
-      if (name.trim().isEmpty) throw CatalogError('name', 'Le nom est obligatoire.');
-      payload['name'] = set['name'] = name.trim();
-    }
-    if (salePrice != null) {
-      if (salePrice <= 0) throw CatalogError('sale_price', 'Le prix de vente doit être supérieur à 0.');
-      payload['sale_price'] = set['sale_price'] = salePrice;
-    }
-    if (barcode != null) payload['barcode'] = set['barcode'] = barcode.isEmpty ? null : barcode;
-    if (categoryId != null) payload['category_id'] = set['category_id'] = categoryId;
-    if (set.isEmpty) return;
-    set['updated_at'] = events.now();
+  /// Modifie un produit : seuls les champs changés partent au serveur, rien si rien n'a changé.
+  Future<void> updateProduct(
+    Actor actor,
+    String productId, {
+    required String name,
+    required int salePrice,
+    String? categoryId,
+    int? purchasePrice,
+    String unit = 'piece',
+    String? barcode,
+    String alertThreshold = '5',
+  }) async {
+    final old = await db.row('SELECT * FROM products WHERE id = ? AND shop_id = ?', [productId, actor.shopId]);
+    if (old == null) throw CatalogError('name', 'Produit introuvable.');
+    final threshold = _qty(alertThreshold, 'alert_threshold');
+    final next = <String, Object?>{
+      'name': name.trim(), 'sale_price': salePrice, 'category_id': categoryId, 'last_purchase_price': purchasePrice, 'unit': unit,
+      'barcode': await _check(actor, name: name.trim(), salePrice: salePrice, unit: unit, barcode: barcode, exceptId: productId),
+      'alert_threshold': threshold,
+    }..removeWhere((k, v) => old[k] == v);
+    if (next.isEmpty) return;
+    final payload = {'product_id': productId, ...next, if (next.containsKey('alert_threshold')) 'alert_threshold': Qty.fromMilli(threshold)};
+    final now = events.now();
     await events.record(actor, 'product.updated', payload, apply: () async {
-      final cols = set.keys.map((k) => '$k = ?').join(', ');
-      await db.exec('UPDATE products SET $cols WHERE id = ? AND shop_id = ?', [...set.values, productId, actor.shopId]);
+      final cols = next.keys.map((k) => '$k = ?').join(', ');
+      await db.exec('UPDATE products SET $cols, updated_at = ? WHERE id = ? AND shop_id = ?', [...next.values, now, productId, actor.shopId]);
     });
+  }
+
+  /// Contrôles communs à la création et à la modification. Renvoie le code-barres nettoyé, ou null.
+  Future<String?> _check(Actor actor, {required String name, required int salePrice, required String unit, String? barcode, String? exceptId}) async {
+    if (name.isEmpty) throw CatalogError('name', 'Le nom est obligatoire.');
+    if (salePrice <= 0) throw CatalogError('sale_price', 'Le prix de vente doit être supérieur à 0.');
+    if (!units.contains(unit)) throw CatalogError('unit', 'Unité inconnue.');
+    final code = barcode?.trim() ?? '';
+    if (code.isEmpty) return null;
+    if (!RegExp(r'^[0-9A-Za-z\-]{4,64}$').hasMatch(code)) throw CatalogError('barcode', 'Ce code-barres n’est pas valide.');
+    final taken = await db.row('SELECT name FROM products WHERE shop_id = ? AND barcode = ? AND active = 1 AND id <> ?', [actor.shopId, code, exceptId ?? '']);
+    if (taken != null) throw CatalogError('barcode', 'Ce code-barres est déjà utilisé par « ${taken['name']} ».');
+    return code;
   }
 
   Future<void> deactivate(Actor actor, String productId) => events.record(actor, 'product.deactivated', {'product_id': productId},

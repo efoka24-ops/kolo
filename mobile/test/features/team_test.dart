@@ -101,7 +101,7 @@ void main() {
     expect(redirectFor(cashier, '/pin', locked: true), '/verrou');
     expect(redirectFor(cashier, '/activation', locked: true), isNull);
     expect(redirectFor(cashier, '/verrou'), '/jour');
-    for (final p in ['/rapports', '/equipe', '/stock/nouveau']) {
+    for (final p in ['/rapports', '/equipe', '/stock/nouveau', '/categories']) {
       expect(redirectFor(cashier, p), '/jour');
       expect(redirectFor(awa, p), isNull);
     }

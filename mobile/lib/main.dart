@@ -27,8 +27,9 @@ class KoloApp extends ConsumerWidget {
       routerConfig: ref.watch(routerProvider),
       builder: (_, child) => InactivityLock(child: child!),
       supportedLocales: const [Locale('fr'), Locale('en')],
-      // Français par défaut ; anglais seulement si le téléphone est en anglais.
-      locale: WidgetsBinding.instance.platformDispatcher.locale.languageCode == 'en' ? const Locale('en') : const Locale('fr'),
+      // Tout en français tant que l'application n'est pas entièrement traduite :
+      // un menu en anglais au milieu d'écrans en français dérouterait.
+      locale: const Locale('fr'),
       localizationsDelegates: const [
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,

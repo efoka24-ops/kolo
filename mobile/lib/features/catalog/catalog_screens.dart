@@ -23,6 +23,9 @@ final categoriesProvider = FutureProvider<List<Map<String, Object?>>>((ref) asyn
 
 Color colorOf(Object? hex) => Color(int.parse('FF${((hex as String?) ?? '#3FAE7A').substring(1)}', radix: 16));
 
+/// Couleurs proposées pour les catégories.
+const categoryPalette = ['#0B5D3B', '#14804F', '#3FAE7A', '#E8A33D', '#2F6FA3', '#A3361A'];
+
 /// « Produits et stock » (maquette 5).
 class ProductsScreen extends ConsumerStatefulWidget {
   const ProductsScreen({super.key});
@@ -81,6 +84,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
                       final low = stock <= (p['alert_threshold'] as int);
                       return Card(
                         child: ListTile(
+                          onTap: canEdit ? () => context.push('/stock/nouveau?id=${p['id']}') : null,
                           leading: CircleAvatar(backgroundColor: colorOf(p['category_color']).withValues(alpha: 0.18),
                               child: Text((p['name'] as String).characters.first.toUpperCase(), style: TextStyle(color: colorOf(p['category_color'])))),
                           title: Text(p['name'] as String, style: const TextStyle(fontWeight: FontWeight.w600)),
@@ -101,9 +105,10 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
   }
 }
 
-/// Formulaire produit rapide : nom et prix d'abord, le reste replié.
+/// Formulaire produit rapide : nom et prix d'abord, le reste replié. Avec [productId], modifie ce produit.
 class ProductFormScreen extends ConsumerStatefulWidget {
-  const ProductFormScreen({super.key});
+  const ProductFormScreen({super.key, this.productId});
+  final String? productId;
   @override
   ConsumerState<ProductFormScreen> createState() => _ProductFormScreenState();
 }
@@ -120,9 +125,57 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
   String? _categoryId;
   bool _busy = false;
   String? _error;
+  late bool _loading = widget.productId != null;
+
+  @override
+  void initState() {
+    super.initState();
+    if (_loading) _load();
+  }
+
+  @override
+  void dispose() {
+    for (final c in [_name, _price, _stock, _threshold, _purchase, _barcode, _newCategory]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    final p = await ref.read(databaseProvider).row('SELECT * FROM products WHERE id = ?', [widget.productId]);
+    if (!mounted) return;
+    if (p == null) return context.pop();
+    setState(() {
+      _name.text = p['name'] as String;
+      _price.text = '${p['sale_price']}';
+      _threshold.text = Qty.display(p['alert_threshold'] as int);
+      _purchase.text = '${p['last_purchase_price'] ?? ''}';
+      _barcode.text = p['barcode'] as String? ?? '';
+      _unit = p['unit'] as String;
+      _categoryId = p['category_id'] as String?;
+      _loading = false;
+    });
+  }
+
+  Future<void> _remove() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Retirer ce produit ?'),
+        content: const Text('Il ne sera plus proposé en caisse. Les ventes déjà faites restent.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Garder')),
+          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Retirer')),
+        ],
+      ),
+    );
+    if (!(ok ?? false)) return;
+    await ref.read(catalogServiceProvider).deactivate(actorOf(await ref.read(sessionProvider.future))!, widget.productId!);
+    ref.read(dataVersionProvider.notifier).bump();
+    if (mounted) context.pop();
+  }
 
   static const units = {'piece': 'Pièce', 'kg': 'Kilo', 'l': 'Litre', 'pack': 'Lot'};
-  static const palette = ['#0B5D3B', '#14804F', '#3FAE7A', '#E8A33D', '#2F6FA3', '#A3361A'];
 
   Future<void> _save() async {
     setState(() {
@@ -136,19 +189,18 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
       var category = _categoryId;
       if (_newCategory.text.trim().isNotEmpty) {
         final count = (await ref.read(categoriesProvider.future)).length;
-        category = await svc.upsertCategory(actor, name: _newCategory.text, color: palette[count % palette.length]);
+        category = await svc.upsertCategory(actor, name: _newCategory.text, color: categoryPalette[count % categoryPalette.length]);
       }
-      await svc.createProduct(
-        actor,
-        name: _name.text,
-        salePrice: int.tryParse(_price.text.replaceAll(RegExp(r'\s'), '')) ?? 0,
-        categoryId: category,
-        purchasePrice: int.tryParse(_purchase.text.replaceAll(RegExp(r'\s'), '')),
-        unit: _unit,
-        barcode: _barcode.text,
-        initialStock: _stock.text,
-        alertThreshold: _threshold.text,
-      );
+      final price = int.tryParse(_price.text.replaceAll(RegExp(r'\s'), '')) ?? 0;
+      final purchase = int.tryParse(_purchase.text.replaceAll(RegExp(r'\s'), ''));
+      if (widget.productId != null) {
+        await svc.updateProduct(actor, widget.productId!,
+            name: _name.text, salePrice: price, categoryId: category, purchasePrice: purchase, unit: _unit, barcode: _barcode.text, alertThreshold: _threshold.text);
+      } else {
+        await svc.createProduct(actor,
+            name: _name.text, salePrice: price, categoryId: category, purchasePrice: purchase, unit: _unit, barcode: _barcode.text,
+            initialStock: _stock.text, alertThreshold: _threshold.text);
+      }
       ref.read(dataVersionProvider.notifier).bump();
       if (mounted) context.pop();
     } on CatalogError catch (e) {
@@ -164,16 +216,18 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
   Widget build(BuildContext context) {
     final categories = ref.watch(categoriesProvider).value ?? const [];
     final digits = [FilteringTextInputFormatter.digitsOnly];
+    final editing = widget.productId != null;
+    if (_loading) return const Scaffold(body: Center(child: CircularProgressIndicator()));
     return Scaffold(
-      appBar: AppBar(title: const Text('Nouveau produit')),
+      appBar: AppBar(title: Text(editing ? 'Modifier le produit' : 'Nouveau produit')),
       body: ListView(padding: const EdgeInsets.all(20), children: [
         TextField(controller: _name, decoration: const InputDecoration(labelText: 'Nom du produit'), textCapitalization: TextCapitalization.sentences),
         const SizedBox(height: 14),
         TextField(controller: _price, decoration: const InputDecoration(labelText: 'Prix de vente', suffixText: 'F'), keyboardType: TextInputType.number, inputFormatters: digits),
         const SizedBox(height: 14),
         Row(children: [
-          Expanded(child: TextField(controller: _stock, decoration: const InputDecoration(labelText: 'Stock initial'), keyboardType: const TextInputType.numberWithOptions(decimal: true))),
-          const SizedBox(width: 12),
+          if (!editing) Expanded(child: TextField(controller: _stock, decoration: const InputDecoration(labelText: 'Stock initial'), keyboardType: const TextInputType.numberWithOptions(decimal: true))),
+          if (!editing) const SizedBox(width: 12),
           Expanded(
             child: DropdownButtonFormField<String>(
               initialValue: _unit,
@@ -218,6 +272,12 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
         ErrorNote(_error),
         const SizedBox(height: 20),
         BusyButton(label: 'Enregistrer', busy: _busy, onPressed: _save),
+        if (editing)
+          TextButton(
+            style: TextButton.styleFrom(foregroundColor: KoloColors.danger),
+            onPressed: _busy ? null : _remove,
+            child: const Text('Retirer du catalogue'),
+          ),
       ]),
     );
   }

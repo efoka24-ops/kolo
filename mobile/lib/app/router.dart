@@ -11,6 +11,7 @@ import '../features/sale/sale_screens.dart';
 import '../features/sale/sales_history_screens.dart';
 import '../core/auth/permissions.dart';
 import '../features/onboarding/pin_screens.dart';
+import '../features/settings/categories_screen.dart';
 import '../features/settings/discounts_screen.dart';
 import '../features/settings/settings_screens.dart';
 import 'providers.dart';
@@ -52,6 +53,7 @@ GoRouter buildRouter(Ref ref) {
       GoRoute(path: '/verrou', builder: (_, _) => const WhoIsCashierScreen()),
       GoRoute(path: '/reglages', builder: (_, _) => const SettingsScreen()),
       GoRoute(path: '/equipe', builder: (_, _) => const TeamScreen()),
+      GoRoute(path: '/categories', builder: (_, _) => const CategoriesScreen()),
       GoRoute(path: '/remises', builder: (_, _) => const DiscountsScreen()),
       GoRoute(path: '/ventes', builder: (_, _) => const SalesHistoryScreen()),
       GoRoute(path: '/ventes/:id', builder: (_, state) => SaleDetailScreen(saleId: state.pathParameters['id']!)),
@@ -60,7 +62,7 @@ GoRouter buildRouter(Ref ref) {
       GoRoute(path: '/caisse/cloturer', builder: (_, _) => const ClosingScreen()),
       GoRoute(path: '/caisse/mouvement', builder: (_, _) => const CashMovementScreen()),
       GoRoute(path: '/scanner', builder: (_, _) => const ScanScreen()),
-      GoRoute(path: '/stock/nouveau', builder: (_, _) => const ProductFormScreen()),
+      GoRoute(path: '/stock/nouveau', builder: (_, state) => ProductFormScreen(productId: state.uri.queryParameters['id'])),
       GoRoute(path: '/vendre/encaisser', builder: (_, _) => const CashPaymentScreen()),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => AutoSync(child: KoloShell(shell: shell)),

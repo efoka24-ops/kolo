@@ -7,5 +7,6 @@ cd "$(dirname "$0")/../mobile"
 V="$(sed -n 's/^version: *//p' pubspec.yaml | tr -d '\r')"
 sed -i "s/^flutter.versionName=.*/flutter.versionName=${V%+*}/; s/^flutter.versionCode=.*/flutter.versionCode=${V#*+}/" android/local.properties
 cd android
-./gradlew assembleRelease "$@" -Psplit-per-abi=true -Ptarget-platform=android-arm,android-arm64,android-x64
-ls -la ../build/app/outputs/apk/release/*.apk
+# Un seul APK (32 et 64 bits), celui du site.
+./gradlew assembleRelease "$@" -Ptarget-platform=android-arm,android-arm64
+ls -la ../build/app/outputs/apk/release/app-release.apk

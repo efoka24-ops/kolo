@@ -74,6 +74,21 @@ void main() {
       await catalog.createProduct(actor, name: 'Coca', salePrice: 400, barcode: '5449000000996');
       await expectLater(catalog.createProduct(actor, name: 'Fanta', salePrice: 400, barcode: '5449000000996'), throwsA(isA<CatalogError>()));
     });
+    test('modification : seuls les champs changés partent, son propre code-barres est accepté', () async {
+      final id = await catalog.createProduct(actor, name: 'Coca', salePrice: 400, barcode: '5449000000996');
+      await catalog.createProduct(actor, name: 'Fanta', salePrice: 400, barcode: '5449000000997');
+      await catalog.updateProduct(actor, id, name: 'Coca', salePrice: 450, barcode: '5449000000996');
+      expect((await db.row('SELECT sale_price FROM products WHERE id = ?', [id]))!['sale_price'], 450);
+      final e = (await db.row("SELECT payload FROM local_events WHERE type = 'product.updated'"))!;
+      expect(jsonDecode(e['payload'] as String), {'product_id': id, 'sale_price': 450});
+      await catalog.updateProduct(actor, id, name: 'Coca', salePrice: 450, barcode: '5449000000996');
+      expect(await db.scalar("SELECT COUNT(*) FROM local_events WHERE type = 'product.updated'"), 1, reason: 'rien de changé, rien d’envoyé');
+      for (final bad in ['5449000000997', 'a b']) {
+        await expectLater(catalog.updateProduct(actor, id, name: 'Coca', salePrice: 450, barcode: bad), throwsA(isA<CatalogError>()));
+      }
+      await catalog.deactivate(actor, id);
+      expect((await catalog.products(shopId)).map((p) => p['name']), ['Fanta']);
+    });
     test('stock initial : mouvement « initial » et recherche', () async {
       final id = await catalog.createProduct(actor, name: 'Riz parfumé 1 kg', salePrice: 1200, initialStock: '20');
       expect((await db.row('SELECT stock_milli FROM products WHERE id = ?', [id]))!['stock_milli'], 20000);

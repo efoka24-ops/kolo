@@ -120,7 +120,8 @@ class _SetPinScreenState extends ConsumerState<SetPinScreen> {
       await pins.setPin(s.userId!, _pin.text);
       ref.read(appLockProvider.notifier).unlock();
       await ref.read(sessionProvider.notifier).save((s) => s.copyWith(hasPin: true));
-      if (mounted) context.go('/jour');
+      // Retour là où le PIN a été demandé (une annulation, par exemple), sinon au tableau du jour.
+      if (mounted) context.canPop() ? context.pop() : context.go('/jour');
     } on PinError catch (e) {
       if (mounted) setState(() => _error = e.message);
     } finally {

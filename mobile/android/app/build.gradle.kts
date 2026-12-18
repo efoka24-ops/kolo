@@ -37,6 +37,18 @@ android {
         versionName = flutter.versionName
     }
 
+    // Bibliothèques compressées : téléchargement deux fois plus léger.
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+            // L'APK du site vise les téléphones (ARM 32 et 64 bits). Sans ce retrait, les bibliothèques x86
+            // des dépendances resteraient sans le moteur Flutter : plantage au démarrage sur ces appareils.
+            if ("x64" !in (project.findProperty("target-platform") as String? ?: "x64")) {
+                excludes += listOf("lib/x86/**", "lib/x86_64/**")
+            }
+        }
+    }
+
     signingConfigs {
         if (keyProps.containsKey("storeFile")) {
             create("release") {
