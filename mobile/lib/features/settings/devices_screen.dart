@@ -22,9 +22,10 @@ String describeSync(DateTime? at, DateTime now) {
 /// Un téléphone qui n'a pas synchronisé depuis plus d'un jour mérite un coup d'œil (FR-049).
 bool isLate(DateTime? at, DateTime now) => at == null || now.difference(at) > const Duration(hours: 24);
 
-final devicesProvider = FutureProvider.autoDispose<List<Map<String, dynamic>>>((ref) async {
+/// Pas de nouvel essai automatique : hors ligne, on affiche tout de suite le message et le bouton « Réessayer ».
+final devicesProvider = FutureProvider.autoDispose<List<Map<String, dynamic>>>(retry: (_, _) => null, (ref) async {
   ref.watch(dataVersionProvider);
-  final r = await ref.watch(apiClientProvider).get('/api/v1/devices');
+  final r = await ref.watch(apiClientProvider).get('/devices');
   return (r['devices'] as List).cast<Map<String, dynamic>>();
 });
 
