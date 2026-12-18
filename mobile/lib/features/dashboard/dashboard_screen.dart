@@ -7,6 +7,7 @@ import '../../app/theme.dart';
 import '../../app/widgets/sync_widgets.dart';
 import '../../core/auth/permissions.dart';
 import '../../core/money/fcfa.dart';
+import '../catalog/widgets/oversell_alert_card.dart';
 import 'dashboard_queries.dart';
 
 final periodProvider = NotifierProvider<PeriodNotifier, Period>(PeriodNotifier.new);
@@ -65,6 +66,7 @@ class DashboardScreen extends ConsumerWidget {
                       ChoiceChip(label: Text(label), selected: period == p, onSelected: (_) => ref.read(periodProvider.notifier).set(p)),
                   ]),
                   const SizedBox(height: 12),
+                  for (final a in ref.watch(openAlertsProvider).value ?? const <Map<String, Object?>>[]) AlertCard(alert: a),
                   Container(
                     padding: const EdgeInsets.all(18),
                     decoration: BoxDecoration(color: KoloColors.forest, borderRadius: BorderRadius.circular(18)),

@@ -117,7 +117,37 @@ final class SyncTest extends KoloTestCase
         $r = $this->push($this->token, $this->deviceId, $events);
         self::assertSame('flagged', self::statuses($r)[$events[3]['event_id']]);
         self::assertSame('-1.000', $this->db->fetchOne('SELECT stock_qty FROM products WHERE id = ?', [$product]));
-        self::assertSame('oversell', $this->db->fetchOne("SELECT type FROM alerts WHERE type = 'oversell'"));
+        self::assertSame('Produit Coca 33cl en rupture de stock observée, 1 unité vendue hors stock (Awa Ndzana). À régulariser.',
+            $this->db->fetchOne("SELECT message FROM alerts WHERE type = 'oversell'"));
+        self::assertGreaterThan(0, (int) $this->db->fetchOne("SELECT COUNT(*) FROM outgoing_mails WHERE template = 'alert'"), 'e-mail au gérant');
+
+        // Une seconde survente ne double pas l'alerte ; la réception qui ramène le stock à 0 la clôt.
+        $session = $events[2]['payload']['session_id'];
+        $r = $this->push($this->token, $this->deviceId, [$this->e('sale.validated', [
+            'sale_id' => Ids::new(), 'ticket_no' => 'C01-000002', 'subtotal' => 400, 'total' => 400,
+            'lines' => [['product_id' => $product, 'unit_price' => 400, 'qty' => '1.000', 'line_total' => 400]],
+            'payments' => [['method' => 'cash', 'amount' => 400]],
+        ], $session)]);
+        self::assertSame('applied', $r['acks'][0]['status']);
+        self::assertSame(1, (int) $this->db->fetchOne("SELECT COUNT(*) FROM alerts WHERE type = 'oversell'"));
+        $this->push($this->token, $this->deviceId, [$this->e('stock.adjusted', ['movement_id' => Ids::new(), 'product_id' => $product, 'type' => 'in', 'qty' => '1.000', 'reason' => 'Réception fournisseur'])]);
+        self::assertSame('open', $this->db->fetchOne("SELECT status FROM alerts WHERE type = 'oversell'"), 'stock encore à −1');
+        $this->push($this->token, $this->deviceId, [$this->e('stock.adjusted', ['movement_id' => Ids::new(), 'product_id' => $product, 'type' => 'in', 'qty' => '1.000', 'reason' => 'Réception fournisseur'])]);
+        self::assertSame('closed', $this->db->fetchOne("SELECT status FROM alerts WHERE type = 'oversell'"));
+        self::assertStringContainsString('"status":"closed"', json_encode($this->json('GET', '/api/v1/sync/pull?cursor=0&limit=500', [], $this->token)));
+    }
+
+    public function testManagerClosesAnAlert(): void
+    {
+        [$events] = $this->dayOfTrade('1.000', '2.000');
+        $this->push($this->token, $this->deviceId, $events);
+        $alert = $this->db->fetchOne("SELECT id FROM alerts WHERE type = 'oversell'");
+        $r = $this->push($this->token, $this->deviceId, [
+            $this->e('alert.closed', ['alert_id' => $alert]),
+            $this->e('alert.closed', ['alert_id' => Ids::new()]),
+        ]);
+        self::assertSame(['applied', 'rejected'], array_column($r['acks'], 'status'));
+        self::assertSame('closed', $this->db->fetchOne('SELECT status FROM alerts WHERE id = ?', [$alert]));
     }
 
     public function testTicketGapRaisesAlert(): void

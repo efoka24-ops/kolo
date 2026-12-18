@@ -29,6 +29,7 @@ final class RoleMatrix
         'customer.credit_limit_set' => self::MANAGERS,
         'settings.updated' => self::MANAGERS,
         'pin.failed' => self::ALL,
+        'alert.closed' => self::MANAGERS,
     ];
 
     public static function allows(string $eventType, ?string $role): bool

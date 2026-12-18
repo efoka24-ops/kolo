@@ -12,12 +12,12 @@ class KoloDatabase extends GeneratedDatabase {
   Iterable<TableInfo<Table, dynamic>> get allTables => const [];
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
         onCreate: (m) async {
-          for (final sql in [...schemaV1, ...schemaV2, ...schemaV3]) {
+          for (final sql in [...schemaV1, ...schemaV2, ...schemaV3, ...schemaV4]) {
             await customStatement(sql);
           }
         },
@@ -29,6 +29,11 @@ class KoloDatabase extends GeneratedDatabase {
           }
           if (from < 3) {
             for (final sql in schemaV3) {
+              await customStatement(sql);
+            }
+          }
+          if (from < 4) {
+            for (final sql in schemaV4) {
               await customStatement(sql);
             }
           }
@@ -78,6 +83,12 @@ class KoloDatabase extends GeneratedDatabase {
 
   /// Équipe : identifiant d'appartenance, nécessaire pour demander un code d'activation.
   static const schemaV2 = <String>['ALTER TABLE members ADD COLUMN membership_id TEXT'];
+
+  /// Alertes : sujet (le produit d'une survente) et destinataire.
+  static const schemaV4 = <String>[
+    'ALTER TABLE alerts ADD COLUMN subject_ref TEXT',
+    'ALTER TABLE alerts ADD COLUMN recipient_role TEXT',
+  ];
 
   /// Remises du gérant, motif et auteur d'une annulation.
   static const schemaV3 = <String>[

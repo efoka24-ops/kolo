@@ -45,6 +45,7 @@ class ChangeApplier {
       case 'alert':
         await db.upsertRow('alerts', {
           'id': d['id'], 'shop_id': d['shop_id'], 'type': d['type'], 'message': d['message'], 'status': d['status'] ?? 'open', 'raised_at': d['raised_at'],
+          'subject_ref': d['subject_ref'], 'recipient_role': d['recipient_role'],
         });
       default:
         // cash_session, sale, plan… : gérés dans les phases suivantes.

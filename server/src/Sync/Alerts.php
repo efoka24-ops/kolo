@@ -20,6 +20,26 @@ final class Alerts
     ) {
     }
 
+    /** Identifiant de l'alerte ouverte de ce type sur ce sujet, ou false. */
+    public function openFor(string $shopId, string $type, string $subjectRef): string|false
+    {
+        return $this->db->fetchOne("SELECT id FROM alerts WHERE shop_id = ? AND type = ? AND subject_ref = ? AND status = 'open'", [$shopId, $type, $subjectRef]);
+    }
+
+    /** Clôt une alerte et la redescend aux téléphones. Sans effet si elle est déjà close. */
+    public function close(string $shopId, string $alertId): bool
+    {
+        $done = $this->db->executeStatement(
+            "UPDATE alerts SET status = 'closed', closed_at = ? WHERE id = ? AND shop_id = ? AND status = 'open'",
+            [Clock::now(), $alertId, $shopId]
+        );
+        if ($done > 0) {
+            $this->changes->snapshot($shopId, 'alert', 'alerts', $alertId);
+        }
+
+        return $done > 0;
+    }
+
     public function raise(string $shopId, string $type, string $message, ?string $subjectRef = null, string $recipientRole = 'manager', bool $email = true): string
     {
         $id = Ids::new();

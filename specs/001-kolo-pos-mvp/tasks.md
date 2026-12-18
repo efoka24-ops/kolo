@@ -235,8 +235,8 @@ Particularités de l'hébergement : la racine web est la racine FTP (`/home/trug
 
 **Test indépendant** : stock 2, deux téléphones hors ligne vendent 2 chacun ; à la synchro, stock −2 et alerte nommant le caissier B.
 
-- [ ] T095 [US8] Détecter la survente à la réception (stock projeté négatif) et créer l'alerte « Produit X en rupture de stock observée, N unités vendues hors stock (caissier B). À régulariser. » dans `server/app/Domain/Catalog/OversellDetector.php` ; alerte redescendue par `sync/pull` et envoyée par e-mail au gérant
-- [ ] T096 [US8] Créer la carte « Survente détectée à la synchronisation » avec le bouton « Régulariser (+N reçus du fournisseur) » dans `mobile/lib/features/catalog/widgets/oversell_alert_card.dart`, qui crée un mouvement `in` avec motif « Réception fournisseur » et clôt l'alerte
+- [X] T095 [US8] Détecter la survente à la réception (stock projeté négatif) et créer l'alerte « Produit X en rupture de stock observée, N unités vendues hors stock (caissier B). À régulariser. » dans `server/app/Domain/Catalog/OversellDetector.php` ; alerte redescendue par `sync/pull` et envoyée par e-mail au gérant
+- [X] T096 [US8] Créer la carte « Survente détectée à la synchronisation » avec le bouton « Régulariser (+N reçus du fournisseur) » dans `mobile/lib/features/catalog/widgets/oversell_alert_card.dart`, qui crée un mouvement `in` avec motif « Réception fournisseur » et clôt l'alerte
 - [ ] T097 [US8] Créer l'onglet « Appareils » des paramètres (appareils, séries de tickets, dernière synchro) dans `mobile/lib/features/settings/devices_screen.dart`
 - [ ] T098 [US8] Exécuter la campagne SC-007 / SC-009 (1 000 ventes hors ligne sur 3 téléphones, puis synchro : zéro perte, zéro doublon, aucun trou par série) avec `mobile/integration_test/campaign_1000_sales_test.dart` et `php artisan kolo:verify-chain`
 - [ ] T099 [US8] Ajouter les cas US8 à la feuille « P2 Équipe & sécurité » dans `docs/qualif/cases.py`

@@ -112,11 +112,14 @@ final class SaleProjector extends BaseProjector
                 'purchase_price' => $product['last_purchase_price'],
             ]);
             $left = $this->moveStock($e, $product['id'], 'sale', -$qty, null, 'sale', $id);
-            if ($left < 0) {
+            // Survente (T095) : une seule alerte ouverte par produit ; la carte du téléphone lit le stock à jour.
+            if ($left < 0 && false === $this->alerts->openFor($e->shopId, 'oversell', $product['id'])) {
+                $oversold = min($qty, -$left);
+                $cashier = $this->db->fetchOne('SELECT name FROM users WHERE id = ?', [$e->userId]);
                 $this->alerts->raise($e->shopId, 'oversell', sprintf(
-                    'Stock de « %s » passé à %s après le ticket %s : plus vendu que le stock connu. Un réassort n\'a peut-être pas été saisi.',
-                    $product['name'], Qty::fromMilli($left), $ticket
-                ), $product['id'], 'manager', false);
+                    'Produit %s en rupture de stock observée, %s unité%s vendue%s hors stock (%s). À régulariser.',
+                    $product['name'], Qty::display($oversold), $oversold > 1000 ? 's' : '', $oversold > 1000 ? 's' : '', $cashier ?: 'caisse '.$ticket
+                ), $product['id'], 'manager');
                 ++$alerts;
             }
             $this->changes->snapshot($e->shopId, 'product', 'products', $product['id']);

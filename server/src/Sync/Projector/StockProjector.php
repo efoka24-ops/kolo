@@ -42,6 +42,12 @@ final class StockProjector extends BaseProjector
             $this->db->update('products', ['last_purchase_price' => $this->amount($e->get('unit_cost'), 'unit_cost')], ['id' => $product['id']]);
         }
         $this->changes->snapshot($e->shopId, 'product', 'products', $product['id']);
+        // Stock revenu à zéro ou plus : la survente est régularisée (T096).
+        $now = Qty::toMilli((string) $this->db->fetchOne('SELECT stock_qty FROM products WHERE id = ?', [$product['id']]));
+        $open = $this->alerts->openFor($e->shopId, 'oversell', $product['id']);
+        if ($now >= 0 && false !== $open) {
+            $this->alerts->close($e->shopId, $open);
+        }
 
         return 0;
     }

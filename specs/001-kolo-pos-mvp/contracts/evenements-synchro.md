@@ -25,6 +25,7 @@ Chaque écriture métier du téléphone produit un événement (enveloppe `Event
 | `membership.created` / `membership.disabled` | user_name, user_msisdn, user_email?, role | 2 | rôle propriétaire |
 | `pin.failed` | user_id, count | 2 | 10e échec cumulé : e-mail d'alerte au propriétaire |
 | `discount.upserted` | discount_id, label, amount, active | 2 | rôle gérant+ ; montant nul : rejet |
+| `alert.closed` | alert_id | 2 | rôle gérant+ ; alerte inconnue : rejet |
 | `settings.updated` | fidélité, seuils | 2–4 | rôle gérant+ |
 
 Les événements `payment.*` du mobile money sont créés par le serveur à la réception des rappels de l'opérateur, puis redescendus au téléphone par `sync/pull`.

@@ -23,6 +23,12 @@ final class Qty
         return '-' === $m[1] ? -$milli : $milli;
     }
 
+    /** Pour un message : « 2 », « 1,5 ». */
+    public static function display(int $milli): string
+    {
+        return str_replace('.', ',', rtrim(rtrim(self::fromMilli($milli), '0'), '.'));
+    }
+
     public static function fromMilli(int $milli): string
     {
         $sign = $milli < 0 ? '-' : '';
