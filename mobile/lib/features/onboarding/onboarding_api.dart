@@ -5,7 +5,7 @@ class OnboardingApi {
   OnboardingApi(this.api);
   final ApiClient api;
 
-  Map<String, Object?> _device(String deviceId) => {'device_id': deviceId, 'platform': 'android', 'app_version': '1.2.0'};
+  Map<String, Object?> _device(String deviceId) => {'device_id': deviceId, 'platform': 'android', 'app_version': '1.2.1'};
 
   Future<Map<String, dynamic>> requestCode({required String email, String? msisdn, required String purpose, required String deviceId}) =>
       api.post('/auth/code', {'email': email, 'msisdn': ?msisdn, 'purpose': purpose, 'device_id': deviceId});
