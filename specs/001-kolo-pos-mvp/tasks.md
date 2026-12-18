@@ -173,7 +173,7 @@ Particularités de l'hébergement : la racine web est la racine FTP (`/home/trug
 
 - [X] T068 [US5] Créer l'indicateur de synchro (« À jour » ou nombre d'événements en attente, date de la dernière synchro réussie) dans `mobile/lib/features/dashboard/widgets/sync_badge.dart` (FR-048)
 - [X] T069 [US5] Créer la bannière rouge persistante et non bloquante « Vos données n'ont pas été sauvegardées depuis N jours » au-delà de 24 h sans synchro réussie dans `mobile/lib/app/widgets/stale_sync_banner.dart` (FR-049)
-- [ ] T070 [US5] Rendre le mobile money indisponible hors ligne avec message et repli espèces ou crédit dans `mobile/lib/features/sale/payment_method_picker.dart`
+- [X] T070 [US5] Rendre le mobile money indisponible hors ligne avec message et repli espèces ou crédit dans `mobile/lib/features/sale/payment_method_picker.dart` (règle et sélecteur en place ; le paiement mobile money lui-même arrive avec T129, le crédit avec T119)
 - [ ] T071 [US5] Écrire le test d'intégration hors ligne dans `mobile/integration_test/offline_day_test.dart` (ouverture, 12 ventes, clôture sans réseau, puis synchro : compteur à 0, aucune perte, aucun doublon)
 - [ ] T072 [US5] Ajouter les cas US5 à la feuille « P1 MVP caisse » dans `docs/qualif/cases.py`
 

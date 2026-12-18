@@ -55,6 +55,7 @@ dependencies:
   image: '>=4.3.0 <4.6.0'
   mobile_scanner: ^7.5.0
   local_auth: ^3.0.2
+  connectivity_plus: ^7.3.2
 
 dev_dependencies:
   flutter_test:

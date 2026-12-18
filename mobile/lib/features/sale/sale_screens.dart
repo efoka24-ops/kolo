@@ -12,6 +12,7 @@ import '../cash_session/cash_session_screens.dart';
 import '../catalog/catalog_screens.dart';
 import '../settings/discounts_screen.dart';
 import 'cart.dart';
+import 'payment_method_picker.dart';
 import 'receipt.dart';
 import 'sale_service.dart';
 
@@ -246,6 +247,7 @@ class CashPaymentScreen extends ConsumerStatefulWidget {
 
 class _CashPaymentScreenState extends ConsumerState<CashPaymentScreen> {
   final _received = TextEditingController();
+  var _method = PayMethod.cash;
   bool _busy = false;
   String? _error;
   SaleReceipt? _receipt;
@@ -321,7 +323,9 @@ class _CashPaymentScreenState extends ConsumerState<CashPaymentScreen> {
       body: ListView(padding: const EdgeInsets.all(20), children: [
         const Text('Total à payer', style: TextStyle(color: KoloColors.muted)),
         Text(Fcfa.format(cart.total), style: KoloTheme.amount(36)),
-        const SizedBox(height: 20),
+        const SizedBox(height: 16),
+        PaymentMethodPicker(selected: _method, onChanged: (m) => setState(() => _method = m)),
+        const SizedBox(height: 16),
         TextField(
           controller: _received,
           autofocus: true,
@@ -349,8 +353,6 @@ class _CashPaymentScreenState extends ConsumerState<CashPaymentScreen> {
         ErrorNote(_error),
         const SizedBox(height: 20),
         BusyButton(label: 'Valider la vente', busy: _busy, onPressed: cart.isEmpty || change < 0 ? null : _validate),
-        const SizedBox(height: 8),
-        const Text('Mobile money et crédit : bientôt dans cette version.', textAlign: TextAlign.center, style: TextStyle(color: KoloColors.muted, fontSize: 13)),
       ]),
     );
   }
