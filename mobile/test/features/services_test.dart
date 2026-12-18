@@ -10,6 +10,7 @@ import 'package:kolo/features/cash_session/cash_session_service.dart';
 import 'package:kolo/features/cash_session/closing_calculator.dart';
 import 'package:kolo/features/cash_session/closing_report_pdf.dart';
 import 'package:kolo/features/catalog/catalog_service.dart';
+import 'package:kolo/features/catalog/stock_service.dart';
 import 'package:kolo/features/dashboard/dashboard_queries.dart';
 import 'package:kolo/features/sale/cart.dart';
 import 'package:kolo/features/sale/receipt.dart';
@@ -88,6 +89,27 @@ void main() {
       }
       await catalog.deactivate(actor, id);
       expect((await catalog.products(shopId)).map((p) => p['name']), ['Fanta']);
+    });
+    test('stock : réception, sortie, inventaire, motif obligatoire, historique', () async {
+      final stock = StockService(db, events);
+      final id = await catalog.createProduct(actor, name: 'Riz', salePrice: 1000, unit: 'kg', initialStock: '2');
+      Future<int> left() async => (await db.scalar('SELECT stock_milli FROM products WHERE id = ?', [id])) as int;
+      await expectLater(stock.adjust(actor, id, StockMove.reception, quantity: '5', reason: ' '), throwsA(isA<CatalogError>()));
+      await expectLater(stock.adjust(actor, id, StockMove.exit, quantity: '0', reason: 'Casse'), throwsA(isA<CatalogError>()));
+      await expectLater(stock.adjust(actor, id, StockMove.reception, quantity: 'abc', reason: 'x'), throwsA(isA<CatalogError>()));
+      expect(await stock.adjust(actor, id, StockMove.reception, quantity: '24.5', reason: 'Réception fournisseur', unitCost: 700), 24500);
+      expect(await stock.adjust(actor, id, StockMove.exit, quantity: '1.5', reason: 'Casse'), -1500);
+      expect(await stock.adjust(actor, id, StockMove.inventory, quantity: '20', reason: StockService.inventoryReason), -5000);
+      await expectLater(stock.adjust(actor, id, StockMove.inventory, quantity: '20', reason: 'Inventaire'), throwsA(isA<CatalogError>()));
+      expect(await left(), 20000);
+      expect((await db.row('SELECT last_purchase_price FROM products WHERE id = ?', [id]))!['last_purchase_price'], 700);
+      final h = await stock.history(id);
+      expect(h.map((m) => [m['type'], m['qty_milli'], m['resulting_milli']]).toList(), [
+        ['adjust', -5000, 20000], ['out', -1500, 25000], ['in', 24500, 26500], ['initial', 2000, 2000],
+      ]);
+      final e = jsonDecode((await db.row("SELECT payload FROM local_events WHERE type = 'stock.adjusted' ORDER BY device_seq LIMIT 1"))!['payload'] as String);
+      expect(e, containsPair('qty', '24.500'));
+      expect(e, containsPair('unit_cost', 700));
     });
     test('stock initial : mouvement « initial » et recherche', () async {
       final id = await catalog.createProduct(actor, name: 'Riz parfumé 1 kg', salePrice: 1200, initialStock: '20');

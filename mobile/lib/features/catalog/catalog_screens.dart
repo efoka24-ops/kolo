@@ -84,7 +84,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
                       final low = stock <= (p['alert_threshold'] as int);
                       return Card(
                         child: ListTile(
-                          onTap: canEdit ? () => context.push('/stock/nouveau?id=${p['id']}') : null,
+                          onTap: () => context.push('/produit/${p['id']}'),
                           leading: CircleAvatar(backgroundColor: colorOf(p['category_color']).withValues(alpha: 0.18),
                               child: Text((p['name'] as String).characters.first.toUpperCase(), style: TextStyle(color: colorOf(p['category_color'])))),
                           title: Text(p['name'] as String, style: const TextStyle(fontWeight: FontWeight.w600)),

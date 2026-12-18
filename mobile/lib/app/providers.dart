@@ -9,6 +9,7 @@ import '../core/sync/change_applier.dart';
 import '../core/sync/sync_engine.dart';
 import '../features/cash_session/cash_session_service.dart';
 import '../features/catalog/catalog_service.dart';
+import '../features/catalog/stock_service.dart';
 import '../features/dashboard/dashboard_queries.dart';
 import '../features/sale/cancel_sale_service.dart';
 import '../features/sale/sale_service.dart';
@@ -31,6 +32,7 @@ final sessionStoreProvider =
 final catalogServiceProvider = Provider((ref) => CatalogService(ref.watch(databaseProvider), ref.watch(eventStoreProvider)));
 final cashSessionServiceProvider = Provider((ref) => CashSessionService(ref.watch(databaseProvider), ref.watch(eventStoreProvider)));
 final saleServiceProvider = Provider((ref) => SaleService(ref.watch(databaseProvider), ref.watch(eventStoreProvider)));
+final stockServiceProvider = Provider((ref) => StockService(ref.watch(databaseProvider), ref.watch(eventStoreProvider)));
 final cancelSaleServiceProvider = Provider((ref) => CancelSaleService(ref.watch(databaseProvider), ref.watch(eventStoreProvider)));
 final discountServiceProvider = Provider((ref) => DiscountService(ref.watch(databaseProvider), ref.watch(eventStoreProvider)));
 final dashboardQueriesProvider = Provider((ref) => DashboardQueries(ref.watch(databaseProvider)));

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../features/cash_session/cash_session_screens.dart';
 import '../features/catalog/catalog_screens.dart';
 import '../features/catalog/scan_screen.dart';
+import '../features/catalog/stock_history_screen.dart';
 import '../features/dashboard/dashboard_screen.dart';
 import '../features/onboarding/onboarding_screens.dart';
 import '../features/sale/sale_screens.dart';
@@ -53,6 +54,7 @@ GoRouter buildRouter(Ref ref) {
       GoRoute(path: '/verrou', builder: (_, _) => const WhoIsCashierScreen()),
       GoRoute(path: '/reglages', builder: (_, _) => const SettingsScreen()),
       GoRoute(path: '/equipe', builder: (_, _) => const TeamScreen()),
+      GoRoute(path: '/produit/:id', builder: (_, state) => ProductStockScreen(productId: state.pathParameters['id']!)),
       GoRoute(path: '/categories', builder: (_, _) => const CategoriesScreen()),
       GoRoute(path: '/remises', builder: (_, _) => const DiscountsScreen()),
       GoRoute(path: '/ventes', builder: (_, _) => const SalesHistoryScreen()),

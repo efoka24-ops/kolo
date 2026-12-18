@@ -11,7 +11,7 @@ Chaque écriture métier du téléphone produit un événement (enveloppe `Event
 | `category.upserted` | category_id, name, color, is_food | 1 | rôle gérant+ |
 | `product.created` / `product.updated` | product_id, champs | 1 | rôle gérant+ ; code-barres en double : alerte (deux téléphones hors ligne) |
 | `product.deactivated` | product_id | 1 | rôle gérant+ |
-| `stock.adjusted` | product_id, qty, reason | 3 | motif obligatoire, sinon rejet |
+| `stock.adjusted` | movement_id, product_id, type (in, out, adjust), qty (écart signé), reason, unit_cost? | 3 | motif obligatoire, sinon rejet |
 | `stock.imported` | import_id, lignes appliquées | 3 | limite de palier |
 | `cash_session.opened` | session_id, opening_float | 1 | seconde session ouverte du même caissier : alerte |
 | `cash_movement.recorded` | movement_id, type, reason, label, amount | 1 | motif obligatoire |

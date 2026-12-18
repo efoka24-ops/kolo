@@ -271,8 +271,8 @@ Particularités de l'hébergement : la racine web est la racine FTP (`/home/trug
 **Test indépendant** : produit à 6, seuil 5 ; vendre 1 → badge et notification ; historique consultable.
 
 - [ ] T109 [US11] Déclencher badge et notification locale (`flutter_local_notifications`) quand le stock atteint le seuil dans `mobile/lib/features/catalog/stock_alerts.dart`
-- [ ] T110 [US11] Créer l'ajustement manuel avec motif obligatoire (événement `stock.adjusted`) dans `mobile/lib/features/catalog/stock_adjust_screen.dart` et son projecteur dans `server/app/Sync/Projectors/StockProjector.php`
-- [ ] T111 [US11] Créer les onglets « Alertes » et « Historique » de « Produits et stock » (type, quantité, stock résultant, date, opérateur, référence) dans `mobile/lib/features/catalog/stock_history_screen.dart` ; gestion des quantités au poids (0,5 kg)
+- [X] T110 [US11] Créer l'ajustement manuel avec motif obligatoire (événement `stock.adjusted`) dans `mobile/lib/features/catalog/stock_adjust_screen.dart` et son projecteur dans `server/app/Sync/Projectors/StockProjector.php`
+- [X] T111 [US11] Créer les onglets « Alertes » et « Historique » de « Produits et stock » (type, quantité, stock résultant, date, opérateur, référence) dans `mobile/lib/features/catalog/stock_history_screen.dart` ; gestion des quantités au poids (0,5 kg)
 - [ ] T112 [US11] Ajouter les cas US11 à la feuille « P3 Stock » dans `docs/qualif/cases.py`
 
 ### User Story 12 — Gestion des péremptions (P2)
