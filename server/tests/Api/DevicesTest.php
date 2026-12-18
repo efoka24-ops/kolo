@@ -47,8 +47,11 @@ final class DevicesTest extends KoloTestCase
         self::assertArrayNotHasKey('last_hash', $d);
         self::assertStringNotContainsString('+237', json_encode($list), 'pas de numéro de téléphone');
 
-        $this->json('GET', '/api/v1/devices', [], $other);
+        $theirs = fn () => $this->json('GET', '/api/v1/devices', [], $other)['devices'][0];
+        self::assertNull($theirs()['last_sync_at'], 'rien envoyé ni reçu');
+        $this->json('GET', '/api/v1/sync/pull', [], $other);
         self::assertSame(200, $this->status());
+        self::assertNotNull($theirs()['last_sync_at'], 'recevoir compte aussi comme une synchro');
     }
 
     public function testCashierCannotListDevices(): void

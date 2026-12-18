@@ -8,6 +8,7 @@ use App\Support\Clock;
 use App\Sync\CanonicalJson;
 use App\Sync\ChangeLog;
 use App\Sync\EventIngestor;
+use Doctrine\DBAL\Connection;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
@@ -20,6 +21,7 @@ final class SyncController
         private readonly ApiAuth $auth,
         private readonly EventIngestor $ingestor,
         private readonly ChangeLog $changes,
+        private readonly Connection $db,
     ) {
     }
 
@@ -61,7 +63,10 @@ final class SyncController
             throw ApiException::invalid('cursor', 'Curseur invalide.');
         }
         $limit = max(1, min(1000, (int) $request->query->get('limit', '500')));
+        $changes = $this->changes->since($shopId, (int) $cursor, $limit);
+        // Un téléphone qui ne fait que recevoir est aussi « synchronisé » (onglet Appareils).
+        $this->db->update('devices', ['last_sync_at' => Clock::now()], ['id' => $ctx->deviceId]);
 
-        return new JsonResponse($this->changes->since($shopId, (int) $cursor, $limit));
+        return new JsonResponse($changes);
     }
 }
