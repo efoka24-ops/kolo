@@ -45,6 +45,9 @@ final class Devices
                 'series_prefix' => null === $shopId ? null : $this->nextSeries($shopId),
                 'created_at' => Clock::now(),
             ]);
+            if (null !== $shopId) {
+                $this->closeReplacedSeries($userId, $shopId, $info['device_id']);
+            }
 
             return;
         }
@@ -60,14 +63,57 @@ final class Devices
             $set['series_prefix'] = $this->nextSeries($shopId);
         }
         $this->db->update('devices', $set, ['id' => $info['device_id']]);
+        if (isset($set['shop_id'])) {
+            $this->closeReplacedSeries($userId, $shopId, $info['device_id']);
+        }
     }
 
     public function attachToShop(string $deviceId, string $shopId): string
     {
         $prefix = $this->nextSeries($shopId);
         $this->db->update('devices', ['shop_id' => $shopId, 'series_prefix' => $prefix, 'updated_at' => Clock::now()], ['id' => $deviceId]);
+        $userId = $this->db->fetchOne('SELECT user_id FROM devices WHERE id = ?', [$deviceId]);
+        if (false !== $userId) {
+            $this->closeReplacedSeries((string) $userId, $shopId, $deviceId);
+        }
 
         return $prefix;
+    }
+
+    /**
+     * Réinstallation (R4) : l'application tire un nouvel identifiant, donc un nouveau téléphone pour le serveur.
+     * Les séries ouvertes du même utilisateur, dans le même commerce, sur le même modèle et la même plateforme,
+     * sont déclarées fermées avec leur dernier numéro connu. Rien n'est révoqué : si l'ancien téléphone envoie
+     * encore des ventes, elles sont acceptées et sa série est rouverte (voir reopenSeries).
+     *
+     * @return int nombre de séries fermées
+     */
+    public function closeReplacedSeries(string $userId, string $shopId, string $newDeviceId): int
+    {
+        $new = $this->db->fetchAssociative('SELECT label, platform FROM devices WHERE id = ?', [$newDeviceId]);
+        if (false === $new || null === $new['label'] || '' === trim((string) $new['label'])) {
+            return 0;
+        }
+        $old = $this->db->fetchAllAssociative(
+            "SELECT id FROM devices WHERE user_id = ? AND shop_id = ? AND id <> ? AND label = ? AND platform = ? AND series_status = 'open' AND series_prefix IS NOT NULL",
+            [$userId, $shopId, $newDeviceId, $new['label'], $new['platform']]
+        );
+        foreach ($old as $o) {
+            $last = $this->db->fetchOne("SELECT MAX(ticket_no) FROM sales WHERE device_id = ? AND status <> 'reversal'", [$o['id']]);
+            $this->db->update('devices', [
+                'series_status' => 'closed', 'series_closed_at' => Clock::now(),
+                'series_last_ticket' => false === $last ? null : $last, 'updated_at' => Clock::now(),
+            ], ['id' => $o['id']]);
+        }
+
+        return \count($old);
+    }
+
+    /** Un téléphone dont la série était fermée envoie encore des événements : c'était une fausse réinstallation. */
+    public function reopenSeries(string $deviceId): void
+    {
+        $this->db->update('devices', ['series_status' => 'open', 'series_closed_at' => null, 'series_last_ticket' => null, 'updated_at' => Clock::now()],
+            ['id' => $deviceId, 'series_status' => 'closed']);
     }
 
     /** Hypothèse A3 : C01, C02… une série de tickets par téléphone du commerce. */

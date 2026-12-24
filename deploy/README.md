@@ -46,6 +46,17 @@ Le script :
 
 Vérification : `curl http://kolo.trugroup.cm/api/v1/health` doit renvoyer `"status":"ok"` et `"db":"ok"`.
 
+## Tâches périodiques (rappels, téléphones sans synchro)
+
+Elles tournent au plus une fois par heure. Sans rien configurer, elles se lancent « au passage » d'une synchro de téléphone.
+Si le panneau Camoo propose les tâches cron, en ajouter une par heure (le jeton reste dans le panneau, jamais dans Git) :
+
+```bash
+curl -s -X POST -H "X-Deploy-Token: <DEPLOY_TOKEN>" https://kolo.trugroup.cm/deploy/cron
+# ou, si PHP en ligne de commande est disponible :
+php /home/trugro9159/kolo/app/bin/console kolo:cron
+```
+
 ## Publier l'application Android
 
 ```bash

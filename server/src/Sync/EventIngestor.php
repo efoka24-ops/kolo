@@ -2,6 +2,7 @@
 
 namespace App\Sync;
 
+use App\Account\Devices;
 use App\Http\ApiException;
 use App\Http\AuthContext;
 use App\Support\Clock;
@@ -27,6 +28,7 @@ final class EventIngestor
         private readonly ProjectorRegistry $projectors,
         private readonly AuditWriter $audit,
         private readonly Alerts $alerts,
+        private readonly Devices $devices,
     ) {
     }
 
@@ -107,6 +109,9 @@ final class EventIngestor
                 'last_sync_at' => Clock::now(),
                 'updated_at' => Clock::now(),
             ], ['id' => $auth->deviceId]);
+            if ([] !== $acks) {
+                $this->devices->reopenSeries($auth->deviceId);
+            }
             $this->db->commit();
         } catch (\Throwable $t) {
             $this->db->rollBack();

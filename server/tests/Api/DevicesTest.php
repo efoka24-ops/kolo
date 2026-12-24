@@ -2,6 +2,7 @@
 
 namespace App\Tests\Api;
 
+use App\Account\Devices;
 use App\Support\Ids;
 use App\Tests\KoloTestCase;
 
@@ -67,5 +68,37 @@ final class DevicesTest extends KoloTestCase
 
         $this->json('GET', '/api/v1/devices');
         self::assertSame(401, $this->status());
+    }
+
+    public function testReinstallClosesTheOldSeriesWithoutLosingAnything(): void
+    {
+        [$token, $owner, $device, $shop] = $this->owner();
+        $session = Ids::new();
+        $this->push($token, $device, [$this->event($device, $shop, $owner, 'cash_session.opened', ['session_id' => $session, 'opening_float' => 0], $session)]);
+        $this->db->insert('sales', ['id' => Ids::new(), 'shop_id' => $shop, 'session_id' => $session, 'device_id' => $device, 'user_id' => $owner,
+            'ticket_no' => 'C01-000007', 'subtotal' => 100, 'total' => 100, 'status' => 'validated', 'occurred_at' => '2026-12-18T09:00:00.000Z']);
+        $devices = static::getContainer()->get(Devices::class);
+
+        // Un autre modèle : un second téléphone, pas une réinstallation.
+        $devices->enroll($owner, ['device_id' => Ids::new(), 'platform' => 'android', 'app_version' => '1.2.4', 'label' => 'Itel A70'], $shop);
+        self::assertSame('open', $this->db->fetchOne('SELECT series_status FROM devices WHERE id = ?', [$device]));
+
+        // Même personne, même modèle : réinstallation.
+        $new = Ids::new();
+        $devices->enroll($owner, ['device_id' => $new, 'platform' => 'android', 'app_version' => '1.2.4', 'label' => 'Tecno Spark'], $shop);
+        $old = $this->db->fetchAssociative('SELECT series_status, series_closed_at, series_last_ticket, status FROM devices WHERE id = ?', [$device]);
+        self::assertSame('closed', $old['series_status']);
+        self::assertSame('C01-000007', $old['series_last_ticket'], 'dernier numéro connu du serveur');
+        self::assertNotNull($old['series_closed_at']);
+        self::assertSame('active', $old['status'], 'rien n’est révoqué');
+        self::assertSame('C03', $this->db->fetchOne('SELECT series_prefix FROM devices WHERE id = ?', [$new]), 'nouvelle série');
+
+        $listed = array_column($this->json('GET', '/api/v1/devices', [], $token)['devices'], null, 'device_id');
+        self::assertSame('C01-000007', $listed[$device]['series_last_ticket']);
+
+        // L'ancien téléphone vivait encore : ses événements sont acceptés et sa série rouverte.
+        $this->push($token, $device, [$this->event($device, $shop, $owner, 'cash_session.closed', ['session_id' => $session, 'counted_cash' => 0], $session)]);
+        self::assertSame('open', $this->db->fetchOne('SELECT series_status FROM devices WHERE id = ?', [$device]));
+        self::assertNull($this->db->fetchOne('SELECT series_last_ticket FROM devices WHERE id = ?', [$device]));
     }
 }

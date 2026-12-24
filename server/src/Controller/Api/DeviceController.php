@@ -31,7 +31,7 @@ final class DeviceController
             throw new ApiException(403, 'forbidden', 'Réservé au propriétaire et au gérant.');
         }
         $rows = $this->db->fetchAllAssociative(
-            "SELECT d.id, d.label, d.platform, d.app_version, d.series_prefix, d.series_status, d.status,
+            "SELECT d.id, d.label, d.platform, d.app_version, d.series_prefix, d.series_status, d.series_closed_at, d.series_last_ticket, d.status,
                     d.last_seq_received, d.last_sync_at, d.created_at, u.name AS user_name,
                     (SELECT COUNT(*) FROM sales s WHERE s.device_id = d.id AND s.status <> 'reversal') AS tickets,
                     (SELECT MAX(s.ticket_no) FROM sales s WHERE s.device_id = d.id AND s.status <> 'reversal') AS last_ticket_no
@@ -50,6 +50,8 @@ final class DeviceController
             'user_name' => $d['user_name'],
             'series_prefix' => $d['series_prefix'],
             'series_status' => $d['series_status'],
+            'series_closed_at' => $d['series_closed_at'],
+            'series_last_ticket' => $d['series_last_ticket'],
             'status' => $d['status'],
             'last_seq' => (int) $d['last_seq_received'],
             'last_sync_at' => $d['last_sync_at'],

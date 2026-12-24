@@ -10,7 +10,7 @@
     <tbody>
     {% for a in alerts %}
         <tr><td class="small">{{ f.dt(a.raised_at) }}</td><td><a href="/admin/commercants/{{ a.shop_id }}"><strong>{{ a.shop_name }}</strong></a></td>
-            <td><span class="st bad">{{ {cancel_ratio: 'Annulations', oversell: 'Survente', cash_gap: 'Écart de caisse', pin_failures: 'PIN bloqués', double_session: 'Double caisse', session_divergence: 'Clôture divergente', ticket_gap: 'Trou de tickets', ticket_series: 'Série de tickets', credit_over_limit: 'Crédit au-delà du plafond', duplicate_barcode: 'Code-barres en double'}[a.type] ?? a.type }}</span></td>
+            <td><span class="st bad">{{ {cancel_ratio: 'Annulations', oversell: 'Survente', cash_gap: 'Écart de caisse', pin_failures: 'PIN bloqués', double_session: 'Double caisse', session_divergence: 'Clôture divergente', ticket_gap: 'Trou de tickets', ticket_series: 'Série de tickets', credit_over_limit: 'Crédit au-delà du plafond', duplicate_barcode: 'Code-barres en double', no_sync: 'Sans synchro'}[a.type] ?? a.type }}</span></td>
             <td>{{ a.message }}</td></tr>
     {% else %}
         <tr><td colspan="4" class="muted">Aucune alerte ouverte.</td></tr>

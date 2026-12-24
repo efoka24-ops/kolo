@@ -89,6 +89,9 @@ class _DeviceCard extends StatelessWidget {
           const SizedBox(height: 6),
           Text('Série ${d['series_prefix'] ?? '—'}${d['series_status'] == 'open' ? '' : ' (fermée)'} · '
               '${tickets == 0 ? 'aucun ticket' : '$tickets ticket${tickets > 1 ? 's' : ''}, dernier $lastTicket'}'),
+          if (d['series_status'] == 'closed')
+            Text('Série fermée (réinstallation ou nouveau téléphone)${d['series_last_ticket'] != null ? ' au ticket ${d['series_last_ticket']}' : ''}',
+                style: const TextStyle(color: KoloColors.muted)),
           if (d['user_name'] != null) Text('Inscrit par ${d['user_name']}', style: const TextStyle(color: KoloColors.muted)),
           Text(describeSync(at, now), style: TextStyle(color: late ? KoloColors.gold : KoloColors.muted, fontWeight: late ? FontWeight.w600 : null)),
           if (pending != null && pending! > 0) Text('$pending donnée${pending! > 1 ? 's' : ''} en attente d’envoi', style: const TextStyle(color: KoloColors.gold)),

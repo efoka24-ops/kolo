@@ -7,6 +7,7 @@ use App\Admin\AdminInvitations;
 use App\Billing\SubscriptionService;
 use App\Db\PlanSeeder;
 use App\Db\SchemaUpdater;
+use App\Ops\Scheduler;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -26,6 +27,7 @@ final class DeployController
         private readonly AdminInvitations $invitations,
         private readonly AdminAudit $audit,
         private readonly SubscriptionService $subscriptions,
+        private readonly Scheduler $scheduler,
         private readonly string $deployToken,
     ) {
     }
@@ -44,6 +46,16 @@ final class DeployController
             'trials_started' => $this->subscriptions->backfill(),
             'old_caches_removed' => $this->removeOldCaches(),
         ]);
+    }
+
+    /** Tâche cron Camoo par HTTP (T026) : `curl -s -X POST -H "X-Deploy-Token: …" https://kolo.trugroup.cm/deploy/cron`. */
+    #[Route('/deploy/cron')]
+    public function cron(Request $request): JsonResponse
+    {
+        $this->guard($request);
+        $report = $this->scheduler->tick('1' === $request->query->get('force'));
+
+        return new JsonResponse(null === $report ? ['status' => 'skipped'] : ['status' => 'ok'] + $report);
     }
 
     /**

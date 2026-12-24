@@ -5,6 +5,7 @@ namespace App\Controller\Api;
 use App\Billing\SubscriptionReminders;
 use App\Http\ApiAuth;
 use App\Http\ApiException;
+use App\Ops\Scheduler;
 use App\Support\Clock;
 use App\Sync\CanonicalJson;
 use App\Sync\ChangeLog;
@@ -24,6 +25,7 @@ final class SyncController
         private readonly ChangeLog $changes,
         private readonly Connection $db,
         private readonly SubscriptionReminders $reminders,
+        private readonly Scheduler $scheduler,
     ) {
     }
 
@@ -70,6 +72,7 @@ final class SyncController
         $this->db->update('devices', ['last_sync_at' => Clock::now()], ['id' => $ctx->deviceId]);
         try {
             $this->reminders->run($shopId); // rappels d'échéance « au passage » (spec 002)
+            $this->scheduler->tick(); // tâches périodiques, au plus une fois par heure (T026)
         } catch (\Throwable) {
             // un rappel en échec ne gêne jamais la synchro
         }

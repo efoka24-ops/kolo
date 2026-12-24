@@ -80,7 +80,10 @@ final class KoloSchema
         $t->addColumn('platform', 'string', ['length' => 16]);
         $t->addColumn('app_version', 'string', ['length' => 32, 'notnull' => false]);
         $t->addColumn('series_prefix', 'string', ['length' => 8, 'notnull' => false]);
-        $t->addColumn('series_status', 'string', ['length' => 16, 'default' => 'open']);
+        $t->addColumn('series_status', 'string', ['length' => 16, 'default' => 'open']); // open | closed
+        // Série fermée (réinstallation, R4) : date et dernier numéro connu du serveur.
+        $t->addColumn('series_closed_at', 'string', ['length' => 32, 'notnull' => false]);
+        $t->addColumn('series_last_ticket', 'string', ['length' => 32, 'notnull' => false]);
         $t->addColumn('last_seq_received', 'bigint', ['default' => 0]);
         $t->addColumn('last_hash', 'string', ['length' => 64, 'default' => str_repeat('0', 64)]);
         $t->addColumn('last_sync_at', 'string', ['length' => 32, 'notnull' => false]);
