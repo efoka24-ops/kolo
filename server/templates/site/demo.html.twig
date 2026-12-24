@@ -14,31 +14,8 @@
                oncontextmenu="return false;" aria-label="{{ d.video }}">
             <source src="/video/kolo-demo-{{ locale }}.mp4" type="video/mp4">
         </video>
-        <figcaption>{{ d.video }} · {{ d.video_note }}</figcaption>
+        <figcaption>{{ d.video }}</figcaption>
     </figure>
-</div></section>
-
-{% for s in d.steps %}
-<section class="sec{{ loop.index is even ? ' sec-soft' : '' }} demo-step"><div class="wrap">
-    <p class="kicker">{{ s.k }}</p>
-    <h2>{{ s.t }}</h2>
-    <p class="demo-text">{{ s.d }}</p>
-    <div class="shots">
-        {% for img in s.img %}<img class="shot" src="/img/demo/{{ img }}.webp" width="360" height="780" alt="{{ d.alt }}" loading="{{ loop.parent.loop.first ? 'eager' : 'lazy' }}" decoding="async">{% endfor %}
-    </div>
-    {% if loop.index == 3 %}
-    <div class="demo-offline"><h3>{{ d.offline.t }}</h3><p>{{ d.offline.d }}</p></div>
-    {% endif %}
-</div></section>
-{% endfor %}
-
-<section class="sec sec-soft demo-step"><div class="wrap">
-    <p class="kicker">{{ d.bo.k }}</p>
-    <h2>{{ d.bo.t }}</h2>
-    <p class="demo-text">{{ d.bo.d }}</p>
-    <div class="bo-shots">
-        {% for img in d.bo.img %}<figure><img src="/img/demo/{{ img[0] }}.webp" width="1080" height="750" alt="{{ img[1] }}" loading="lazy" decoding="async"><figcaption>{{ img[1] }}</figcaption></figure>{% endfor %}
-    </div>
 </div></section>
 
 <section class="sec sec-green"><div class="wrap narrow demo-cta">

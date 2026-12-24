@@ -1,7 +1,7 @@
 """Fabrique la vidéo de démo du site (page /demo) à partir des vrais écrans de l'application.
 
 Usage : uv run --no-project --with pillow --with imageio-ffmpeg python deploy/demo-video.py [fr|en|all]
-Entrées : server/public/img/demo/*.webp (voir deploy/demo-images.py).
+Entrées : deploy/demo-assets/*.webp (voir deploy/demo-images.py).
 Sorties : server/public/video/kolo-demo-<langue>.mp4 et kolo-demo-<langue>.webp (image d'attente).
 Données de la démo : fictives (Boutique Awa).
 """
@@ -14,7 +14,7 @@ import imageio_ffmpeg
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
-IMG = ROOT / "server" / "public" / "img" / "demo"
+IMG = ROOT / "deploy" / "demo-assets"
 OUT = ROOT / "server" / "public" / "video"
 FONTS = ROOT / "mobile" / "assets" / "fonts"
 

@@ -4,14 +4,14 @@ Usage : uv run --no-project --with pillow python deploy/demo-images.py <dossier_
 - dossier_app : captures de l'application (mobile/test_demo/shots, produites par
   flutter test --update-goldens test_demo/demo_capture_test.dart).
 - dossier_back_office : captures PNG du back-office (facultatif).
-Écrit dans server/public/img/demo/.
+Écrit dans deploy/demo-assets/ (sources de la vidéo, non publiées).
 """
 import sys
 from pathlib import Path
 
 from PIL import Image
 
-OUT = Path(__file__).resolve().parent.parent / "server" / "public" / "img" / "demo"
+OUT = Path(__file__).resolve().parent / "demo-assets"
 
 
 def convert(src: Path, width: int, quality: int) -> None:
