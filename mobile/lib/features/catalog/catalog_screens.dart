@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,6 +10,7 @@ import '../../app/theme.dart';
 import '../../app/widgets/kolo_widgets.dart';
 import '../../core/money/fcfa.dart';
 import 'catalog_service.dart';
+import 'product_photos.dart';
 
 final productsProvider = FutureProvider.family<List<Map<String, Object?>>, (String, bool)>((ref, q) async {
   ref.watch(dataVersionProvider);
@@ -86,6 +89,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
                         child: ListTile(
                           onTap: () => context.push('/produit/${p['id']}'),
                           leading: CircleAvatar(backgroundColor: colorOf(p['category_color']).withValues(alpha: 0.18),
+                              foregroundImage: switch (photoFile(p['photo_path'])) { final File f => FileImage(f), _ => null },
                               child: Text((p['name'] as String).characters.first.toUpperCase(), style: TextStyle(color: colorOf(p['category_color'])))),
                           title: Text(p['name'] as String, style: const TextStyle(fontWeight: FontWeight.w600)),
                           subtitle: Text(p['category_name'] as String? ?? 'Sans catégorie'),
@@ -123,6 +127,9 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
   final _newCategory = TextEditingController();
   String _unit = 'piece';
   String? _categoryId;
+  String? _photo; // photo enregistrée
+  String? _taken; // photo prise, pas encore enregistrée
+  bool _dropPhoto = false;
   bool _busy = false;
   String? _error;
   late bool _loading = widget.productId != null;
@@ -153,6 +160,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
       _barcode.text = p['barcode'] as String? ?? '';
       _unit = p['unit'] as String;
       _categoryId = p['category_id'] as String?;
+      _photo = p['photo_path'] as String?;
       _loading = false;
     });
   }
@@ -193,13 +201,21 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
       }
       final price = int.tryParse(_price.text.replaceAll(RegExp(r'\s'), '')) ?? 0;
       final purchase = int.tryParse(_purchase.text.replaceAll(RegExp(r'\s'), ''));
+      String productId;
       if (widget.productId != null) {
+        productId = widget.productId!;
         await svc.updateProduct(actor, widget.productId!,
             name: _name.text, salePrice: price, categoryId: category, purchasePrice: purchase, unit: _unit, barcode: _barcode.text, alertThreshold: _threshold.text);
       } else {
-        await svc.createProduct(actor,
+        productId = await svc.createProduct(actor,
             name: _name.text, salePrice: price, categoryId: category, purchasePrice: purchase, unit: _unit, barcode: _barcode.text,
             initialStock: _stock.text, alertThreshold: _threshold.text);
+      }
+      final photos = ref.read(productPhotosProvider);
+      if (_taken != null) {
+        await photos.attach(productId, _taken!);
+      } else if (_dropPhoto) {
+        await photos.remove(productId);
       }
       ref.read(dataVersionProvider.notifier).bump();
       if (mounted) context.pop();
@@ -221,6 +237,18 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(editing ? 'Modifier le produit' : 'Nouveau produit')),
       body: ListView(padding: const EdgeInsets.all(20), children: [
+        _PhotoField(
+          file: _taken != null ? File(_taken!) : (_dropPhoto ? null : photoFile(_photo)),
+          onTake: () async {
+            final path = await ref.read(productPhotosProvider).take();
+            if (path != null && mounted) setState(() => _taken = path);
+          },
+          onRemove: () => setState(() {
+            _taken = null;
+            _dropPhoto = true;
+          }),
+        ),
+        const SizedBox(height: 14),
         TextField(controller: _name, decoration: const InputDecoration(labelText: 'Nom du produit'), textCapitalization: TextCapitalization.sentences),
         const SizedBox(height: 14),
         TextField(controller: _price, decoration: const InputDecoration(labelText: 'Prix de vente', suffixText: 'F'), keyboardType: TextInputType.number, inputFormatters: digits),
@@ -281,4 +309,37 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
       ]),
     );
   }
+}
+
+/// Photo du produit : facultative, prise avec l'appareil photo, gardée sur ce téléphone.
+class _PhotoField extends StatelessWidget {
+  const _PhotoField({required this.file, required this.onTake, required this.onRemove});
+  final File? file;
+  final VoidCallback onTake;
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context) => Row(children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(14),
+          child: Container(
+            width: 72,
+            height: 72,
+            color: KoloColors.mint,
+            child: file == null ? const Icon(Icons.photo_camera_outlined, color: KoloColors.muted) : Image.file(file!, fit: BoxFit.cover),
+          ),
+        ),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Wrap(spacing: 8, children: [
+            OutlinedButton.icon(
+              key: const Key('take-photo'),
+              onPressed: onTake,
+              icon: const Icon(Icons.photo_camera_outlined),
+              label: Text(file == null ? 'Prendre une photo' : 'Changer la photo'),
+            ),
+            if (file != null) TextButton(onPressed: onRemove, child: const Text('Retirer')),
+          ]),
+        ),
+      ]);
 }

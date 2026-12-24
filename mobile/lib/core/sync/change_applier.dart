@@ -22,11 +22,13 @@ class ChangeApplier {
           'id': d['id'], 'shop_id': d['shop_id'], 'name': d['name'], 'color': d['color'], 'is_food': _bool(d['is_food']), 'updated_at': d['updated_at'],
         });
       case 'product':
+        // La photo n'existe que sur ce téléphone : la synchro ne doit pas l'effacer.
+        final photo = await db.scalar('SELECT photo_path FROM products WHERE id = ?', [d['id']]);
         await db.upsertRow('products', {
           'id': d['id'], 'shop_id': d['shop_id'], 'category_id': d['category_id'], 'name': d['name'], 'sale_price': _int(d['sale_price']),
           'last_purchase_price': d['last_purchase_price'] == null ? null : _int(d['last_purchase_price']), 'unit': d['unit'] ?? 'piece',
           'pack_size': d['pack_size'] == null ? null : _int(d['pack_size']), 'barcode': d['barcode'],
-          'alert_threshold': Qty.toMilli('${d['alert_threshold'] ?? '5.000'}'), 'expiry_date': d['expiry_date'], 'photo_path': null,
+          'alert_threshold': Qty.toMilli('${d['alert_threshold'] ?? '5.000'}'), 'expiry_date': d['expiry_date'], 'photo_path': photo,
           'stock_milli': Qty.toMilli('${d['stock_qty'] ?? '0.000'}'), 'active': _bool(d['active'] ?? true), 'updated_at': d['updated_at'],
         });
       case 'customer':
