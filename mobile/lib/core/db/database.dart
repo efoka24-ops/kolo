@@ -80,9 +80,9 @@ class KoloDatabase extends GeneratedDatabase {
 
   static Variable _variable(Object? v) => switch (v) {
         null => const Variable(null),
-        int i => Variable.withInt(i),
-        bool b => Variable.withBool(b),
-        String s => Variable.withString(s),
+        final int i => Variable.withInt(i),
+        final bool b => Variable.withBool(b),
+        final String s => Variable.withString(s),
         _ => Variable(v),
       };
 

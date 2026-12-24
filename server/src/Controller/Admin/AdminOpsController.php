@@ -103,7 +103,7 @@ final class AdminOpsController
             'kpi' => [
                 'trial' => $count('trial'), 'paid' => $count('paid'), 'soon' => $count('soon'), 'late' => $count('late'), 'unpaid' => $count('unpaid'),
                 'grace_days' => Rules::value($this->db, 'grace_days'),
-                'expected' => (int) $this->db->fetchOne("SELECT SUM(".SubscriptionService::SQL_FEE.") FROM shops s WHERE s.status <> 'suspended' AND ".SubscriptionService::sqlState('paid', $today)),
+                'expected' => (int) $this->db->fetchOne('SELECT SUM('.SubscriptionService::SQL_FEE.") FROM shops s WHERE s.status <> 'suspended' AND ".SubscriptionService::sqlState('paid', $today)),
                 'cashed_month' => (int) $this->db->fetchOne("SELECT SUM(amount_fcfa) FROM subscription_entries WHERE kind = 'payment' AND cancelled_at IS NULL AND created_at >= ?", [$monthStart]),
             ],
             'todo' => $todo,

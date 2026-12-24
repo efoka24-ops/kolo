@@ -26,7 +26,7 @@ class _Server implements SyncTransport {
   @override
   Future<Map<String, dynamic>> pull(String cursor, int limit) async {
     if (!online) throw ApiError(0, 'network', 'hors ligne');
-    return {'changes': [], 'next_cursor': cursor, 'has_more': false};
+    return {'changes': <Object>[], 'next_cursor': cursor, 'has_more': false};
   }
 }
 

@@ -2,9 +2,9 @@
 
 namespace App\Sync\Projector;
 
-use App\Support\Rules;
 use App\Support\Ids;
 use App\Support\Qty;
+use App\Support\Rules;
 use App\Sync\EventContext;
 use App\Sync\RejectEvent;
 

@@ -105,7 +105,7 @@ void main() {
   testWidgets('propriétaire impayé : montant, comment payer, vérifier sans paiement', (tester) async {
     final api = _Api(() => {
           'state': 'unpaid', 'access_until': '2026-01-01', 'size_name': 'Moyenne boutique', 'monthly_fee_fcfa': 5000,
-          'server_date': '2026-12-24', 'support_email': 'tru.partners@trugroup.cm', 'payments': [],
+          'server_date': '2026-12-24', 'support_email': 'tru.partners@trugroup.cm', 'payments': <Object>[],
         });
     await show(tester, api);
     expect(find.text('Abonnement à renouveler'), findsOneWidget);
@@ -129,7 +129,7 @@ void main() {
     var paid = false;
     final api = _Api(() => {
           'state': paid ? 'paid' : 'unpaid', 'access_until': paid ? '2099-01-31' : '2026-01-01', 'monthly_fee_fcfa': 3000, 'server_date': '2026-12-24',
-          'payments': paid ? [{'date': '2026-12-24', 'months': 1, 'amount_fcfa': 3000, 'period_start': '2026-12-24', 'period_end': '2099-01-31'}] : [],
+          'payments': paid ? [{'date': '2026-12-24', 'months': 1, 'amount_fcfa': 3000, 'period_start': '2026-12-24', 'period_end': '2099-01-31'}] : <Object>[],
         });
     final db = await show(tester, api);
     paid = true;

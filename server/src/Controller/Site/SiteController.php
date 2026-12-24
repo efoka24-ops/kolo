@@ -9,7 +9,6 @@ use App\Site\Content;
 use App\Support\Clock;
 use App\Support\Ids;
 use Doctrine\DBAL\Connection;
-use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;

@@ -2,7 +2,6 @@
 
 namespace App\Tests\Admin;
 
-use App\Admin\AdminInvitations;
 use App\Admin\AdminMetrics;
 use App\Admin\Totp;
 use App\Support\Ids;

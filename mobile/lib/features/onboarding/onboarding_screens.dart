@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -81,10 +83,10 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
       final msisdn = normalizeMsisdn(_phone.text)!;
       final r = await ref.read(onboardingApiProvider).requestCode(email: email, msisdn: msisdn, purpose: 'signup', deviceId: session.deviceId);
       if (!mounted) return;
-      context.push('/confirmation', extra: PendingAuth(
+      unawaited(context.push('/confirmation', extra: PendingAuth(
         purpose: 'signup', challengeId: r['challenge_id'] as String, code: r['code'] as String,
         email: email, password: _password.text, name: _name.text.trim(), msisdn: msisdn,
-      ));
+      )));
     } catch (e) {
       setState(() => _error = errorText(e));
     } finally {
@@ -146,8 +148,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       final session = await ref.read(sessionProvider.future);
       final r = await ref.read(onboardingApiProvider).requestCode(email: email, purpose: 'new_device', deviceId: session.deviceId);
       if (!mounted) return;
-      context.push('/confirmation', extra: PendingAuth(
-          purpose: 'new_device', challengeId: r['challenge_id'] as String, code: r['code'] as String, email: email, password: _password.text));
+      unawaited(context.push('/confirmation', extra: PendingAuth(
+          purpose: 'new_device', challengeId: r['challenge_id'] as String, code: r['code'] as String, email: email, password: _password.text)));
     } catch (e) {
       setState(() => _error = errorText(e));
     } finally {
@@ -280,7 +282,7 @@ class _ConfirmCodeScreenState extends ConsumerState<ConfirmCodeScreen> {
 /// Applique la réponse « Session » du serveur à l'état local.
 SessionData applySessionResponse(SessionData s, Map<String, dynamic> r) {
   final user = (r['user'] as Map).cast<String, dynamic>();
-  final memberships = (r['memberships'] as List? ?? const []).cast<Map>();
+  final memberships = (r['memberships'] as List? ?? const []).cast<Map<String, dynamic>>();
   final device = (r['device'] as Map? ?? const {}).cast<String, dynamic>();
   final m = memberships.isEmpty ? null : memberships.first.cast<String, dynamic>();
   // Repart de zéro : rien de la personne précédente ne doit rester (rôle, client par défaut…).

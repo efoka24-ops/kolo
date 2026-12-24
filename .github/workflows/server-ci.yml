@@ -21,4 +21,6 @@ jobs:
           extensions: pdo_sqlite, intl
           coverage: none
       - run: composer install --no-interaction --prefer-dist --no-scripts
+      - run: composer audit --no-dev
+      - run: php vendor/bin/php-cs-fixer check --diff
       - run: php vendor/bin/phpunit

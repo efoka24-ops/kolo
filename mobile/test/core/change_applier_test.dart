@@ -16,7 +16,7 @@ void main() {
     await apply({'entity': 'customer', 'id': 'c1', 'op': 'upsert', 'data': {
       'id': 'c1', 'shop_id': 's1', 'name': 'Client divers', 'msisdn': null, 'credit_limit': 0, 'balance': 0, 'points': 0, 'is_default': 1, 'updated_at': 'x',
     }});
-    await apply({'entity': 'sale', 'id': 'x', 'op': 'upsert', 'data': {}});
+    await apply({'entity': 'sale', 'id': 'x', 'op': 'upsert', 'data': <String, dynamic>{}});
     final p = await db.row('SELECT * FROM products');
     expect(p!['stock_milli'], -1500);
     expect(p['sale_price'], 400);

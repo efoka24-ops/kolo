@@ -2,7 +2,6 @@
 
 namespace App\Tests\Admin;
 
-use App\Admin\AdminInvitations;
 use App\Support\Clock;
 use App\Support\Ids;
 

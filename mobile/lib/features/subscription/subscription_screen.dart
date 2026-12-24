@@ -79,7 +79,7 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
     final owner = session?.role == 'owner';
     final locked = status?.locked ?? false;
     final fee = details?['monthly_fee_fcfa'] as int?;
-    final payments = (details?['payments'] as List? ?? const []).cast<Map>();
+    final payments = (details?['payments'] as List? ?? const []).cast<Map<String, dynamic>>();
     final state = details?['state'] as String?;
     return PopScope(
       canPop: !locked,

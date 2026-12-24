@@ -40,11 +40,11 @@ final class SyncTest extends KoloTestCase
             return [$events, $product, $session];
         }
         $events[] = $this->e('sale.validated', [
-                'sale_id' => Ids::new(), 'ticket_no' => 'C01-000001', 'customer_id' => $this->customerId,
-                'subtotal' => 800, 'discount_total' => 0, 'total' => 800, 'change_given' => 200,
-                'lines' => [['product_id' => $product, 'name' => 'Coca 33cl', 'unit_price' => 400, 'qty' => $qty, 'line_total' => 800 * (int) $qty / 2]],
-                'payments' => [['method' => 'cash', 'amount' => 800]],
-            ], $session);
+            'sale_id' => Ids::new(), 'ticket_no' => 'C01-000001', 'customer_id' => $this->customerId,
+            'subtotal' => 800, 'discount_total' => 0, 'total' => 800, 'change_given' => 200,
+            'lines' => [['product_id' => $product, 'name' => 'Coca 33cl', 'unit_price' => 400, 'qty' => $qty, 'line_total' => 800 * (int) $qty / 2]],
+            'payments' => [['method' => 'cash', 'amount' => 800]],
+        ], $session);
 
         return [$events, $product, $session];
     }

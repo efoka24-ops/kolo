@@ -28,7 +28,7 @@ final class Content
             ],
             'compare' => [
                 ['title' => 'Avec le cahier', 'text' => "Les calculs se font de tête, le stock se découvre vide, les crédits s'oublient, et le soir personne ne sait pourquoi la caisse ne tombe pas juste."],
-                ['title' => 'Avec Kolo', 'text' => "Chaque vente est enregistrée, le rendu se calcule tout seul, le stock prévient avant la rupture, et la clôture dit exactement combien il manque ou il reste."],
+                ['title' => 'Avec Kolo', 'text' => 'Chaque vente est enregistrée, le rendu se calcule tout seul, le stock prévient avant la rupture, et la clôture dit exactement combien il manque ou il reste.'],
             ],
             'features' => [
                 'kicker' => 'Ce que fait Kolo', 'title' => "Tout ce qu'il faut pour tenir ta boutique.",

@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../subscription/subscription_screen.dart';
 import '../../app/providers.dart';
 import '../../app/theme.dart';
 import '../../app/widgets/sync_widgets.dart';
 import '../../core/auth/permissions.dart';
 import '../../core/money/fcfa.dart';
 import '../catalog/widgets/oversell_alert_card.dart';
+import '../subscription/subscription_screen.dart';
 import 'dashboard_queries.dart';
 
 final periodProvider = NotifierProvider<PeriodNotifier, Period>(PeriodNotifier.new);

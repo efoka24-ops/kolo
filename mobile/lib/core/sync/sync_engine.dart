@@ -84,7 +84,7 @@ class SyncEngine {
   Future<void> _push(SyncResult result) async {
     while (true) {
       final batch = await db.rows(
-        "SELECT e.* FROM local_events e JOIN outbox o ON o.event_id = e.event_id "
+        'SELECT e.* FROM local_events e JOIN outbox o ON o.event_id = e.event_id '
         "WHERE o.status = 'pending' ORDER BY e.device_seq LIMIT $batchSize",
       );
       if (batch.isEmpty) return;
@@ -109,7 +109,7 @@ class SyncEngine {
         }
         rethrow;
       }
-      final acks = (response['acks'] as List? ?? const []).cast<Map>();
+      final acks = (response['acks'] as List? ?? const []).cast<Map<String, dynamic>>();
       await db.transaction(() async {
         for (final ack in acks) {
           final status = ack['status'] as String?;
@@ -135,7 +135,7 @@ class SyncEngine {
     var cursor = await _state('pull_cursor') ?? '0';
     while (true) {
       final page = await transport.pull(cursor, pullLimit);
-      final changes = (page['changes'] as List? ?? const []).cast<Map>();
+      final changes = (page['changes'] as List? ?? const []).cast<Map<String, dynamic>>();
       await db.transaction(() async {
         for (final c in changes) {
           if (applyChange != null) await applyChange!(c.cast<String, dynamic>());
