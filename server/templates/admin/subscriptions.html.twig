@@ -7,6 +7,7 @@
 <section class="grid k3">
     <div class="card kpi"><div class="l">En essai gratuit</div><div class="v">{{ f.n(kpi.trial) }}</div><div class="s"><a href="/admin/commercants?filtre=essai">voir la liste</a></div></div>
     <div class="card kpi"><div class="l">En règle</div><div class="v">{{ f.n(kpi.paid) }}</div><div class="s">{{ f.money(kpi.expected) }}/mois attendus</div></div>
+    <div class="card kpi"><div class="l">En retard</div><div class="v">{{ f.n(kpi.late) }}</div><div class="s">vendent encore : délai de grâce de {{ kpi.grace_days }} jours</div></div>
     <div class="card kpi"><div class="l">Impayés</div><div class="v">{{ f.n(kpi.unpaid) }}</div><div class="s">accès suspendu jusqu’au paiement</div></div>
     <div class="card kpi"><div class="l">Échéance sous 7 jours</div><div class="v">{{ f.n(kpi.soon) }}</div><div class="s">rappels envoyés à J-7, J-1 et le jour même</div></div>
     <div class="card kpi"><div class="l">Encaissé ce mois</div><div class="v">{{ f.money(kpi.cashed_month) }}</div><div class="s">paiements enregistrés, hors annulations</div></div>
@@ -14,16 +15,16 @@
 
 <h2 class="mt">À traiter</h2>
 <div class="table"><table>
-    <thead><tr><th>Commerce</th><th>Propriétaire</th><th>État</th><th>Accès jusqu’au</th><th class="num">Montant</th><th></th></tr></thead>
+    <thead><tr><th>Commerce</th><th>Propriétaire</th><th>État</th><th>Échéance</th><th>Blocage après le</th><th class="num">Montant</th><th></th></tr></thead>
     <tbody>
     {% for s in todo %}
         <tr><td><a href="/admin/commercants/{{ s.id }}#abonnement"><strong>{{ s.name }}</strong></a></td><td>{{ s.owner }}</td>
-            <td>{% if s.access_until < today %}<span class="st bad">Impayé</span>{% elseif s.payments > 0 %}<span class="st wait">Renouvellement proche</span>{% else %}<span class="st wait">Fin d’essai proche</span>{% endif %}</td>
-            <td>{{ f.day(s.access_until) }}</td>
+            <td>{% if (s.blocked_after ?: s.access_until) < today %}<span class="st bad">Impayé</span>{% elseif s.access_until < today %}<span class="st wait">En retard</span>{% elseif s.payments > 0 %}<span class="st wait">Renouvellement proche</span>{% else %}<span class="st wait">Fin d’essai proche</span>{% endif %}</td>
+            <td>{{ f.day(s.access_until) }}</td><td>{{ f.day(s.blocked_after ?: s.access_until) }}</td>
             <td class="num">{{ f.money(s.fee) }}/mois{% if s.monthly_fee_fcfa is null %}<br><span class="small muted">tarif de la taille</span>{% endif %}</td>
             <td><a class="btn small ghost" href="/admin/commercants/{{ s.id }}#abonnement">Fixer le montant ou encaisser</a></td></tr>
     {% else %}
-        <tr><td colspan="6" class="muted">Rien à traiter : aucun impayé, aucune échéance dans les 7 jours.</td></tr>
+        <tr><td colspan="7" class="muted">Rien à traiter : aucun impayé, aucune échéance dans les 7 jours.</td></tr>
     {% endfor %}
     </tbody>
 </table></div>
@@ -42,5 +43,5 @@
     {% endfor %}
     </tbody>
 </table></div>
-<p class="note">Chaque commerce a 3 mois d’essai gratuit (durée réglable dans « Règles et seuils »). À l’échéance, la caisse ne permet plus de nouvelle vente jusqu’au paiement ; une vente en cours se termine toujours et rien n’est perdu. Un paiement enregistré sur la fiche rouvre l’accès tout de suite. Le paiement en ligne par TRU GROUP Money l’enregistrera automatiquement quand il sera branché.</p>
+<p class="note">Chaque commerce a 3 mois d’essai gratuit (durée réglable dans « Règles et seuils »). Après l’échéance, le commerce passe « En retard » et vend encore pendant le délai de grâce ; ensuite la caisse ne permet plus de nouvelle vente jusqu’au paiement ; une vente en cours se termine toujours et rien n’est perdu. Un paiement enregistré sur la fiche rouvre l’accès tout de suite. Le paiement en ligne par TRU GROUP Money l’enregistrera automatiquement quand il sera branché.</p>
 {% endblock %}

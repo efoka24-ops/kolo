@@ -90,10 +90,11 @@ class KoloDatabase extends GeneratedDatabase {
   static const schemaV2 = <String>['ALTER TABLE members ADD COLUMN membership_id TEXT'];
 
   /// Alertes : sujet (le produit d'une survente) et destinataire.
-  /// Abonnement (spec 002) : date d'accès (Cameroun, incluse) et montant fixé.
+  /// Abonnement (spec 002) : échéance (Cameroun, incluse), fin du délai de grâce et montant fixé.
   static const schemaV5 = <String>[
     'ALTER TABLE shops ADD COLUMN access_until TEXT',
     'ALTER TABLE shops ADD COLUMN monthly_fee_fcfa INTEGER',
+    'ALTER TABLE shops ADD COLUMN blocked_after TEXT',
   ];
 
   static const schemaV4 = <String>[

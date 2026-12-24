@@ -132,4 +132,35 @@ final class SubscriptionTest extends KoloTestCase
         self::assertSame(SubscriptionService::addDays(SubscriptionService::today(), 90), $this->until($shop));
         self::assertSame(0, $this->service()->backfill());
     }
+
+    public function testGracePeriodKeepsSellingThenBlocks(): void
+    {
+        [$token, , , $shop] = $this->owner();
+        $s = $this->service();
+        $yesterday = SubscriptionService::addDays(SubscriptionService::today(), -1);
+        $this->db->update('shops', ['trial_ends_at' => $yesterday], ['id' => $shop]);
+        $s->recompute($shop);
+        self::assertSame(SubscriptionService::addDays($yesterday, 90), $this->db->fetchOne('SELECT blocked_after FROM shops'), 'délai de grâce de 90 jours par défaut');
+        self::assertSame('late', $s->state($s->shop($shop)));
+        $sub = $this->json('GET', '/api/v1/subscription', [], $token);
+        self::assertSame('late', $sub['state']);
+        self::assertSame(90, $sub['grace_days']);
+
+        $this->db->insert('settings', ['name' => 'grace_days', 'value' => '0', 'updated_at' => gmdate('c')]);
+        self::assertSame(1, $s->refreshGrace());
+        self::assertSame('unpaid', $s->state($s->shop($shop)), 'sans délai de grâce : bloqué dès le lendemain');
+    }
+
+    public function testCutoffRemindersOnlyWithAGracePeriod(): void
+    {
+        [, , , $shop] = $this->owner();
+        $s = $this->service();
+        // Échéance passée, blocage dans 7 jours.
+        $this->db->update('shops', ['trial_ends_at' => SubscriptionService::addDays(SubscriptionService::today(), -83)], ['id' => $shop]);
+        $s->recompute($shop);
+        self::assertSame(SubscriptionService::addDays(SubscriptionService::today(), 7), $this->db->fetchOne('SELECT blocked_after FROM shops'));
+        self::assertSame(1, static::getContainer()->get(SubscriptionReminders::class)->run());
+        self::assertSame('c7', $this->db->fetchOne('SELECT step FROM subscription_reminders'));
+        self::assertSame(0, static::getContainer()->get(SubscriptionReminders::class)->run());
+    }
 }

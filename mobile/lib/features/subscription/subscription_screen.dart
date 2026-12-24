@@ -95,15 +95,25 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(color: KoloColors.dangerSoft, borderRadius: BorderRadius.circular(14)),
               child: Text(
-                'L’accès de ${session?.shopName ?? 'ce commerce'} s’est terminé le ${frDate(status?.accessUntil)}. '
+                'L’abonnement de ${session?.shopName ?? 'ce commerce'} n’est plus payé depuis le ${frDate(status?.accessUntil)}. '
                 'Les nouvelles ventes sont en pause jusqu’au paiement. Rien n’est perdu : tes ventes, ton stock et tes clients sont gardés.',
                 style: const TextStyle(color: KoloColors.danger, fontWeight: FontWeight.w600),
               ),
             ),
             const SizedBox(height: 16),
+          ] else if (status?.late == true) ...[
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(color: const Color(0xFFFFF3DC), borderRadius: BorderRadius.circular(14)),
+              child: Text(
+                'Paiement en retard depuis le ${frDate(status!.accessUntil)}. La caisse fonctionne encore, mais elle sera bloquée après le ${frDate(status.cutoff)}.',
+                style: const TextStyle(color: Color(0xFF8A5A12), fontWeight: FontWeight.w600),
+              ),
+            ),
+            const SizedBox(height: 16),
           ] else
-            _Line('Accès ouvert jusqu’au', '${frDate(status?.accessUntil)}${status?.daysLeft != null ? ' (plus que ${status!.daysLeft} jour${status.daysLeft! > 1 ? 's' : ''})' : ''}'),
-          if (state != null) _Line('État', {'trial': 'Essai gratuit', 'paid': 'En règle', 'unpaid': 'Impayé'}[state] ?? state),
+            _Line('Payé jusqu’au', '${frDate(status?.accessUntil)}${status?.daysLeft != null ? ' (plus que ${status!.daysLeft} jour${status.daysLeft! > 1 ? 's' : ''})' : ''}'),
+          if (state != null) _Line('État', {'trial': 'Essai gratuit', 'paid': 'En règle', 'late': 'En retard', 'unpaid': 'Impayé'}[state] ?? state),
           if (owner) ...[
             if (details?['size_name'] != null) _Line('Taille de la boutique', details!['size_name'] as String),
             if (fee != null) _Line('Montant', '${Fcfa.format(fee)} par mois'),
@@ -170,7 +180,11 @@ class SubscriptionBanner extends ConsumerWidget {
     final status = ref.watch(subscriptionStatusProvider).value;
     if (status == null || !status.warn) return const SizedBox.shrink();
     final n = status.daysLeft!;
-    final text = n == 0 ? 'Dernier jour d’accès aujourd’hui' : 'Plus que $n jour${n > 1 ? 's' : ''} d’accès (jusqu’au ${frDate(status.accessUntil)})';
+    final text = status.late
+        ? 'Paiement en retard : la caisse sera bloquée après le ${frDate(status.cutoff)}'
+        : n == 0
+            ? 'Dernier jour payé aujourd’hui'
+            : 'Plus que $n jour${n > 1 ? 's' : ''} avant l’échéance (${frDate(status.accessUntil)})';
     return Material(
       color: const Color(0xFFFFF3DC),
       borderRadius: BorderRadius.circular(12),

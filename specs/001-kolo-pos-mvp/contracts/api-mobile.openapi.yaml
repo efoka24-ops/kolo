@@ -145,7 +145,7 @@ paths:
   /subscription:
     get:
       summary: Abonnement du commerce (spec 002) — « Mon abonnement » et « J'ai payé, vérifier »
-      description: Ouvert à tous les membres, même impayés. Dates du Cameroun AAAA-MM-JJ, `access_until` incluse. Seul le propriétaire reçoit `payments`. Le même objet figure dans `Session.memberships[].subscription`.
+      description: Ouvert à tous les membres, même impayés. Dates du Cameroun AAAA-MM-JJ, `access_until` (échéance) et `blocked_after` (fin du délai de grâce, dernier jour où la caisse vend) incluses. Seul le propriétaire reçoit `payments`. Le même objet figure dans `Session.memberships[].subscription`.
       responses:
         '200':
           description: État de l'abonnement
@@ -154,10 +154,12 @@ paths:
               schema:
                 type: object
                 properties:
-                  state: { type: string, enum: [trial, paid, unpaid] }
+                  state: { type: string, enum: [trial, paid, late, unpaid] }
                   access_until: { type: string, format: date, nullable: true }
+                  blocked_after: { type: string, format: date, nullable: true }
+                  grace_days: { type: integer }
                   trial_ends_at: { type: string, format: date, nullable: true }
-                  size: { type: string, enum: [petite, moyenne, grande] }
+                  size: { type: string, description: 'code de la taille (petite, moyenne, grande ou taille créée au back-office)' }
                   size_name: { type: string }
                   monthly_fee_fcfa: { type: integer }
                   server_date: { type: string, format: date }

@@ -42,6 +42,13 @@ void main() {
     expect(const SubscriptionStatus(accessUntil: '2026-12-31', today: '2026-12-24').warn, isTrue);
     expect(const SubscriptionStatus(accessUntil: '2027-01-01', today: '2026-12-24').warn, isFalse);
     expect(const SubscriptionStatus(accessUntil: null, today: '2026-12-24').locked, isFalse);
+    // Délai de grâce : en retard, la caisse vend encore jusqu'au blocage.
+    const late = SubscriptionStatus(accessUntil: '2026-12-20', blockedAfter: '2027-03-20', today: '2026-12-24');
+    expect(late.locked, isFalse);
+    expect(late.late, isTrue);
+    expect(late.warn, isTrue);
+    expect(late.daysBeforeBlock, 86);
+    expect(const SubscriptionStatus(accessUntil: '2026-12-20', blockedAfter: '2027-03-20', today: '2027-03-21').locked, isTrue);
   });
 
   test('reculer l’horloge ne rouvre pas l’accès', () async {

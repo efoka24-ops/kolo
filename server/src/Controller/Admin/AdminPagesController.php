@@ -65,6 +65,7 @@ final class AdminPagesController
         $where[] = match ($filter) {
             'payants' => SubscriptionService::sqlState('paid', SubscriptionService::today()),
             'essai' => SubscriptionService::sqlState('trial', SubscriptionService::today()),
+            'retard' => SubscriptionService::sqlState('late', SubscriptionService::today()),
             'impayes' => SubscriptionService::sqlState('unpaid', SubscriptionService::today()),
             'incomplets' => "s.status = 'incomplete'",
             'suspendus' => "s.status = 'suspended'",
@@ -72,7 +73,7 @@ final class AdminPagesController
             default => '1 = 1',
         };
         $rows = $this->db->fetchAllAssociative(
-            'SELECT s.id, s.name, s.status, s.plan_code, s.access_until, s.created_at, s.address, u.name AS owner_name,
+            'SELECT s.id, s.name, s.status, s.plan_code, s.access_until, s.blocked_after, s.created_at, s.address, u.name AS owner_name,
                     (SELECT COUNT(*) FROM subscription_entries e WHERE e.shop_id = s.id AND e.kind = \'payment\' AND e.cancelled_at IS NULL) AS payments,
                     (SELECT COUNT(*) FROM devices d WHERE d.shop_id = s.id) AS devices,
                     (SELECT MAX(d.last_sync_at) FROM devices d WHERE d.shop_id = s.id) AS last_sync_at,
@@ -86,7 +87,9 @@ final class AdminPagesController
 
         $today = SubscriptionService::today();
         foreach ($rows as &$r) {
-            $r['sub_state'] = null !== $r['access_until'] && $today > $r['access_until'] ? 'unpaid' : ((int) $r['payments'] > 0 ? 'paid' : 'trial');
+            $r['sub_state'] = null !== $r['access_until'] && $today > $r['access_until']
+                ? ($today > ($r['blocked_after'] ?? $r['access_until']) ? 'unpaid' : 'late')
+                : ((int) $r['payments'] > 0 ? 'paid' : 'trial');
         }
         unset($r);
 
@@ -208,15 +211,41 @@ final class AdminPagesController
         if ($request->isMethod('POST')) {
             $admin = $this->auth->require($request, ['super_admin']);
             $this->auth->checkCsrf($request);
-            foreach ($this->db->fetchAllAssociative('SELECT code, price_fcfa FROM plans WHERE active = ?', [true], ['boolean']) as $p) {
-                $raw = trim((string) $request->request->get('price_'.$p['code'], ''));
+            foreach ($this->db->fetchAllAssociative('SELECT code, name, price_fcfa, (SELECT COUNT(*) FROM shops s WHERE s.plan_code = plans.code) AS shops FROM plans WHERE active = ?', [true], ['boolean']) as $p) {
+                $code = $p['code'];
+                if ('1' === $request->request->get('hide_'.$code)) {
+                    if ((int) $p['shops'] > 0 || PlanSeeder::DEFAULT_SIZE === $code) {
+                        $this->view->flash($request, sprintf('« %s » ne peut pas être masquée : des commerces l’utilisent ou c’est la taille par défaut.', $p['name']));
+                    } else {
+                        $this->db->update('plans', ['active' => false], ['code' => $code], ['active' => 'boolean']);
+                        $this->audit->log($admin['id'], 'plan_hidden', 'plan', $code, $p['name']);
+                    }
+                    continue;
+                }
+                $name = trim((string) $request->request->get('name_'.$code, $p['name']));
+                if ('' !== $name && mb_strlen($name) <= 32 && $name !== $p['name']) {
+                    $this->db->update('plans', ['name' => $name], ['code' => $code]);
+                    $this->audit->log($admin['id'], 'plan_renamed', 'plan', $code, sprintf('%s → %s', $p['name'], $name));
+                }
+                $raw = trim((string) $request->request->get('price_'.$code, ''));
                 $price = '' === $raw ? null : (int) preg_replace('/\D/', '', $raw);
-                if ($price !== (null === $p['price_fcfa'] ? null : (int) $p['price_fcfa'])) {
-                    $this->db->update('plans', ['price_fcfa' => $price], ['code' => $p['code']]);
-                    $this->audit->log($admin['id'], 'plan_price_changed', 'plan', $p['code'], sprintf('%s → %s F', $p['price_fcfa'] ?? 'à définir', $price ?? 'à définir'));
+                if (null !== $price && $price !== (null === $p['price_fcfa'] ? null : (int) $p['price_fcfa'])) {
+                    $this->db->update('plans', ['price_fcfa' => $price], ['code' => $code]);
+                    $this->audit->log($admin['id'], 'plan_price_changed', 'plan', $code, sprintf('%s → %s F', $p['price_fcfa'] ?? 'à définir', $price));
                 }
             }
-            $this->view->flash($request, 'Tarifs enregistrés. Ils s’appliquent aux commerces sans montant particulier, à leur prochain paiement.');
+            $newName = trim((string) $request->request->get('new_name', ''));
+            $newPrice = trim((string) $request->request->get('new_price', ''));
+            if ('' !== $newName && '' !== $newPrice && mb_strlen($newName) <= 32) {
+                $code = 't'.substr(bin2hex(random_bytes(4)), 0, 7);
+                $sort = (int) $this->db->fetchOne('SELECT MAX(sort) FROM plans') + 1;
+                $this->db->insert('plans', [
+                    'code' => $code, 'name' => $newName, 'price_fcfa' => (int) preg_replace('/\D/', '', $newPrice), 'sort' => $sort,
+                    'max_shops' => null, 'max_products' => null, 'max_cashiers' => null, 'report_level' => 'full', 'pdf_reports' => true, 'active' => true,
+                ], ['pdf_reports' => 'boolean', 'active' => 'boolean']);
+                $this->audit->log($admin['id'], 'plan_created', 'plan', $code, $newName);
+            }
+            $this->view->flash($request, 'Tailles et tarifs enregistrés. Un nouveau tarif s’applique aux commerces qui suivent le tarif de la taille, à leur prochain paiement.');
 
             return new RedirectResponse('/admin/plans');
         }

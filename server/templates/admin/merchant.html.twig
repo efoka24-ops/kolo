@@ -68,7 +68,8 @@
         <dl class="kv">
             <dt>État</dt><dd>{% include 'admin/_sub_state.html.twig' with {state: sub.state} %}{% if shop.status == 'suspended' %} · <span class="st bad">suspendu manuellement (prime sur l’abonnement)</span>{% endif %}</dd>
             <dt>Fin de l’essai</dt><dd>{{ f.day(shop.trial_ends_at) }}</dd>
-            <dt>Accès ouvert jusqu’au</dt><dd><strong>{{ f.day(shop.access_until) }}</strong> (inclus)</dd>
+            <dt>Échéance (payé jusqu’au)</dt><dd><strong>{{ f.day(shop.access_until) }}</strong> (incluse)</dd>
+            <dt>Caisse bloquée après le</dt><dd>{{ f.day(shop.blocked_after ?: shop.access_until) }} <span class="small muted">(délai de grâce compris)</span></dd>
             <dt>Taille</dt><dd>{{ plan ? plan.name : shop.plan_code }}</dd>
             <dt>Montant</dt><dd>{{ f.money(sub.fee) }} par mois{% if sub.custom_fee %} <span class="small muted">(montant particulier)</span>{% else %} <span class="small muted">(tarif de la taille)</span>{% endif %}</dd>
         </dl>

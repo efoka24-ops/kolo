@@ -14,27 +14,39 @@ String _maxDate(String a, String b) => a.compareTo(b) >= 0 ? a : b;
 
 /// État de l'abonnement tel que le téléphone peut le calculer, même sans réseau (spec 002).
 class SubscriptionStatus {
-  const SubscriptionStatus({required this.accessUntil, required this.today});
+  const SubscriptionStatus({required this.accessUntil, required this.today, this.blockedAfter});
 
-  /// Dernier jour (inclus) où la caisse est ouverte ; null = inconnue (accès laissé ouvert).
+  /// Échéance : dernier jour (inclus) payé ou d'essai ; null = inconnue (accès laissé ouvert).
   final String? accessUntil;
+
+  /// Dernier jour (inclus) où la caisse vend encore, délai de grâce compris ; null = l'échéance.
+  final String? blockedAfter;
 
   /// « Aujourd'hui » protégé : jamais avant le jour le plus récent déjà vu par ce téléphone.
   final String today;
 
-  bool get locked => accessUntil != null && today.compareTo(accessUntil!) > 0;
+  String? get cutoff => blockedAfter ?? accessUntil;
 
-  /// Jours restants avant la fin de l'accès (0 le dernier jour), ou null si inconnue.
-  int? get daysLeft {
-    if (accessUntil == null) return null;
-    final a = DateTime.tryParse(accessUntil!);
+  bool get locked => cutoff != null && today.compareTo(cutoff!) > 0;
+
+  /// Échéance dépassée, mais la caisse vend encore pendant le délai de grâce.
+  bool get late => !locked && accessUntil != null && today.compareTo(accessUntil!) > 0;
+
+  int? _until(String? d) {
+    final a = d == null ? null : DateTime.tryParse(d);
     final t = DateTime.tryParse(today);
     if (a == null || t == null) return null;
     return a.difference(t).inDays;
   }
 
-  /// Bandeau « Plus que N jours » à partir de J-7.
-  bool get warn => !locked && daysLeft != null && daysLeft! <= 7;
+  /// Jours restants avant l'échéance (0 le dernier jour, négatif en retard), ou null si inconnue.
+  int? get daysLeft => _until(accessUntil);
+
+  /// Jours restants avant le blocage de la caisse.
+  int? get daysBeforeBlock => _until(cutoff);
+
+  /// Bandeau à partir de J-7 avant l'échéance, et pendant tout le retard.
+  bool get warn => !locked && (late || (daysLeft != null && daysLeft! <= 7));
 }
 
 /// Lit l'échéance du commerce et calcule « aujourd'hui » sans se laisser tromper par une horloge reculée :
@@ -62,14 +74,15 @@ class SubscriptionClock {
   }
 
   Future<SubscriptionStatus> status(String shopId) async {
-    final until = await db.scalar('SELECT access_until FROM shops WHERE id = ?', [shopId]) as String?;
-    return SubscriptionStatus(accessUntil: until, today: await today());
+    final row = await db.row('SELECT access_until, blocked_after FROM shops WHERE id = ?', [shopId]);
+    return SubscriptionStatus(accessUntil: row?['access_until'] as String?, blockedAfter: row?['blocked_after'] as String?, today: await today());
   }
 
   /// Enregistre ce que le serveur vient de dire (« J'ai payé, vérifier »).
   Future<void> applyServer(String shopId, Map<String, dynamic> sub) async {
     if (sub['server_date'] is String) await remember(sub['server_date'] as String);
-    await db.exec('UPDATE shops SET access_until = ?, monthly_fee_fcfa = ? WHERE id = ?', [sub['access_until'], sub['monthly_fee_fcfa'], shopId]);
+    await db.exec('UPDATE shops SET access_until = ?, blocked_after = ?, monthly_fee_fcfa = ? WHERE id = ?',
+        [sub['access_until'], sub['blocked_after'], sub['monthly_fee_fcfa'], shopId]);
   }
 }
 

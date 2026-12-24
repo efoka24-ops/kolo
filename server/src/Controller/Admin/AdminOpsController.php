@@ -26,6 +26,7 @@ final class AdminOpsController
         'all' => 'Tous les propriétaires',
         'paying' => 'Abonnés en règle (payants)',
         'trial' => 'En essai gratuit',
+        'late' => 'En retard (délai de grâce)',
         'unpaid' => 'Impayés (accès suspendu)',
         'incomplete' => 'Configuration incomplète',
         'inactive' => 'Sans vente depuis 14 jours',
@@ -60,6 +61,9 @@ final class AdminOpsController
                     $this->db->executeStatement('DELETE FROM settings WHERE name = ?', [$name]);
                     $this->db->insert('settings', ['name' => $name, 'value' => (string) $value, 'updated_at' => Clock::now(), 'updated_by' => $admin['id']]);
                     $this->audit->log($admin['id'], 'rule_changed', 'setting', $name, "$old → $value");
+                    if ('grace_days' === $name) {
+                        $this->subscriptions->refreshGrace(); // nouvelle date de blocage pour tous les commerces
+                    }
                 }
             }
             $this->view->flash($request, 'Règles enregistrées. Elles s’appliquent aux prochaines synchros.');
@@ -88,16 +92,17 @@ final class AdminOpsController
         );
         $monthStart = (new \DateTimeImmutable('first day of this month 00:00', new \DateTimeZone(SubscriptionService::TZ)))->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d\TH:i:s.000\Z');
         $todo = $this->db->fetchAllAssociative(
-            'SELECT s.id, s.name, s.plan_code, s.access_until, s.trial_ends_at, s.monthly_fee_fcfa, '.SubscriptionService::SQL_FEE.' AS fee, u.name AS owner,
+            'SELECT s.id, s.name, s.plan_code, s.access_until, s.blocked_after, s.trial_ends_at, s.monthly_fee_fcfa, '.SubscriptionService::SQL_FEE.' AS fee, u.name AS owner,
                     (SELECT COUNT(*) FROM subscription_entries e WHERE e.shop_id = s.id AND e.kind = \'payment\' AND e.cancelled_at IS NULL) AS payments
                FROM shops s JOIN users u ON u.id = s.owner_id
-              WHERE s.status <> \'suspended\' AND (('.SubscriptionService::sqlState('soon', $today).') OR ('.SubscriptionService::sqlState('unpaid', $today).'))
+              WHERE s.status <> \'suspended\' AND (('.SubscriptionService::sqlState('soon', $today).') OR s.access_until < \''.$today.'\')
               ORDER BY s.access_until LIMIT 300'
         );
 
         return $this->view->render($request, $admin, 'admin/subscriptions.html.twig', 'subscriptions', [
             'kpi' => [
-                'trial' => $count('trial'), 'paid' => $count('paid'), 'soon' => $count('soon'), 'unpaid' => $count('unpaid'),
+                'trial' => $count('trial'), 'paid' => $count('paid'), 'soon' => $count('soon'), 'late' => $count('late'), 'unpaid' => $count('unpaid'),
+                'grace_days' => Rules::value($this->db, 'grace_days'),
                 'expected' => (int) $this->db->fetchOne("SELECT SUM(".SubscriptionService::SQL_FEE.") FROM shops s WHERE s.status <> 'suspended' AND ".SubscriptionService::sqlState('paid', $today)),
                 'cashed_month' => (int) $this->db->fetchOne("SELECT SUM(amount_fcfa) FROM subscription_entries WHERE kind = 'payment' AND cancelled_at IS NULL AND created_at >= ?", [$monthStart]),
             ],
@@ -185,6 +190,7 @@ final class AdminOpsController
         $cond = match ($segment) {
             'paying' => SubscriptionService::sqlState('paid', SubscriptionService::today()),
             'trial' => SubscriptionService::sqlState('trial', SubscriptionService::today()),
+            'late' => SubscriptionService::sqlState('late', SubscriptionService::today()),
             'unpaid' => SubscriptionService::sqlState('unpaid', SubscriptionService::today()),
             'incomplete' => "s.status = 'incomplete'",
             'inactive' => "NOT EXISTS (SELECT 1 FROM sales v WHERE v.shop_id = s.id AND v.occurred_at >= '$since')",

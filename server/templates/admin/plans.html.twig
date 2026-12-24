@@ -11,12 +11,21 @@
     {% for p in plans %}
         <div class="card plan {{ p.code == 'moyenne' ? 'cur' }}">
             <div class="head"><h2 style="margin:0">{{ p.name }}</h2><span class="small muted">{{ f.n(p.shops) }} commerce{{ p.shops > 1 ? 's' }}</span></div>
+            {% if can.super %}<label class="field"><span>Nom affiché</span><input type="text" name="name_{{ p.code }}" value="{{ p.name }}" maxlength="32"></label>{% endif %}
             <label class="price"><span class="small muted">Tarif de référence (F par mois)</span></label>
             <input type="text" name="price_{{ p.code }}" value="{{ p.price_fcfa }}" inputmode="numeric" {{ can.super ? '' : 'disabled' }} aria-label="Tarif de la taille {{ p.name }}"
                    style="font:700 1.5rem var(--display);color:var(--forest);text-align:center;margin-bottom:14px">
             <p class="small muted">{{ f.n(p.shops_reference) }} commerce{{ p.shops_reference > 1 ? 's' }} sur ce tarif ; {{ f.n(p.shops - p.shops_reference) }} avec un montant particulier, qui ne change pas.</p>
+            {% if can.super and p.shops == 0 and p.code != 'petite' %}<label class="small"><input type="checkbox" name="hide_{{ p.code }}" value="1"> Masquer cette taille</label>{% endif %}
         </div>
     {% endfor %}
+    {% if can.super %}
+        <div class="card plan">
+            <div class="head"><h2 style="margin:0">Nouvelle taille</h2></div>
+            <label class="field"><span>Nom (ex. : Supérette)</span><input type="text" name="new_name" maxlength="32"></label>
+            <label class="field"><span>Tarif de référence (F par mois)</span><input type="text" name="new_price" inputmode="numeric"></label>
+        </div>
+    {% endif %}
     </div>
     {% if can.super %}<p class="mt"><button class="btn" type="submit">Enregistrer les tarifs</button></p>{% endif %}
 </form>

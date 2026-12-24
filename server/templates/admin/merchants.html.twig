@@ -8,7 +8,7 @@
     <input type="search" name="q" value="{{ q }}" placeholder="Commerce, propriétaire, e-mail ou numéro" aria-label="Rechercher">
     {% if filter %}<input type="hidden" name="filtre" value="{{ filter }}">{% endif %}
     <button class="btn small" type="submit">Rechercher</button>
-    {% for key, label in {'': 'Tous', 'essai': 'En essai', 'payants': 'En règle', 'impayes': 'Impayés', 'risque': 'À risque', 'incomplets': 'Configuration incomplète', 'suspendus': 'Suspendus'} %}
+    {% for key, label in {'': 'Tous', 'essai': 'En essai', 'payants': 'En règle', 'retard': 'En retard', 'impayes': 'Impayés', 'risque': 'À risque', 'incomplets': 'Configuration incomplète', 'suspendus': 'Suspendus'} %}
         <a class="chip {{ key == filter ? 'on' }}" href="?filtre={{ key }}{% if q %}&q={{ q|url_encode }}{% endif %}">{{ label }}</a>
     {% endfor %}
 </form>

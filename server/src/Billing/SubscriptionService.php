@@ -14,7 +14,8 @@ use Doctrine\DBAL\Connection;
  * Abonnement d'un commerce (spec 002) : essai gratuit, puis période payée.
  *
  * `shops.access_until` est la dernière date (heure du Cameroun, incluse) où la caisse est ouverte.
- * Elle se recalcule toujours en rejouant le registre `subscription_entries` à partir de la fin
+ * Après elle, le délai de grâce (règle `grace_days`) laisse vendre jusqu'à `shops.blocked_after` (« En retard ») ;
+ * le lendemain, la caisse est bloquée (« Impayé »). Elle se recalcule toujours en rejouant le registre `subscription_entries` à partir de la fin
  * d'essai : un paiement annulé reste dans le registre, il est seulement ignoré.
  */
 final class SubscriptionService
@@ -22,7 +23,7 @@ final class SubscriptionService
     public const TZ = 'Africa/Douala';
     public const MONTHS = [1, 3, 6, 12];
     public const METHODS = ['trugroup_money' => 'TRU GROUP Money', 'cash' => 'Espèces', 'transfer' => 'Virement', 'other' => 'Autre'];
-    public const STATES = ['trial' => 'En essai', 'paid' => 'En règle', 'unpaid' => 'Impayé'];
+    public const STATES = ['trial' => 'En essai', 'paid' => 'En règle', 'late' => 'En retard', 'unpaid' => 'Impayé'];
 
     public function __construct(
         private readonly Connection $db,
@@ -42,7 +43,8 @@ final class SubscriptionService
         $open = "(s.access_until IS NULL OR s.access_until >= '$today')";
 
         return match ($state) {
-            'unpaid' => "s.access_until < '$today'",
+            'unpaid' => "COALESCE(s.blocked_after, s.access_until) < '$today'",
+            'late' => "s.access_until < '$today' AND COALESCE(s.blocked_after, s.access_until) >= '$today'",
             'paid' => "$open AND $paid",
             'trial' => "$open AND NOT $paid",
             'soon' => "s.access_until >= '$today' AND s.access_until <= '".self::addDays($today, 7)."'",
@@ -69,11 +71,33 @@ final class SubscriptionService
         return (new \DateTimeImmutable($utc))->setTimezone(new \DateTimeZone(self::TZ))->format('Y-m-d');
     }
 
+    /** Dernier jour où la caisse vend encore : échéance + délai de grâce. */
+    public function blockedAfter(?string $accessUntil): ?string
+    {
+        return null === $accessUntil ? null : self::addDays($accessUntil, Rules::value($this->db, 'grace_days'));
+    }
+
     /** Essai d'un commerce qui vient d'être créé (dans la transaction de création). */
     public function startTrial(string $shopId): void
     {
         $end = self::addDays(self::today(), Rules::value($this->db, 'trial_days'));
-        $this->db->update('shops', ['trial_ends_at' => $end, 'access_until' => $end, 'plan_code' => PlanSeeder::DEFAULT_SIZE], ['id' => $shopId]);
+        $this->db->update('shops', ['trial_ends_at' => $end, 'access_until' => $end, 'blocked_after' => $this->blockedAfter($end), 'plan_code' => PlanSeeder::DEFAULT_SIZE], ['id' => $shopId]);
+    }
+
+    /** Le délai de grâce a changé : nouvelle date de blocage pour tous les commerces. Renvoie le nombre de commerces touchés. */
+    public function refreshGrace(): int
+    {
+        $n = 0;
+        foreach ($this->db->fetchAllAssociative('SELECT id, access_until, blocked_after FROM shops WHERE access_until IS NOT NULL') as $s) {
+            $b = $this->blockedAfter($s['access_until']);
+            if ($b !== $s['blocked_after']) {
+                $this->db->update('shops', ['blocked_after' => $b, 'updated_at' => Clock::now()], ['id' => $s['id']]);
+                $this->changes->snapshot($s['id'], 'shop', 'shops', $s['id']);
+                ++$n;
+            }
+        }
+
+        return $n;
     }
 
     /** Mise en service : les commerces qui n'ont pas encore d'échéance reçoivent un essai à partir d'aujourd'hui. */
@@ -82,11 +106,11 @@ final class SubscriptionService
         $ids = $this->db->fetchFirstColumn('SELECT id FROM shops WHERE access_until IS NULL');
         $end = self::addDays(self::today(), Rules::value($this->db, 'trial_days'));
         foreach ($ids as $id) {
-            $this->db->update('shops', ['trial_ends_at' => $end, 'access_until' => $end, 'updated_at' => Clock::now()], ['id' => $id]);
+            $this->db->update('shops', ['trial_ends_at' => $end, 'access_until' => $end, 'blocked_after' => $this->blockedAfter($end), 'updated_at' => Clock::now()], ['id' => $id]);
             $this->changes->snapshot($id, 'shop', 'shops', $id);
         }
 
-        return count($ids);
+        return count($ids) + $this->refreshGrace();
     }
 
     /** Rejoue le registre et enregistre la nouvelle échéance ; la ligne redescend aux téléphones. */
@@ -109,7 +133,7 @@ final class SubscriptionService
                 : self::addDays($base, (int) $e['days']);
             $this->db->update('subscription_entries', ['period_start' => $start, 'period_end' => $until], ['id' => $e['id']]);
         }
-        $this->db->update('shops', ['access_until' => $until, 'updated_at' => Clock::now()], ['id' => $shopId]);
+        $this->db->update('shops', ['access_until' => $until, 'blocked_after' => $this->blockedAfter($until), 'updated_at' => Clock::now()], ['id' => $shopId]);
         $this->changes->snapshot($shopId, 'shop', 'shops', $shopId);
 
         return $until;
@@ -119,7 +143,7 @@ final class SubscriptionService
     {
         $today ??= self::today();
         if (null !== $shop['access_until'] && $today > $shop['access_until']) {
-            return 'unpaid';
+            return $today > ($shop['blocked_after'] ?? $shop['access_until']) ? 'unpaid' : 'late';
         }
         $paid = (int) $this->db->fetchOne("SELECT COUNT(*) FROM subscription_entries WHERE shop_id = ? AND kind = 'payment' AND cancelled_at IS NULL", [$shop['id']]);
 
@@ -142,6 +166,8 @@ final class SubscriptionService
         $data = [
             'state' => $this->state($shop),
             'access_until' => $shop['access_until'],
+            'blocked_after' => $shop['blocked_after'] ?? $shop['access_until'],
+            'grace_days' => Rules::value($this->db, 'grace_days'),
             'trial_ends_at' => $shop['trial_ends_at'],
             'size' => $shop['plan_code'],
             'size_name' => $this->db->fetchOne('SELECT name FROM plans WHERE code = ?', [$shop['plan_code']]) ?: null,

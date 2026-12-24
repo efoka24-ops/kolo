@@ -66,4 +66,24 @@ final class AdminSubscriptionTest extends AdminTestCase
         $this->client->request('GET', '/');
         self::assertSelectorTextContains('#tarifs', '3 mois');
     }
+
+    public function testSuperAdminRenamesCreatesAndHidesSizesAndSetsTheGracePeriod(): void
+    {
+        [, , , $shop] = $this->owner();
+        $this->activate('emma@trugroup.cm', 'Emma', 'super_admin');
+        $this->post('/admin/plans', ['name_moyenne' => 'Boutique de quartier', 'price_moyenne' => '4500', 'new_name' => 'Supérette', 'new_price' => '15 000']);
+        self::assertSame('Boutique de quartier', $this->db->fetchOne("SELECT name FROM plans WHERE code = 'moyenne'"));
+        self::assertSame(4500, (int) $this->db->fetchOne("SELECT price_fcfa FROM plans WHERE code = 'moyenne'"));
+        self::assertSame(15000, (int) $this->db->fetchOne("SELECT price_fcfa FROM plans WHERE name = 'Supérette'"));
+        $this->post('/admin/plans', ['hide_grande' => '1', 'hide_petite' => '1']);
+        self::assertFalse((bool) $this->db->fetchOne("SELECT active FROM plans WHERE code = 'grande'"));
+        self::assertTrue((bool) $this->db->fetchOne("SELECT active FROM plans WHERE code = 'petite'"), 'taille utilisée : jamais masquée');
+
+        $this->db->update('shops', ['trial_ends_at' => SubscriptionService::addDays(SubscriptionService::today(), -10)], ['id' => $shop]);
+        static::getContainer()->get(SubscriptionService::class)->recompute($shop);
+        $this->client->request('GET', '/admin/commercants?filtre=retard');
+        self::assertSelectorTextContains('table', 'En retard');
+        $this->post('/admin/regles', ['grace_days' => '5']);
+        self::assertSame('unpaid', static::getContainer()->get(SubscriptionService::class)->state(static::getContainer()->get(SubscriptionService::class)->shop($shop)), 'nouveau délai appliqué à tous');
+    }
 }

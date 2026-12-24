@@ -1,2 +1,2 @@
-{% set labels = {trial: ['En essai', 'info'], paid: ['En règle', 'ok'], unpaid: ['Impayé', 'bad']} %}
+{% set labels = {trial: ['En essai', 'info'], paid: ['En règle', 'ok'], late: ['En retard', 'wait'], unpaid: ['Impayé', 'bad']} %}
 {% set l = labels[state] ?? [state, 'mute'] %}<span class="st {{ l[1] }}">{{ l[0] }}</span>

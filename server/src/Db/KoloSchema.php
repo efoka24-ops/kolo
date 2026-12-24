@@ -54,6 +54,7 @@ final class KoloSchema
         // Abonnement (spec 002) : dates du Cameroun « AAAA-MM-JJ », incluses.
         $t->addColumn('trial_ends_at', 'string', ['length' => 10, 'notnull' => false]);
         $t->addColumn('access_until', 'string', ['length' => 10, 'notnull' => false]);
+        $t->addColumn('blocked_after', 'string', ['length' => 10, 'notnull' => false]); // échéance + délai de grâce
         $t->addColumn('monthly_fee_fcfa', 'integer', ['notnull' => false]);
         self::stamps($t);
         $t->setPrimaryKey(['id']);

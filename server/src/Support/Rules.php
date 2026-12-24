@@ -16,6 +16,7 @@ final class Rules
         'cash_gap_alert_fcfa' => [0, 0, 1000000, 'Écart de caisse toléré (F)', 'Alerte à la clôture au-delà de cet écart, en plus ou en moins. 0 : tout écart est signalé.'],
         'stale_sync_hours' => [24, 1, 720, 'Délai sans synchro jugé anormal (heures)', 'Au-delà, un téléphone compte comme « sans synchro » dans la vue d’ensemble.'],
         'pin_alert_every' => [10, 3, 100, 'Alerte PIN tous les N échecs', 'Le propriétaire reçoit un e-mail à chaque multiple de ce nombre d’échecs de PIN cumulés.'],
+        'grace_days' => [90, 0, 366, 'Délai de grâce après l’échéance (jours)', 'Le commerce reste « En retard » et continue de vendre pendant ce délai ; la caisse est bloquée le lendemain. 0 : blocage dès le lendemain de l’échéance.'],
         'trial_days' => [90, 1, 366, 'Durée de l’essai gratuit (jours)', 'S’applique aux commerces créés après le changement ; les essais en cours ne bougent pas.'],
     ];
 

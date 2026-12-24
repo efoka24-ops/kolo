@@ -7,6 +7,15 @@
 
 **Remplace** dans `specs/001-kolo-pos-mvp/spec.md` : l'US21 (paliers Basique / Standard / Premium, retour au palier Basique gratuit à l'échéance) et la partie « Abonnements » de l'US22. Les limites fonctionnelles par palier (50 produits, 1 caissier…) sont retirées : un commerce en règle a accès à tout.
 
+## Clarifications
+
+### Session 2026-12-24
+
+- Q: Qui fixe les tarifs ? → A: TRU GROUP garde la main : tailles renommables, créables, masquables et montants modifiables dans le back-office (FR-017).
+- Q: Délai de grâce ? → A: 3 mois, réglable (FR-016).
+- Q: Qui enregistre le paiement ? → A: Un agent à la main ; l'API TRU GROUP Money viendra après.
+- Q: Fin de la version gratuite permanente ? → A: Confirmée.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Essai gratuit de 3 mois à l'inscription (Priority: P1)
@@ -131,8 +140,8 @@ L'équipe TRU GROUP voit d'un coup d'œil les commerces en essai, en règle, bie
 - **FR-003**: Le back-office DOIT proposer trois tailles de boutique (Petite, Moyenne, Grande) avec un tarif mensuel de référence modifiable dans « Plans et tarifs ».
 - **FR-004**: Un agent Super admin ou Finance DOIT pouvoir fixer la taille d'un commerce et son montant mensuel (le tarif de référence par défaut, ajustable par commerce, 0 autorisé), prolonger l'essai ou l'échéance, enregistrer un paiement et (Super admin seulement) annuler un paiement avec motif.
 - **FR-005**: Un paiement DOIT porter la durée (1, 3, 6 ou 12 mois), le montant, le moyen (TRU GROUP Money, espèces, virement, autre), la référence ; il fait passer l'échéance à max(échéance actuelle, date du paiement) + durée.
-- **FR-006**: L'état d'abonnement d'un commerce DOIT être l'un de : En essai, En règle, Impayé ; il se déduit de l'échéance (fin d'essai ou fin de période payée) et de la date du jour.
-- **FR-007**: Quand l'état est Impayé, l'application DOIT empêcher toute nouvelle vente et toute création ou modification (produits, stock, équipe, paramètres), et afficher l'écran « Abonnement à renouveler » ; elle DOIT laisser terminer une vente en cours, clôturer une session ouverte, consulter l'historique local et synchroniser.
+- **FR-006**: L'état d'abonnement d'un commerce DOIT être l'un de : En essai, En règle, En retard, Impayé ; il se déduit de l'échéance (fin d'essai ou fin de période payée), du délai de grâce et de la date du jour. En retard = échéance dépassée mais délai de grâce en cours (la caisse vend encore, avec un bandeau) ; Impayé = délai de grâce écoulé.
+- **FR-007**: Quand l'état est Impayé (échéance + délai de grâce dépassés), l'application DOIT empêcher toute nouvelle vente et toute création ou modification (produits, stock, équipe, paramètres), et afficher l'écran « Abonnement à renouveler » ; elle DOIT laisser terminer une vente en cours, clôturer une session ouverte, consulter l'historique local et synchroniser.
 - **FR-008**: Le blocage DOIT fonctionner sans réseau, à partir de la dernière échéance connue par le téléphone, et résister au recul de l'horloge.
 - **FR-009**: Le serveur DOIT continuer d'accepter les événements datés d'avant l'échéance ; il n'en perd aucun. Les événements de vente datés d'après l'échéance d'un commerce impayé sont acceptés aussi (rien n'est jamais perdu) mais signalés dans les alertes.
 - **FR-010**: Dès l'enregistrement d'un paiement, le serveur DOIT considérer le commerce En règle ; le téléphone DOIT le savoir à sa synchronisation suivante ou par « J'ai payé, vérifier ».
@@ -140,6 +149,8 @@ L'équipe TRU GROUP voit d'un coup d'œil les commerces en essai, en règle, bie
 - **FR-012**: L'application DOIT afficher l'état d'abonnement dans « Paramètres → Mon abonnement » (propriétaire : taille, montant, échéance, historique des paiements, comment payer) et un bandeau à partir de J-7.
 - **FR-013**: Toute action d'agent sur un abonnement DOIT être tracée dans le journal d'audit.
 - **FR-014**: La suspension manuelle existante (« Suspendre ») DOIT rester distincte de l'impayé et primer sur lui.
+- **FR-016**: Le délai de grâce DOIT être réglable par le Super admin (règle « grace_days », 90 jours par défaut, 0 = blocage dès le lendemain de l'échéance) ; un changement s'applique à tous les commerces et redescend aux téléphones. Des rappels sont envoyés 7 jours et 1 jour avant le blocage.
+- **FR-017**: Le Super admin DOIT pouvoir renommer une taille, changer son montant, créer une nouvelle taille et masquer une taille qu'aucun commerce n'utilise.
 - **FR-015**: Les limites fonctionnelles par palier (nombre de produits, de caissiers, de commerces, niveau de rapports) DOIVENT être retirées ; la page publique des tarifs DOIT présenter « 3 mois gratuits, puis selon la taille de la boutique » avec les tarifs de référence.
 
 ### Key Entities
@@ -164,7 +175,8 @@ L'équipe TRU GROUP voit d'un coup d'œil les commerces en essai, en règle, bie
 
 - Tarifs de référence de départ, modifiables au back-office et **à confirmer par TRU GROUP** : Petite 3 000, Moyenne 5 000, Grande 10 000 FCFA par mois.
 - Tant que le paiement mobile money en ligne (phase 5 de la 001, opérateur Sungku « TRU GROUP Money ») n'est pas branché, le commerçant paie par TRU GROUP Money ou un autre moyen convenu et un agent Finance enregistre le paiement au back-office ; c'est ce qui rétablit l'accès « immédiatement ».
-- Pas de délai de grâce : l'accès est suspendu le jour qui suit l'échéance (l'échéance est incluse). Un agent peut prolonger s'il le juge utile.
+- Délai de grâce de 3 mois (90 jours, réglable) après l'échéance : la caisse vend encore, l'état passe « En retard », puis la caisse est bloquée le lendemain de la fin du délai. Un agent peut aussi prolonger.
+- Paiement saisi à la main par un agent en attendant l'API TRU GROUP Money, qui l'automatisera plus tard.
 - Les jours sont comptés à l'heure du Cameroun (UTC+1).
 - Le blocage porte sur le commerce entier (tous ses membres, tous ses téléphones), pas sur un utilisateur.
 - L'écran de blocage affiche le contact support tru.partners@trugroup.cm.
