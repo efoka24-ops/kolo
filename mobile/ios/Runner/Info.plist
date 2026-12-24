@@ -41,6 +41,27 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>fr</string>
+		<string>en</string>
+	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>Kolo utilise l’appareil photo pour scanner les codes-barres des produits et prendre leur photo.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Kolo ouvre tes photos pour illustrer un produit.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Kolo utilise Face ID pour déverrouiller la caisse sans saisir ton PIN.</string>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>Kolo se connecte en Bluetooth à ton imprimante de tickets.</string>
+	<key>NSBluetoothPeripheralUsageDescription</key>
+	<string>Kolo se connecte en Bluetooth à ton imprimante de tickets.</string>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>whatsapp</string>
+		<string>https</string>
+		<string>mailto</string>
+	</array>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>

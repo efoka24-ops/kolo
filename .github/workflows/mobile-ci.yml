@@ -32,3 +32,18 @@ jobs:
         with:
           name: kolo-recette
           path: mobile/build/app/outputs/flutter-apk/app-*-release.apk
+  # Cible iOS (T154) : compilation sans signature sur macOS ; la signature et TestFlight
+  # demandent le compte Apple Developer de TRU GROUP (secrets à ajouter dans GitHub).
+  ios:
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.38.3'
+          cache: true
+      - run: flutter pub get
+      - run: flutter build ios --release --no-codesign

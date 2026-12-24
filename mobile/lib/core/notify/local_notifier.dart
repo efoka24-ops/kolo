@@ -12,14 +12,21 @@ abstract final class NoticeIds {
   static const expiry = 1002;
 }
 
-/// Notifications Android. Toujours au mieux : un refus d'autorisation ne bloque jamais une vente.
+/// Notifications Android et iOS. Toujours au mieux : un refus d'autorisation ne bloque jamais une vente.
 class PluginNotifier implements LocalNotifier {
   final _plugin = FlutterLocalNotificationsPlugin();
   Future<bool>? _ready;
 
   Future<bool> _init() async {
-    await _plugin.initialize(settings: const InitializationSettings(android: AndroidInitializationSettings('@mipmap/ic_launcher')));
+    await _plugin.initialize(
+      settings: const InitializationSettings(
+        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+        iOS: DarwinInitializationSettings(),
+      ),
+    );
     final android = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+    final ios = _plugin.resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>();
+    if (ios != null) return await ios.requestPermissions(alert: true, badge: true, sound: true) ?? false;
     return await android?.requestNotificationsPermission() ?? true;
   }
 
@@ -34,6 +41,7 @@ class PluginNotifier implements LocalNotifier {
         notificationDetails: const NotificationDetails(
           android: AndroidNotificationDetails('kolo_stock', 'Stock et péremptions',
               channelDescription: 'Produits sous le seuil et produits bientôt périmés', importance: Importance.defaultImportance),
+          iOS: DarwinNotificationDetails(),
         ),
       );
     } catch (e) {
