@@ -258,6 +258,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
           if (!editing) const SizedBox(width: 12),
           Expanded(
             child: DropdownButtonFormField<String>(
+              isExpanded: true,
               initialValue: _unit,
               decoration: const InputDecoration(labelText: 'Unité'),
               items: [for (final e in units.entries) DropdownMenuItem(value: e.key, child: Text(e.value))],
@@ -267,6 +268,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
         ]),
         const SizedBox(height: 14),
         DropdownButtonFormField<String?>(
+          isExpanded: true,
           initialValue: _categoryId,
           decoration: const InputDecoration(labelText: 'Catégorie'),
           items: [

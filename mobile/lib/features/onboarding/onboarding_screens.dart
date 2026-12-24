@@ -368,6 +368,7 @@ class _ShopFormScreenState extends ConsumerState<ShopFormScreen> {
                 validator: (v) => (v ?? '').trim().isEmpty ? 'Donne un nom à ta boutique.' : null),
             const SizedBox(height: 14),
             DropdownButtonFormField<String>(
+              isExpanded: true,
               initialValue: _sector,
               decoration: const InputDecoration(labelText: 'Activité'),
               items: [for (final e in sectors.entries) DropdownMenuItem(value: e.key, child: Text(e.value))],
@@ -385,6 +386,7 @@ class _ShopFormScreenState extends ConsumerState<ShopFormScreen> {
                 TextFormField(controller: _niu, decoration: const InputDecoration(labelText: 'NIU')),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String?>(
+                  isExpanded: true,
                   initialValue: _taxRegime,
                   decoration: const InputDecoration(labelText: 'Régime fiscal'),
                   items: const [

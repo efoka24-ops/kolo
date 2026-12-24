@@ -174,7 +174,7 @@ Particularités de l'hébergement : la racine web est la racine FTP (`/home/trug
 - [X] T068 [US5] Créer l'indicateur de synchro (« À jour » ou nombre d'événements en attente, date de la dernière synchro réussie) dans `mobile/lib/features/dashboard/widgets/sync_badge.dart` (FR-048)
 - [X] T069 [US5] Créer la bannière rouge persistante et non bloquante « Vos données n'ont pas été sauvegardées depuis N jours » au-delà de 24 h sans synchro réussie dans `mobile/lib/app/widgets/stale_sync_banner.dart` (FR-049)
 - [X] T070 [US5] Rendre le mobile money indisponible hors ligne avec message et repli espèces ou crédit dans `mobile/lib/features/sale/payment_method_picker.dart` (règle et sélecteur en place ; le paiement mobile money lui-même arrive avec T129, le crédit avec T119)
-- [ ] T071 [US5] Écrire le test d'intégration hors ligne dans `mobile/integration_test/offline_day_test.dart` (ouverture, 12 ventes, clôture sans réseau, puis synchro : compteur à 0, aucune perte, aucun doublon)
+- [X] T071 [US5] Écrire le test d'intégration hors ligne dans `mobile/integration_test/offline_day_test.dart` (ouverture, 12 ventes, clôture sans réseau, puis synchro : compteur à 0, aucune perte, aucun doublon) — *Réalisé :* `mobile/test/sync/offline_day_test.dart` (lancé par `flutter test` et la CI, sans téléphone) : 12 ventes et clôture hors ligne, réponse du premier envoi perdue, renvoi reconnu comme doublon ; compteur à 0, aucune perte, aucun doublon, séquence et chaîne intactes
 - [X] T072 [US5] Ajouter les cas US5 à la feuille « P1 MVP caisse » dans `docs/qualif/cases.py` — *Réalisé :* cas hors ligne, synchro, coupure, bannière 24 h, TRU GROUP Money sans réseau
 
 ### User Story 6 — Tableau de bord du jour (P1)
@@ -203,7 +203,7 @@ Particularités de l'hébergement : la racine web est la racine FTP (`/home/trug
 
 ### Clôture de la phase 1
 
-- [ ] T083 Écrire le test d'intégration du parcours « jour 1 » dans `mobile/integration_test/day_one_test.dart` (inscription → commerce → 5 produits → fond 50 000 → vente riz × 2 → clôture écart 0) et mesurer la durée (SC-003)
+- [X] T083 Écrire le test d'intégration du parcours « jour 1 » dans `mobile/integration_test/day_one_test.dart` (inscription → commerce → 5 produits → fond 50 000 → vente riz × 2 → clôture écart 0) et mesurer la durée (SC-003) — *Réalisé :* `mobile/test/day_one_ui_test.dart` pilote les vrais écrans (inscription, code affiché, boutique, 5 produits, caisse 50 000, Riz × 2 reçu 5 000 → rendu 1 000, clôture juste) avec un serveur simulé et la synchro hors ligne ; 44 gestes. La durée réelle (SC-003, moins de 15 min) se mesure en recette (cas « [Parcours] Jour 1 complet »). Correctif : listes déroulantes élargies (débordement avec un nom long ou un grand texte)
 - [ ] T084 Régénérer `docs/qualif/Cahier de test qualif Kolo.xlsx` avec `docs/qualif/build_cahier.py` et dérouler la feuille « P1 MVP caisse » à 100 % (sortie de phase, constitution VII)
 
 **Point de contrôle MVP** : un commerçant seul fait le parcours « jour 1 » en moins de 15 minutes, y compris hors ligne ; le site est en ligne.
