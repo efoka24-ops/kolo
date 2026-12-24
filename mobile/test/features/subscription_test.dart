@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kolo/app/providers.dart';
 import 'package:kolo/app/router.dart';
 import 'package:kolo/app/session.dart';
+import 'package:kolo/app/theme.dart';
 import 'package:kolo/core/api/api_client.dart';
 import 'package:kolo/core/db/database.dart';
 import 'package:kolo/core/money/fcfa.dart';
@@ -97,7 +98,7 @@ void main() {
         apiClientProvider.overrideWithValue(api),
         sessionProvider.overrideWith(() => _FixedSession(session)),
       ],
-      child: const MaterialApp(home: SubscriptionScreen()),
+      child: MaterialApp(theme: KoloTheme.light(), home: const SubscriptionScreen()),
     ));
     await tester.pumpAndSettle();
     return db;

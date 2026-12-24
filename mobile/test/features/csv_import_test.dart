@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kolo/app/providers.dart';
 import 'package:kolo/app/session.dart';
+import 'package:kolo/app/theme.dart';
 import 'package:kolo/core/db/database.dart';
 import 'package:kolo/core/events/event_store.dart';
 import 'package:kolo/features/catalog/catalog_service.dart';
@@ -138,7 +139,7 @@ void main() {
         tokenVaultProvider.overrideWithValue(vault),
         pickCsvProvider.overrideWithValue(() async => utf8.encode('nom;prix_vente\nRiz;1200\nSans prix;\n')),
       ],
-      child: const MaterialApp(home: CsvImportScreen()),
+      child: MaterialApp(theme: KoloTheme.light(), home: const CsvImportScreen()),
     ));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Choisir le fichier CSV'));

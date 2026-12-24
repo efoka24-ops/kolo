@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kolo/app/providers.dart';
 import 'package:kolo/app/session.dart';
+import 'package:kolo/app/theme.dart';
 import 'package:kolo/core/db/database.dart';
 import 'package:kolo/core/events/event_store.dart';
 import 'package:kolo/core/notify/local_notifier.dart';
@@ -131,7 +132,7 @@ void main() {
         localNotifierProvider.overrideWithValue(MemoryNotifier()),
         todayProvider.overrideWithValue(() => day),
       ],
-      child: const MaterialApp(home: ExpiryScreen()),
+      child: MaterialApp(theme: KoloTheme.light(), home: const ExpiryScreen()),
     ));
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
     await tester.pumpAndSettle();

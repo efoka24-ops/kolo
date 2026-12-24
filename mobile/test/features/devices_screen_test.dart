@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kolo/app/providers.dart';
+import 'package:kolo/app/theme.dart';
 import 'package:kolo/app/widgets/sync_widgets.dart';
 import 'package:kolo/core/api/api_client.dart';
 import 'package:kolo/features/settings/devices_screen.dart';
@@ -25,7 +26,7 @@ void main() {
         apiClientProvider.overrideWithValue(api),
         syncStateProvider.overrideWith((ref) async => const SyncState(3, null, null)),
       ],
-      child: const MaterialApp(home: DevicesScreen()),
+      child: MaterialApp(theme: KoloTheme.light(), home: const DevicesScreen()),
     ));
     await tester.pumpAndSettle();
   }

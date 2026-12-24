@@ -5,6 +5,7 @@ import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kolo/app/theme.dart';
 import 'package:kolo/core/api/api_client.dart';
 import 'package:kolo/core/db/database.dart';
 import 'package:kolo/core/events/event_store.dart';
@@ -181,7 +182,7 @@ void main() {
     MobileMoneyStatus? confirmed;
     await tester.pumpWidget(ProviderScope(
       overrides: [mobileMoneyFlowProvider.overrideWithValue(MobileMoneyFlow(client, interval: Duration.zero))],
-      child: MaterialApp(
+      child: MaterialApp(theme: KoloTheme.light(),
         home: Scaffold(
           body: MobileMoneyPanel(amount: 2500, saleId: 's1', onConfirmed: (s) => confirmed = s, onCash: () => cash = true),
         ),
@@ -202,7 +203,7 @@ void main() {
     final got = <MobileMoneyStatus>[];
     await tester.pumpWidget(ProviderScope(
       overrides: [mobileMoneyFlowProvider.overrideWithValue(MobileMoneyFlow(client, interval: Duration.zero))],
-      child: MaterialApp(home: Scaffold(body: MobileMoneyPanel(amount: 2500, saleId: 's1', onConfirmed: got.add))),
+      child: MaterialApp(theme: KoloTheme.light(), home: Scaffold(body: MobileMoneyPanel(amount: 2500, saleId: 's1', onConfirmed: got.add))),
     ));
     await tester.enterText(find.byType(TextField), '670000005');
     await tester.tap(find.textContaining('Demander'));

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kolo/app/theme.dart';
 import 'package:kolo/features/sale/payment_method_picker.dart';
 
 void main() {
@@ -24,7 +25,7 @@ void main() {
     var chosen = PayMethod.cash;
     await tester.pumpWidget(ProviderScope(
       overrides: [onlineProvider.overrideWith((ref) => Stream.value(false))],
-      child: MaterialApp(
+      child: MaterialApp(theme: KoloTheme.light(),
         home: Scaffold(body: StatefulBuilder(builder: (context, set) => PaymentMethodPicker(selected: chosen, onChanged: (m) => set(() => chosen = m)))),
       ),
     ));

@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kolo/app/providers.dart';
 import 'package:kolo/app/session.dart';
+import 'package:kolo/app/theme.dart';
 import 'package:kolo/core/db/database.dart';
 import 'package:kolo/core/events/event_store.dart';
 import 'package:kolo/core/money/fcfa.dart';
@@ -198,7 +199,7 @@ void main() {
           shopId: shopId, shopName: 'Boutique', role: 'owner', seriesPrefix: 'C01'));
     });
     Future<void> show(Widget w) async {
-      await tester.pumpWidget(ProviderScope(overrides: [databaseProvider.overrideWithValue(db), tokenVaultProvider.overrideWithValue(vault)], child: MaterialApp(home: w)));
+      await tester.pumpWidget(ProviderScope(overrides: [databaseProvider.overrideWithValue(db), tokenVaultProvider.overrideWithValue(vault)], child: MaterialApp(theme: KoloTheme.light(), home: w)));
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
       await tester.pumpAndSettle();
     }
