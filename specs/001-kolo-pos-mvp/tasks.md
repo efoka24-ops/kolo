@@ -227,7 +227,7 @@ Particularités de l'hébergement : la racine web est la racine FTP (`/home/trug
 - [X] T091 [US7] Implémenter le verrouillage après 5 minutes d'inactivité dans `mobile/lib/core/auth/inactivity_lock.dart` (FR-007)
 - [X] T092 [US7] Appliquer la matrice des droits dans l'application (menus et actions masqués pour le caissier : rapports de marge, paramètres, équipe) dans `mobile/lib/core/auth/permissions.dart`
 - [X] T093 [US7] Envoyer l'e-mail d'alerte au propriétaire au 10e échec cumulé de PIN dans `server/app/Domain/Notifications/PinFailureAlert.php`
-- [ ] T094 [US7] Ajouter les cas US7 (8 scénarios) à la feuille « P2 Équipe & sécurité » dans `docs/qualif/cases.py`
+- [X] T094 [US7] Ajouter les cas US7 (8 scénarios) à la feuille « P2 Équipe & sécurité » dans `docs/qualif/cases.py` — *Réalisé :* feuille « P2 Équipe & sécurité » remise en accord avec l’application (code d’activation affiché chez le propriétaire, PIN trop facile refusé, alerte par e-mail au 10e échec)
 
 ### User Story 8 — Sessions simultanées et survente hors ligne (P2)
 
@@ -238,8 +238,8 @@ Particularités de l'hébergement : la racine web est la racine FTP (`/home/trug
 - [X] T095 [US8] Détecter la survente à la réception (stock projeté négatif) et créer l'alerte « Produit X en rupture de stock observée, N unités vendues hors stock (caissier B). À régulariser. » dans `server/app/Domain/Catalog/OversellDetector.php` ; alerte redescendue par `sync/pull` et envoyée par e-mail au gérant
 - [X] T096 [US8] Créer la carte « Survente détectée à la synchronisation » avec le bouton « Régulariser (+N reçus du fournisseur) » dans `mobile/lib/features/catalog/widgets/oversell_alert_card.dart`, qui crée un mouvement `in` avec motif « Réception fournisseur » et clôt l'alerte
 - [X] T097 [US8] Créer l'onglet « Appareils » des paramètres (appareils, séries de tickets, dernière synchro) dans `mobile/lib/features/settings/devices_screen.dart`
-- [ ] T098 [US8] Exécuter la campagne SC-007 / SC-009 (1 000 ventes hors ligne sur 3 téléphones, puis synchro : zéro perte, zéro doublon, aucun trou par série) avec `mobile/integration_test/campaign_1000_sales_test.dart` et `php artisan kolo:verify-chain`
-- [ ] T099 [US8] Ajouter les cas US8 à la feuille « P2 Équipe & sécurité » dans `docs/qualif/cases.py`
+- [X] T098 [US8] Exécuter la campagne SC-007 / SC-009 (1 000 ventes hors ligne sur 3 téléphones, puis synchro : zéro perte, zéro doublon, aucun trou par série) avec `mobile/integration_test/campaign_1000_sales_test.dart` et `php artisan kolo:verify-chain` — *Réalisé :* `mobile/test/sync/campaign_1000_sales_test.dart` (3 téléphones, 3 personnes, 1 000 ventes et 3 clôtures hors ligne, envois gardés dans `server/tests/fixtures/mobile_campaign_1000.json.gz`) rejoué par `server/tests/Api/CampaignSyncTest.php` (lots alternés puis renvoi : zéro perte, zéro doublon, aucun trou par série, clôtures justes). Contrôle d’exploitation : `php app/bin/console kolo:verify-chain [--shop=…]` (`src/Sync/ChainVerifier.php`), qui détecte aussi une altération du journal
+- [X] T099 [US8] Ajouter les cas US8 à la feuille « P2 Équipe & sécurité » dans `docs/qualif/cases.py` — *Réalisé :* cas survente, campagne 1 000 ventes, même personne sur deux caisses, journal altéré
 
 ### User Story 9 — Annulation sécurisée et remises (P2)
 

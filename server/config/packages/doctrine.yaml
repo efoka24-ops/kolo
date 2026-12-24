@@ -3,3 +3,10 @@ doctrine:
         url: '%env(resolve:DATABASE_URL)%'
         profiling_collect_backtrace: '%kernel.debug%'
         use_savepoints: true
+
+# En test, ne pas garder chaque requête en mémoire (les gros rejeux de synchro épuiseraient la mémoire).
+when@test:
+    doctrine:
+        dbal:
+            profiling: false
+            profiling_collect_backtrace: false
