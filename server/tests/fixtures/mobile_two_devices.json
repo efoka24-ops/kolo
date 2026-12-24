@@ -1,0 +1,1620 @@
+{
+  "shop_id": "a0000000-0000-4000-8000-000000000002",
+  "user_id": "b0000000-0000-4000-8000-000000000002",
+  "devices": [
+    {
+      "device_id": "d0000000-0000-4000-8000-00000000000a",
+      "pushes": [
+        [
+          {
+            "event_id": "e0000002-0000-4000-8000-00000000000a",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 1,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:02:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e0000001-0000-4000-8000-00000000000a",
+              "name": "Rayon A01",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+            "hash": "855cc9f403830d4a2e677f1cc5b1391e6508b793eac5bfed6be24172c80ede83"
+          },
+          {
+            "event_id": "e0000004-0000-4000-8000-00000000000a",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 2,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:04:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e0000003-0000-4000-8000-00000000000a",
+              "name": "Rayon A02",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "855cc9f403830d4a2e677f1cc5b1391e6508b793eac5bfed6be24172c80ede83",
+            "hash": "88565ad88da3efed531ca73b634362cd09c1270e8125efe845e3b83489089c88"
+          },
+          {
+            "event_id": "e0000006-0000-4000-8000-00000000000a",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 3,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:06:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e0000005-0000-4000-8000-00000000000a",
+              "name": "Rayon A03",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "88565ad88da3efed531ca73b634362cd09c1270e8125efe845e3b83489089c88",
+            "hash": "6bf8bb664b114220c4a64c762e5631bd34c474f62b4e960c827be64d83a9e968"
+          },
+          {
+            "event_id": "e0000008-0000-4000-8000-00000000000a",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 4,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:08:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e0000007-0000-4000-8000-00000000000a",
+              "name": "Rayon A04",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "6bf8bb664b114220c4a64c762e5631bd34c474f62b4e960c827be64d83a9e968",
+            "hash": "21c03f8bd6a8c9877f73365af32f80f68ab979be4c882a4c664c1851fb68fa8e"
+          },
+          {
+            "event_id": "e000000a-0000-4000-8000-00000000000a",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 5,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:10:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e0000009-0000-4000-8000-00000000000a",
+              "name": "Rayon A05",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "21c03f8bd6a8c9877f73365af32f80f68ab979be4c882a4c664c1851fb68fa8e",
+            "hash": "9ed4fccd7919c9dd980c4fa7d141c11b7212d5a9fc85d9aafa28a0e45eedd966"
+          },
+          {
+            "event_id": "e000000c-0000-4000-8000-00000000000a",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 6,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:12:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e000000b-0000-4000-8000-00000000000a",
+              "name": "Rayon A06",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "9ed4fccd7919c9dd980c4fa7d141c11b7212d5a9fc85d9aafa28a0e45eedd966",
+            "hash": "466e22a5009f6d575759ca63a9c160671263f68695a96e4bda8a2aa1de5a93b6"
+          },
+          {
+            "event_id": "e000000e-0000-4000-8000-00000000000a",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 7,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:14:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e000000d-0000-4000-8000-00000000000a",
+              "name": "Rayon A07",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "466e22a5009f6d575759ca63a9c160671263f68695a96e4bda8a2aa1de5a93b6",
+            "hash": "27162f534d12f6d7826a0d457b95de4f2a76be3cb1b7dfc2567c71f95a357eb8"
+          },
+          {
+            "event_id": "e0000010-0000-4000-8000-00000000000a",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 8,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:16:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e000000f-0000-4000-8000-00000000000a",
+              "name": "Rayon A08",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "27162f534d12f6d7826a0d457b95de4f2a76be3cb1b7dfc2567c71f95a357eb8",
+            "hash": "42b81338d84e1667a782cb8d6a0c8766b9cc332bd1e76b5a2ced0f402a9b05da"
+          },
+          {
+            "event_id": "e0000012-0000-4000-8000-00000000000a",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 9,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:18:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e0000011-0000-4000-8000-00000000000a",
+              "name": "Rayon A09",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "42b81338d84e1667a782cb8d6a0c8766b9cc332bd1e76b5a2ced0f402a9b05da",
+            "hash": "5e401f1235fa27c67e34c6978d25ce8695c38e02e3601784327b3a40f99aae4f"
+          },
+          {
+            "event_id": "e0000014-0000-4000-8000-00000000000a",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 10,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:20:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e0000013-0000-4000-8000-00000000000a",
+              "name": "Rayon A10",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "5e401f1235fa27c67e34c6978d25ce8695c38e02e3601784327b3a40f99aae4f",
+            "hash": "c084c0a40c73deda732b145f8a9295862c5672b794790b29ace77077df5335e4"
+          },
+          {
+            "event_id": "e0000016-0000-4000-8000-00000000000a",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 11,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:22:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e0000015-0000-4000-8000-00000000000a",
+              "name": "Rayon A11",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "c084c0a40c73deda732b145f8a9295862c5672b794790b29ace77077df5335e4",
+            "hash": "a0f3dec9aa0ce486b1c657833995fcd9db53623784c09bc756144b1a3e99cc4c"
+          },
+          {
+            "event_id": "e0000018-0000-4000-8000-00000000000a",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 12,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:24:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e0000017-0000-4000-8000-00000000000a",
+              "name": "Rayon A12",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "a0f3dec9aa0ce486b1c657833995fcd9db53623784c09bc756144b1a3e99cc4c",
+            "hash": "4b95c34370416778895c5227e0fc675aecf7ce3f271f66957c60e450e70ee4f4"
+          },
+          {
+            "event_id": "e000001a-0000-4000-8000-00000000000a",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 13,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:26:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e0000019-0000-4000-8000-00000000000a",
+              "name": "Rayon A13",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "4b95c34370416778895c5227e0fc675aecf7ce3f271f66957c60e450e70ee4f4",
+            "hash": "e6b106d5de144e03b34f16d2f4e1278d643064b1055f6c5ba3dd4f14969fe410"
+          },
+          {
+            "event_id": "e000001c-0000-4000-8000-00000000000a",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 14,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:28:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e000001b-0000-4000-8000-00000000000a",
+              "name": "Rayon A14",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "e6b106d5de144e03b34f16d2f4e1278d643064b1055f6c5ba3dd4f14969fe410",
+            "hash": "f902a69a59202a7f68fa65987cd328450846e9bbae9346d3dc7f214a7f2100b9"
+          },
+          {
+            "event_id": "e000001e-0000-4000-8000-00000000000a",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 15,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:30:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e000001d-0000-4000-8000-00000000000a",
+              "name": "Rayon A15",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "f902a69a59202a7f68fa65987cd328450846e9bbae9346d3dc7f214a7f2100b9",
+            "hash": "238e3ac4ecd44589c12c1a37c3ee253a47a52440feeb16b8efbeddef2ddd9174"
+          },
+          {
+            "event_id": "e0000020-0000-4000-8000-00000000000a",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 16,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:32:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e000001f-0000-4000-8000-00000000000a",
+              "name": "Rayon A16",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "238e3ac4ecd44589c12c1a37c3ee253a47a52440feeb16b8efbeddef2ddd9174",
+            "hash": "a4cd9945844da6456b0e33b3086e42e284d4a60dbed920527d6bbd0913992f64"
+          },
+          {
+            "event_id": "e0000022-0000-4000-8000-00000000000a",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 17,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:34:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e0000021-0000-4000-8000-00000000000a",
+              "name": "Rayon A17",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "a4cd9945844da6456b0e33b3086e42e284d4a60dbed920527d6bbd0913992f64",
+            "hash": "bb6ef88980275d7a7a49f420e37ac99cf656e3db9ae14b20aed4eb2148d65ce2"
+          },
+          {
+            "event_id": "e0000024-0000-4000-8000-00000000000a",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 18,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:36:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e0000023-0000-4000-8000-00000000000a",
+              "name": "Rayon A18",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "bb6ef88980275d7a7a49f420e37ac99cf656e3db9ae14b20aed4eb2148d65ce2",
+            "hash": "9421788aa7084c685afe76d67ab3f263e0140cb08c146e8c8aca93f5b74547d5"
+          },
+          {
+            "event_id": "e0000026-0000-4000-8000-00000000000a",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 19,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:38:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e0000025-0000-4000-8000-00000000000a",
+              "name": "Rayon A19",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "9421788aa7084c685afe76d67ab3f263e0140cb08c146e8c8aca93f5b74547d5",
+            "hash": "72e7a4da6d6641227eabed0fbf2713c680340df7e4112e42003204198c313ae3"
+          },
+          {
+            "event_id": "e0000028-0000-4000-8000-00000000000a",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 20,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:40:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e0000027-0000-4000-8000-00000000000a",
+              "name": "Rayon A20",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "72e7a4da6d6641227eabed0fbf2713c680340df7e4112e42003204198c313ae3",
+            "hash": "513563b7e754b5041ce84d63b69b3eeb3acbfc0e6da263a9dd3f931866c5d554"
+          },
+          {
+            "event_id": "e000002a-0000-4000-8000-00000000000a",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 21,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:42:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e0000029-0000-4000-8000-00000000000a",
+              "name": "Rayon A21",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "513563b7e754b5041ce84d63b69b3eeb3acbfc0e6da263a9dd3f931866c5d554",
+            "hash": "854e2fe4519ec3f17d86e0fbb02ead8c182765f46532ba05fc7ef5bbf49058de"
+          },
+          {
+            "event_id": "e000002c-0000-4000-8000-00000000000a",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 22,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:44:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e000002b-0000-4000-8000-00000000000a",
+              "name": "Rayon A22",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "854e2fe4519ec3f17d86e0fbb02ead8c182765f46532ba05fc7ef5bbf49058de",
+            "hash": "6f8a288929e3f16043ab8f2019fc6577d2d2e5bf9e9a8ee4f57e1fc4da04361c"
+          },
+          {
+            "event_id": "e000002e-0000-4000-8000-00000000000a",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 23,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:46:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e000002d-0000-4000-8000-00000000000a",
+              "name": "Rayon A23",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "6f8a288929e3f16043ab8f2019fc6577d2d2e5bf9e9a8ee4f57e1fc4da04361c",
+            "hash": "ecf1f10fb8819ad2eb8eaf371c3e8c84295611d9f6f2f21d2b043414089886c9"
+          },
+          {
+            "event_id": "e0000030-0000-4000-8000-00000000000a",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 24,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:48:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e000002f-0000-4000-8000-00000000000a",
+              "name": "Rayon A24",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "ecf1f10fb8819ad2eb8eaf371c3e8c84295611d9f6f2f21d2b043414089886c9",
+            "hash": "f7618411c57210776308140403b83bea4c78f104e6f678102a10fd452ef46fa4"
+          },
+          {
+            "event_id": "e0000032-0000-4000-8000-00000000000a",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 25,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:50:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e0000031-0000-4000-8000-00000000000a",
+              "name": "Rayon A25",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "f7618411c57210776308140403b83bea4c78f104e6f678102a10fd452ef46fa4",
+            "hash": "c40472d7e372b9e28a9d3a669daa07044502ea6c488fde820611427d760d80e0"
+          },
+          {
+            "event_id": "e0000034-0000-4000-8000-00000000000a",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 26,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:52:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e0000033-0000-4000-8000-00000000000a",
+              "name": "Rayon A26",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "c40472d7e372b9e28a9d3a669daa07044502ea6c488fde820611427d760d80e0",
+            "hash": "8ab5172335c602c51a952e1e12e218fd349cd3b8dcff721fc2d4893c93804e0e"
+          },
+          {
+            "event_id": "e0000036-0000-4000-8000-00000000000a",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 27,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:54:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e0000035-0000-4000-8000-00000000000a",
+              "name": "Rayon A27",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "8ab5172335c602c51a952e1e12e218fd349cd3b8dcff721fc2d4893c93804e0e",
+            "hash": "1458bbbc65eee56c28b4be58aed096e2bb4b1a11d1cde2e7e3abbe45127f6170"
+          },
+          {
+            "event_id": "e0000038-0000-4000-8000-00000000000a",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 28,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:56:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e0000037-0000-4000-8000-00000000000a",
+              "name": "Rayon A28",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "1458bbbc65eee56c28b4be58aed096e2bb4b1a11d1cde2e7e3abbe45127f6170",
+            "hash": "40056257a2b187218574ed5fa4140da0cc5ea7ce4e10c432f6bdd1c8812322cb"
+          },
+          {
+            "event_id": "e000003a-0000-4000-8000-00000000000a",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 29,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:58:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e0000039-0000-4000-8000-00000000000a",
+              "name": "Rayon A29",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "40056257a2b187218574ed5fa4140da0cc5ea7ce4e10c432f6bdd1c8812322cb",
+            "hash": "94432d0466706fbf239f3c59437d192072d957e750e7a42a3ed455b054d5d1f9"
+          },
+          {
+            "event_id": "e000003c-0000-4000-8000-00000000000a",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 30,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:00:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e000003b-0000-4000-8000-00000000000a",
+              "name": "Rayon A30",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "94432d0466706fbf239f3c59437d192072d957e750e7a42a3ed455b054d5d1f9",
+            "hash": "e88c9366d75b026772355109c23fd0777c891749c0a4c7d838c9c8fe678a9067"
+          },
+          {
+            "event_id": "e000003e-0000-4000-8000-00000000000a",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 31,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:02:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e000003d-0000-4000-8000-00000000000a",
+              "name": "Rayon A31",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "e88c9366d75b026772355109c23fd0777c891749c0a4c7d838c9c8fe678a9067",
+            "hash": "564f9d0764054911b3157d6fcf0b804da9321a7043ad393d35af7e05f8d2c0d8"
+          },
+          {
+            "event_id": "e0000040-0000-4000-8000-00000000000a",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 32,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:04:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e000003f-0000-4000-8000-00000000000a",
+              "name": "Rayon A32",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "564f9d0764054911b3157d6fcf0b804da9321a7043ad393d35af7e05f8d2c0d8",
+            "hash": "7da5806dc1ee76bf7279941c9a93ef5ce5bbb0e31e2264bf7bdd2fdccc575c05"
+          },
+          {
+            "event_id": "e0000042-0000-4000-8000-00000000000a",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 33,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:06:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e0000041-0000-4000-8000-00000000000a",
+              "name": "Rayon A33",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "7da5806dc1ee76bf7279941c9a93ef5ce5bbb0e31e2264bf7bdd2fdccc575c05",
+            "hash": "c7eedbb0ed780b7858b09c90386f2fe26a0df9235338d036bcafce70f9b7321d"
+          },
+          {
+            "event_id": "e0000044-0000-4000-8000-00000000000a",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 34,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:08:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e0000043-0000-4000-8000-00000000000a",
+              "name": "Rayon A34",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "c7eedbb0ed780b7858b09c90386f2fe26a0df9235338d036bcafce70f9b7321d",
+            "hash": "c8b48b1cd3629f431186489ff8e20609b02193d0ebba0f7f75dfdf8fa4cbf22a"
+          },
+          {
+            "event_id": "e0000046-0000-4000-8000-00000000000a",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 35,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:10:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e0000045-0000-4000-8000-00000000000a",
+              "name": "Rayon A35",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "c8b48b1cd3629f431186489ff8e20609b02193d0ebba0f7f75dfdf8fa4cbf22a",
+            "hash": "82f0648c4ff075d5f1e3cb354726bbe7631ba7a6e0501c09a7fecc82ce4e1180"
+          },
+          {
+            "event_id": "e0000048-0000-4000-8000-00000000000a",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 36,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:12:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e0000047-0000-4000-8000-00000000000a",
+              "name": "Rayon A36",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "82f0648c4ff075d5f1e3cb354726bbe7631ba7a6e0501c09a7fecc82ce4e1180",
+            "hash": "6d5a4629b20bcaaccff205ef2e77f148789bcca0539ad5240ada040f1d8e80b0"
+          },
+          {
+            "event_id": "e000004a-0000-4000-8000-00000000000a",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 37,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:14:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e0000049-0000-4000-8000-00000000000a",
+              "name": "Rayon A37",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "6d5a4629b20bcaaccff205ef2e77f148789bcca0539ad5240ada040f1d8e80b0",
+            "hash": "2d505ede57dc5f75e17c1b846d1d3bdea90598fac993ca1230e860fd65991ed9"
+          },
+          {
+            "event_id": "e000004c-0000-4000-8000-00000000000a",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 38,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:16:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e000004b-0000-4000-8000-00000000000a",
+              "name": "Rayon A38",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "2d505ede57dc5f75e17c1b846d1d3bdea90598fac993ca1230e860fd65991ed9",
+            "hash": "da59887d41c2bbc6001940a873198d344762ec3026f9a74d89a335e4e8cd191b"
+          },
+          {
+            "event_id": "e000004e-0000-4000-8000-00000000000a",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 39,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:18:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e000004d-0000-4000-8000-00000000000a",
+              "name": "Rayon A39",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "da59887d41c2bbc6001940a873198d344762ec3026f9a74d89a335e4e8cd191b",
+            "hash": "ac2a623fbe4b3e716418d0987e630ead5142d40b65f04cbd9513d44dac52f73e"
+          },
+          {
+            "event_id": "e0000050-0000-4000-8000-00000000000a",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 40,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:20:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e000004f-0000-4000-8000-00000000000a",
+              "name": "Rayon A40",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "ac2a623fbe4b3e716418d0987e630ead5142d40b65f04cbd9513d44dac52f73e",
+            "hash": "4da3c859e69df75b0a5baf2b62e298a1b9166a8e05b42c496f0e55d2a28b18cf"
+          },
+          {
+            "event_id": "e0000052-0000-4000-8000-00000000000a",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 41,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:22:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e0000051-0000-4000-8000-00000000000a",
+              "name": "Rayon A41",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "4da3c859e69df75b0a5baf2b62e298a1b9166a8e05b42c496f0e55d2a28b18cf",
+            "hash": "f0f84c77ed941c76161d16fc1cfb7940f29c9e9fa5fe46d1b78d2e3e28407636"
+          },
+          {
+            "event_id": "e0000054-0000-4000-8000-00000000000a",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 42,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:24:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e0000053-0000-4000-8000-00000000000a",
+              "name": "Rayon A42",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "f0f84c77ed941c76161d16fc1cfb7940f29c9e9fa5fe46d1b78d2e3e28407636",
+            "hash": "974dcac64046eeda132a6320d7103a3848ca52269c03f0ddbf4c9c3c236a5df4"
+          },
+          {
+            "event_id": "e0000056-0000-4000-8000-00000000000a",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 43,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:26:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e0000055-0000-4000-8000-00000000000a",
+              "name": "Rayon A43",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "974dcac64046eeda132a6320d7103a3848ca52269c03f0ddbf4c9c3c236a5df4",
+            "hash": "a4394e8d2982df48ae486a2f407e9995c5ec07e8a7fed9be64c6b08ad83008c5"
+          },
+          {
+            "event_id": "e0000058-0000-4000-8000-00000000000a",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 44,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:28:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e0000057-0000-4000-8000-00000000000a",
+              "name": "Rayon A44",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "a4394e8d2982df48ae486a2f407e9995c5ec07e8a7fed9be64c6b08ad83008c5",
+            "hash": "2d7ebd949d84e6ad0af35394228f2c7b09d9b9e5aaf46831c5c388baaad81eae"
+          },
+          {
+            "event_id": "e000005a-0000-4000-8000-00000000000a",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 45,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:30:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e0000059-0000-4000-8000-00000000000a",
+              "name": "Rayon A45",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "2d7ebd949d84e6ad0af35394228f2c7b09d9b9e5aaf46831c5c388baaad81eae",
+            "hash": "0e3bc1ff1a9852070414a77c1ba697cb9a6da77263bf45d425864eb1715d4e86"
+          },
+          {
+            "event_id": "e000005c-0000-4000-8000-00000000000a",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 46,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:32:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e000005b-0000-4000-8000-00000000000a",
+              "name": "Rayon A46",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "0e3bc1ff1a9852070414a77c1ba697cb9a6da77263bf45d425864eb1715d4e86",
+            "hash": "d374ffa4f734226f4d0d6e2b41f45e57c77a9544253efcbccb0bcce4ac473d55"
+          },
+          {
+            "event_id": "e000005e-0000-4000-8000-00000000000a",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 47,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:34:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e000005d-0000-4000-8000-00000000000a",
+              "name": "Rayon A47",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "d374ffa4f734226f4d0d6e2b41f45e57c77a9544253efcbccb0bcce4ac473d55",
+            "hash": "f8505cdb21f6da046e93a13f35a846311633f38bd9e3ed1f971389af8e08489a"
+          },
+          {
+            "event_id": "e0000060-0000-4000-8000-00000000000a",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 48,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:36:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e000005f-0000-4000-8000-00000000000a",
+              "name": "Rayon A48",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "f8505cdb21f6da046e93a13f35a846311633f38bd9e3ed1f971389af8e08489a",
+            "hash": "8764a528a1d3778252595701d78c6ac5f03dfb0b02ff49b08372a8175fc92bf5"
+          },
+          {
+            "event_id": "e0000062-0000-4000-8000-00000000000a",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 49,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:38:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e0000061-0000-4000-8000-00000000000a",
+              "name": "Rayon A49",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "8764a528a1d3778252595701d78c6ac5f03dfb0b02ff49b08372a8175fc92bf5",
+            "hash": "24b681b5a679b3af7ca5118f8a1259517f2db4cdaa6234ea254f132345da0763"
+          },
+          {
+            "event_id": "e0000064-0000-4000-8000-00000000000a",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 50,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:40:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e0000063-0000-4000-8000-00000000000a",
+              "name": "Rayon A50",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "24b681b5a679b3af7ca5118f8a1259517f2db4cdaa6234ea254f132345da0763",
+            "hash": "830bbcc1d854942251c20746bfc4a071aa4d77717dbd75a6d4b5edd611871f65"
+          }
+        ]
+      ]
+    },
+    {
+      "device_id": "d0000000-0000-4000-8000-00000000000b",
+      "pushes": [
+        [
+          {
+            "event_id": "e1000002-0000-4000-8000-00000000000b",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 1,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:02:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e1000001-0000-4000-8000-00000000000b",
+              "name": "Rayon B01",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+            "hash": "79ffb16f69013bb960df76855c5570fbf64715139f393a65d654f750373eab67"
+          },
+          {
+            "event_id": "e1000004-0000-4000-8000-00000000000b",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 2,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:04:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e1000003-0000-4000-8000-00000000000b",
+              "name": "Rayon B02",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "79ffb16f69013bb960df76855c5570fbf64715139f393a65d654f750373eab67",
+            "hash": "83d074024ade7e620a37fbc9cedb140d82b5041b064ec7505a14ec1c72294acf"
+          },
+          {
+            "event_id": "e1000006-0000-4000-8000-00000000000b",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 3,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:06:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e1000005-0000-4000-8000-00000000000b",
+              "name": "Rayon B03",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "83d074024ade7e620a37fbc9cedb140d82b5041b064ec7505a14ec1c72294acf",
+            "hash": "8f317bf31472a22c445fca41de9872ec475b9a1688ca948c2b8e20aac115a275"
+          },
+          {
+            "event_id": "e1000008-0000-4000-8000-00000000000b",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 4,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:08:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e1000007-0000-4000-8000-00000000000b",
+              "name": "Rayon B04",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "8f317bf31472a22c445fca41de9872ec475b9a1688ca948c2b8e20aac115a275",
+            "hash": "d5b1076fe7b9a6f8890322e4ba27a6c1ef8952b8629544dc0ec5ab8f5ef954fe"
+          },
+          {
+            "event_id": "e100000a-0000-4000-8000-00000000000b",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 5,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:10:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e1000009-0000-4000-8000-00000000000b",
+              "name": "Rayon B05",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "d5b1076fe7b9a6f8890322e4ba27a6c1ef8952b8629544dc0ec5ab8f5ef954fe",
+            "hash": "308e959276dcc48dad64694ce248448949ab1765e64833c1a82bb3e1f4d57e64"
+          },
+          {
+            "event_id": "e100000c-0000-4000-8000-00000000000b",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 6,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:12:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e100000b-0000-4000-8000-00000000000b",
+              "name": "Rayon B06",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "308e959276dcc48dad64694ce248448949ab1765e64833c1a82bb3e1f4d57e64",
+            "hash": "6c46b4049468b31988cc03b81b3bd6e78258c97872e5a122cfb952c7e5d68c27"
+          },
+          {
+            "event_id": "e100000e-0000-4000-8000-00000000000b",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 7,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:14:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e100000d-0000-4000-8000-00000000000b",
+              "name": "Rayon B07",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "6c46b4049468b31988cc03b81b3bd6e78258c97872e5a122cfb952c7e5d68c27",
+            "hash": "09ddc7b29e93a6111394d6baa8ca50d9e6266cad6f3f9e2ce2d6b568dca23d82"
+          },
+          {
+            "event_id": "e1000010-0000-4000-8000-00000000000b",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 8,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:16:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e100000f-0000-4000-8000-00000000000b",
+              "name": "Rayon B08",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "09ddc7b29e93a6111394d6baa8ca50d9e6266cad6f3f9e2ce2d6b568dca23d82",
+            "hash": "c6ba7430345ae69fec5a494b94a7a9c91fcd0867a5d8304e410456a489ea6a0b"
+          },
+          {
+            "event_id": "e1000012-0000-4000-8000-00000000000b",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 9,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:18:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e1000011-0000-4000-8000-00000000000b",
+              "name": "Rayon B09",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "c6ba7430345ae69fec5a494b94a7a9c91fcd0867a5d8304e410456a489ea6a0b",
+            "hash": "35f717eff1e52a3b00989bd964e04e794fa58035c8339a2324ce0627400750ba"
+          },
+          {
+            "event_id": "e1000014-0000-4000-8000-00000000000b",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 10,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:20:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e1000013-0000-4000-8000-00000000000b",
+              "name": "Rayon B10",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "35f717eff1e52a3b00989bd964e04e794fa58035c8339a2324ce0627400750ba",
+            "hash": "011bbe416a7b021b27ad9f9288f368a493913d7cbc56f576fd0a231b10713c4d"
+          },
+          {
+            "event_id": "e1000016-0000-4000-8000-00000000000b",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 11,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:22:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e1000015-0000-4000-8000-00000000000b",
+              "name": "Rayon B11",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "011bbe416a7b021b27ad9f9288f368a493913d7cbc56f576fd0a231b10713c4d",
+            "hash": "2d2939269e9e8017eb356a2527a0bf3280cf63f844948d35b130bf59e66ed5cb"
+          },
+          {
+            "event_id": "e1000018-0000-4000-8000-00000000000b",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 12,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:24:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e1000017-0000-4000-8000-00000000000b",
+              "name": "Rayon B12",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "2d2939269e9e8017eb356a2527a0bf3280cf63f844948d35b130bf59e66ed5cb",
+            "hash": "77550f8d5f37247e82ad381f5d70b7bfa603f27d43e0fa9a6b2b6805b1669ec1"
+          },
+          {
+            "event_id": "e100001a-0000-4000-8000-00000000000b",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 13,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:26:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e1000019-0000-4000-8000-00000000000b",
+              "name": "Rayon B13",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "77550f8d5f37247e82ad381f5d70b7bfa603f27d43e0fa9a6b2b6805b1669ec1",
+            "hash": "5328aab201cded730aa47bf73df8da960c5a8895a3c302d42a439ceb651c0635"
+          },
+          {
+            "event_id": "e100001c-0000-4000-8000-00000000000b",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 14,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:28:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e100001b-0000-4000-8000-00000000000b",
+              "name": "Rayon B14",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "5328aab201cded730aa47bf73df8da960c5a8895a3c302d42a439ceb651c0635",
+            "hash": "71db5ef41ca459ab6c6b69588d455b13c7a0f59cde775aa1cd94008e0c0bebaf"
+          },
+          {
+            "event_id": "e100001e-0000-4000-8000-00000000000b",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 15,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:30:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e100001d-0000-4000-8000-00000000000b",
+              "name": "Rayon B15",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "71db5ef41ca459ab6c6b69588d455b13c7a0f59cde775aa1cd94008e0c0bebaf",
+            "hash": "41f94e8c1a8f5d1d4fbb5dbdb3cac44ec035521f342b3604a5548feda9a8dd81"
+          },
+          {
+            "event_id": "e1000020-0000-4000-8000-00000000000b",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 16,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:32:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e100001f-0000-4000-8000-00000000000b",
+              "name": "Rayon B16",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "41f94e8c1a8f5d1d4fbb5dbdb3cac44ec035521f342b3604a5548feda9a8dd81",
+            "hash": "ddd58a63cdb0c3876d6b2d7af8f1b1e1f18fa5b4f04733fbba72660a2140120d"
+          },
+          {
+            "event_id": "e1000022-0000-4000-8000-00000000000b",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 17,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:34:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e1000021-0000-4000-8000-00000000000b",
+              "name": "Rayon B17",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "ddd58a63cdb0c3876d6b2d7af8f1b1e1f18fa5b4f04733fbba72660a2140120d",
+            "hash": "b381ca1b3208a752dd7977ce437a8cffee8d2c193ba1c87dc9c8a0065183f44a"
+          },
+          {
+            "event_id": "e1000024-0000-4000-8000-00000000000b",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 18,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:36:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e1000023-0000-4000-8000-00000000000b",
+              "name": "Rayon B18",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "b381ca1b3208a752dd7977ce437a8cffee8d2c193ba1c87dc9c8a0065183f44a",
+            "hash": "71e71a6e66e20dfb10e550fed6ac97283cb897c11a650a8f753b54c678914ec7"
+          },
+          {
+            "event_id": "e1000026-0000-4000-8000-00000000000b",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 19,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:38:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e1000025-0000-4000-8000-00000000000b",
+              "name": "Rayon B19",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "71e71a6e66e20dfb10e550fed6ac97283cb897c11a650a8f753b54c678914ec7",
+            "hash": "8185bb09e02cb692a4bae1f75013b9ae17eaa49df96f2eb901a444d5da55cabb"
+          },
+          {
+            "event_id": "e1000028-0000-4000-8000-00000000000b",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 20,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:40:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e1000027-0000-4000-8000-00000000000b",
+              "name": "Rayon B20",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "8185bb09e02cb692a4bae1f75013b9ae17eaa49df96f2eb901a444d5da55cabb",
+            "hash": "f761debe07ab9f871ea0b05dc28a3a1595fec7e17549b6130a24f86455c80514"
+          },
+          {
+            "event_id": "e100002a-0000-4000-8000-00000000000b",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 21,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:42:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e1000029-0000-4000-8000-00000000000b",
+              "name": "Rayon B21",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "f761debe07ab9f871ea0b05dc28a3a1595fec7e17549b6130a24f86455c80514",
+            "hash": "0406d394922c8c0fc74065ba69f88212eb130fead59e5f823648091985db3adf"
+          },
+          {
+            "event_id": "e100002c-0000-4000-8000-00000000000b",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 22,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:44:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e100002b-0000-4000-8000-00000000000b",
+              "name": "Rayon B22",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "0406d394922c8c0fc74065ba69f88212eb130fead59e5f823648091985db3adf",
+            "hash": "76ac4d5c30b5cd94dd224b59b9c685d31fcab1c602dbdde814ad87489fbc5264"
+          },
+          {
+            "event_id": "e100002e-0000-4000-8000-00000000000b",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 23,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:46:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e100002d-0000-4000-8000-00000000000b",
+              "name": "Rayon B23",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "76ac4d5c30b5cd94dd224b59b9c685d31fcab1c602dbdde814ad87489fbc5264",
+            "hash": "9187bddcccaf8cece6c3953a74e0d617726fb49891deb92c6fb5e278a283d6e7"
+          },
+          {
+            "event_id": "e1000030-0000-4000-8000-00000000000b",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 24,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:48:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e100002f-0000-4000-8000-00000000000b",
+              "name": "Rayon B24",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "9187bddcccaf8cece6c3953a74e0d617726fb49891deb92c6fb5e278a283d6e7",
+            "hash": "29347870946425ecd4349382a1b4006b53c527604f5c07ca54e40b6db911d7ca"
+          },
+          {
+            "event_id": "e1000032-0000-4000-8000-00000000000b",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 25,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:50:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e1000031-0000-4000-8000-00000000000b",
+              "name": "Rayon B25",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "29347870946425ecd4349382a1b4006b53c527604f5c07ca54e40b6db911d7ca",
+            "hash": "5c4e9324d3526eb9cb96db647ddc56eab962313074fa6a2bc839c80d37bb2310"
+          },
+          {
+            "event_id": "e1000034-0000-4000-8000-00000000000b",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 26,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:52:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e1000033-0000-4000-8000-00000000000b",
+              "name": "Rayon B26",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "5c4e9324d3526eb9cb96db647ddc56eab962313074fa6a2bc839c80d37bb2310",
+            "hash": "4a6e25a6bcaf9585c5c4a60eff987938ef2fdcb5805320193bf1209edc0d9cfc"
+          },
+          {
+            "event_id": "e1000036-0000-4000-8000-00000000000b",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 27,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:54:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e1000035-0000-4000-8000-00000000000b",
+              "name": "Rayon B27",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "4a6e25a6bcaf9585c5c4a60eff987938ef2fdcb5805320193bf1209edc0d9cfc",
+            "hash": "41ea318e6cadbf3427286af817f664779bd1ff5c7692e3d5eb9aa03200c004f9"
+          },
+          {
+            "event_id": "e1000038-0000-4000-8000-00000000000b",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 28,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:56:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e1000037-0000-4000-8000-00000000000b",
+              "name": "Rayon B28",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "41ea318e6cadbf3427286af817f664779bd1ff5c7692e3d5eb9aa03200c004f9",
+            "hash": "0a2f1967b41c2198be2bfb1d5e4a00632b9f4bf647a3ad8be9c0fd18fce13e1f"
+          },
+          {
+            "event_id": "e100003a-0000-4000-8000-00000000000b",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 29,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:58:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e1000039-0000-4000-8000-00000000000b",
+              "name": "Rayon B29",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "0a2f1967b41c2198be2bfb1d5e4a00632b9f4bf647a3ad8be9c0fd18fce13e1f",
+            "hash": "b0b3608a9bc107e038f25f9d43a6de59df5f3ae2a830e37504c946560681cc17"
+          },
+          {
+            "event_id": "e100003c-0000-4000-8000-00000000000b",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 30,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:00:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e100003b-0000-4000-8000-00000000000b",
+              "name": "Rayon B30",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "b0b3608a9bc107e038f25f9d43a6de59df5f3ae2a830e37504c946560681cc17",
+            "hash": "a22da19fc9096c830a83b1f30aa1bc82d3a3cebddf7d4dbbb42a0b5a2d00ae56"
+          },
+          {
+            "event_id": "e100003e-0000-4000-8000-00000000000b",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 31,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:02:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e100003d-0000-4000-8000-00000000000b",
+              "name": "Rayon B31",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "a22da19fc9096c830a83b1f30aa1bc82d3a3cebddf7d4dbbb42a0b5a2d00ae56",
+            "hash": "41b5d79b1cab81f0cd203cc136a4eee07cfc518f2047a800ebeedc4897818cd3"
+          },
+          {
+            "event_id": "e1000040-0000-4000-8000-00000000000b",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 32,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:04:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e100003f-0000-4000-8000-00000000000b",
+              "name": "Rayon B32",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "41b5d79b1cab81f0cd203cc136a4eee07cfc518f2047a800ebeedc4897818cd3",
+            "hash": "ff789a20906a43a5aaaf4223d025d2715881f6a4d357996f444fe8578f3fb4a3"
+          },
+          {
+            "event_id": "e1000042-0000-4000-8000-00000000000b",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 33,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:06:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e1000041-0000-4000-8000-00000000000b",
+              "name": "Rayon B33",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "ff789a20906a43a5aaaf4223d025d2715881f6a4d357996f444fe8578f3fb4a3",
+            "hash": "b9fe743fafc430568b9cd3265583e4b9cdbc3915fb6cce914bb371eaa9036106"
+          },
+          {
+            "event_id": "e1000044-0000-4000-8000-00000000000b",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 34,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:08:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e1000043-0000-4000-8000-00000000000b",
+              "name": "Rayon B34",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "b9fe743fafc430568b9cd3265583e4b9cdbc3915fb6cce914bb371eaa9036106",
+            "hash": "00e7e42c9c43c242468f65dd73e972d8cb23a779e7f68c1c988240cbd94128be"
+          },
+          {
+            "event_id": "e1000046-0000-4000-8000-00000000000b",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 35,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:10:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e1000045-0000-4000-8000-00000000000b",
+              "name": "Rayon B35",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "00e7e42c9c43c242468f65dd73e972d8cb23a779e7f68c1c988240cbd94128be",
+            "hash": "d9adc03c7dd975c2d5ad00185cd994867269b77cff20b7f3aac45d4cca4b108c"
+          },
+          {
+            "event_id": "e1000048-0000-4000-8000-00000000000b",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 36,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:12:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e1000047-0000-4000-8000-00000000000b",
+              "name": "Rayon B36",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "d9adc03c7dd975c2d5ad00185cd994867269b77cff20b7f3aac45d4cca4b108c",
+            "hash": "43359699647909cc1c7257bd556ddd8abab16dedfba4a7e53caf38ca8265ba32"
+          },
+          {
+            "event_id": "e100004a-0000-4000-8000-00000000000b",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 37,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:14:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e1000049-0000-4000-8000-00000000000b",
+              "name": "Rayon B37",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "43359699647909cc1c7257bd556ddd8abab16dedfba4a7e53caf38ca8265ba32",
+            "hash": "afd56bd3de9b6439ad608665b3cd7479944320f323189ac58f2131a6d32d9f1a"
+          },
+          {
+            "event_id": "e100004c-0000-4000-8000-00000000000b",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 38,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:16:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e100004b-0000-4000-8000-00000000000b",
+              "name": "Rayon B38",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "afd56bd3de9b6439ad608665b3cd7479944320f323189ac58f2131a6d32d9f1a",
+            "hash": "0c4a5eaaf003710f934a26328c8926d19a3852b40903b288b7cbe927d27688b0"
+          },
+          {
+            "event_id": "e100004e-0000-4000-8000-00000000000b",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 39,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:18:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e100004d-0000-4000-8000-00000000000b",
+              "name": "Rayon B39",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "0c4a5eaaf003710f934a26328c8926d19a3852b40903b288b7cbe927d27688b0",
+            "hash": "693215055725ef9fe8d7edee8d5274294099bec64180e48100e949d4af049fe6"
+          },
+          {
+            "event_id": "e1000050-0000-4000-8000-00000000000b",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 40,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:20:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e100004f-0000-4000-8000-00000000000b",
+              "name": "Rayon B40",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "693215055725ef9fe8d7edee8d5274294099bec64180e48100e949d4af049fe6",
+            "hash": "5f89d2c7c09c1dd518a947c92bfea2a70822fbf3f90f96ed25e0f639c68cea20"
+          },
+          {
+            "event_id": "e1000052-0000-4000-8000-00000000000b",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 41,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:22:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e1000051-0000-4000-8000-00000000000b",
+              "name": "Rayon B41",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "5f89d2c7c09c1dd518a947c92bfea2a70822fbf3f90f96ed25e0f639c68cea20",
+            "hash": "f64c1f3a70bd123d57bf920f76ba9791a77ce238e32426dfe2019058a8b4446a"
+          },
+          {
+            "event_id": "e1000054-0000-4000-8000-00000000000b",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 42,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:24:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e1000053-0000-4000-8000-00000000000b",
+              "name": "Rayon B42",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "f64c1f3a70bd123d57bf920f76ba9791a77ce238e32426dfe2019058a8b4446a",
+            "hash": "3afb84f52e536a4f438def25a79313fd7c95d09590305a2e029118877c5ac85b"
+          },
+          {
+            "event_id": "e1000056-0000-4000-8000-00000000000b",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 43,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:26:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e1000055-0000-4000-8000-00000000000b",
+              "name": "Rayon B43",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "3afb84f52e536a4f438def25a79313fd7c95d09590305a2e029118877c5ac85b",
+            "hash": "ad7123e50fee2e86ac2051952e9234b32f58013e3bb09ebee32bf60f6832c0f9"
+          },
+          {
+            "event_id": "e1000058-0000-4000-8000-00000000000b",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 44,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:28:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e1000057-0000-4000-8000-00000000000b",
+              "name": "Rayon B44",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "ad7123e50fee2e86ac2051952e9234b32f58013e3bb09ebee32bf60f6832c0f9",
+            "hash": "ceb07b8573b01d6705a609db6ee99262d5c87401423a9973709d0e3e5f7293c1"
+          },
+          {
+            "event_id": "e100005a-0000-4000-8000-00000000000b",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 45,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:30:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e1000059-0000-4000-8000-00000000000b",
+              "name": "Rayon B45",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "ceb07b8573b01d6705a609db6ee99262d5c87401423a9973709d0e3e5f7293c1",
+            "hash": "6c40782400861094ddb71db92397980ca55a79ea2fc1ed6ca9d22e5f56a22abb"
+          },
+          {
+            "event_id": "e100005c-0000-4000-8000-00000000000b",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 46,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:32:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e100005b-0000-4000-8000-00000000000b",
+              "name": "Rayon B46",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "6c40782400861094ddb71db92397980ca55a79ea2fc1ed6ca9d22e5f56a22abb",
+            "hash": "0c854820fe512484afc0f5ef4b854013f679f52f699c652061f66a53e0f25446"
+          },
+          {
+            "event_id": "e100005e-0000-4000-8000-00000000000b",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 47,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:34:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e100005d-0000-4000-8000-00000000000b",
+              "name": "Rayon B47",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "0c854820fe512484afc0f5ef4b854013f679f52f699c652061f66a53e0f25446",
+            "hash": "f4fb5429b7574e865eb9c19eee8c58d41dc9a95360b5c5c57de3652c140db34b"
+          },
+          {
+            "event_id": "e1000060-0000-4000-8000-00000000000b",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 48,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:36:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e100005f-0000-4000-8000-00000000000b",
+              "name": "Rayon B48",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "f4fb5429b7574e865eb9c19eee8c58d41dc9a95360b5c5c57de3652c140db34b",
+            "hash": "c31dd57565c8d4519792809a187de095aa42fdb5072a6e18b9638a1d20f8d423"
+          },
+          {
+            "event_id": "e1000062-0000-4000-8000-00000000000b",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 49,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:38:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e1000061-0000-4000-8000-00000000000b",
+              "name": "Rayon B49",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "c31dd57565c8d4519792809a187de095aa42fdb5072a6e18b9638a1d20f8d423",
+            "hash": "0df2395c5b3d06a846dceaa8d8e5784c0db8ab6d79fe2ffe8aae03b158526981"
+          },
+          {
+            "event_id": "e1000064-0000-4000-8000-00000000000b",
+            "shop_id": "a0000000-0000-4000-8000-000000000002",
+            "device_seq": 50,
+            "type": "category.upserted",
+            "occurred_at": "2026-12-24T08:40:00.000Z",
+            "user_id": "b0000000-0000-4000-8000-000000000002",
+            "payload": {
+              "category_id": "e1000063-0000-4000-8000-00000000000b",
+              "name": "Rayon B50",
+              "color": "#14804F",
+              "is_food": false
+            },
+            "prev_hash": "0df2395c5b3d06a846dceaa8d8e5784c0db8ab6d79fe2ffe8aae03b158526981",
+            "hash": "bd7a8aa9df524456942d3644286dac8b2be923035080f61522c343135c220ebe"
+          }
+        ]
+      ]
+    }
+  ]
+}

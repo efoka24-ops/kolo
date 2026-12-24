@@ -3,7 +3,9 @@
 
 Usage : uv run --with openpyxl python build_cahier.py <modele.xlsx> <sortie.xlsx>
 Le modèle fournit les styles (feuille « Tests fonctionnels BO » et « Recap ») ;
-les cas viennent de cases.py.
+les cas viennent de cases.py. Le cahier Kolo lui-même peut servir de modèle pour le
+régénérer (ses feuilles de phase sont alors remplacées) :
+  uv run --with openpyxl python build_cahier.py "Cahier de test qualif Kolo.xlsx" "Cahier de test qualif Kolo.xlsx"
 """
 import sys
 from copy import copy
@@ -104,7 +106,18 @@ def fill_sheet(ws, title, nominal, contre, counter, sec_st, row_st):
 
 def main(template, output):
     wb = load_workbook(template)
-    model = wb["Tests fonctionnels BO"]
+    if "Tests fonctionnels BO" in wb.sheetnames:
+        model = wb["Tests fonctionnels BO"]
+        old_sheets = ["Tests fonctionnels BO", "Tests fonctionnels FO", "MOP"]
+    else:
+        # Régénération depuis le cahier Kolo : la première feuille de phase sert de modèle,
+        # toutes les feuilles de phase sont refaites (aucun résultat n'est repris : vérifier avant).
+        names = {name for name, *_ in PHASES}
+        old_sheets = [n for n in wb.sheetnames if n in names or n.startswith("P")]
+        for n in old_sheets:
+            wb[n].title = "_old_" + n[:25]
+        old_sheets = ["_old_" + n[:25] for n in old_sheets]
+        model = wb[old_sheets[0]]
     sec_st = [style_of(model[f"{c}7"]) for c in COLS]
     row_st = [style_of(model[f"{c}8"]) for c in COLS]
     recap = wb["Recap"]
@@ -118,7 +131,7 @@ def main(template, output):
         ws.title = name
         ranges.append((name, fill_sheet(ws, title, nominal, contre, counter, sec_st, row_st)))
 
-    for old in ("Tests fonctionnels BO", "Tests fonctionnels FO", "MOP"):
+    for old in old_sheets:
         if old in wb.sheetnames:
             del wb[old]
 
