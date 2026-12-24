@@ -29,3 +29,5 @@ mobile/**/GeneratedPluginRegistrant.*
 # Serveur
 server/config/build_id
 deploy/.stage/
+__pycache__/
+*.pyc
