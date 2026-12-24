@@ -399,8 +399,8 @@ Particularités de l'hébergement : la racine web est la racine FTP (`/home/trug
 ## Finitions transverses
 
 - [ ] T156 [P] Mesurer sur le téléphone de référence (2 Go) : panier < 200 ms, encaissement < 60 s, accès PIN < 3 s, démarrage < 4 s ; consigner dans `docs/qualif/performances.md`
-- [ ] T157 [P] Revue de sécurité : aucun secret dans le dépôt (recherche dans l'historique Git), en-têtes HTTP de sécurité dans `server/app/Http/Middleware/SecurityHeaders.php`, aucune donnée personnelle dans les journaux techniques (constitution IV)
-- [ ] T158 [P] Vérifier la délivrabilité des e-mails de `noreply@trugroup.cm` (SPF, DKIM, DMARC de `trugroup.cm`, test Gmail, Outlook, Yahoo) et consigner dans `deploy/README.md`
+- [X] T157 [P] Revue de sécurité : aucun secret dans le dépôt (recherche dans l'historique Git), en-têtes HTTP de sécurité dans `server/app/Http/Middleware/SecurityHeaders.php`, aucune donnée personnelle dans les journaux techniques (constitution IV) (fait : `server/src/Http/SecurityHeaders.php`, `server/src/Logging/PersonalDataMasker.php`, compte rendu dans `docs/qualif/revue-securite.md`)
+- [ ] T158 [P] Vérifier la délivrabilité des e-mails de `noreply@trugroup.cm` (SPF, DKIM, DMARC de `trugroup.cm`, test Gmail, Outlook, Yahoo) et consigner dans `deploy/README.md` (DNS contrôlé et consigné : SPF neutre, DKIM présent, DMARC absent ; corrections DNS et essais Gmail, Outlook, Yahoo à faire par TRU GROUP)
 - [ ] T159 Dérouler [quickstart.md](./quickstart.md) en entier sur l'environnement de production
 
 ---

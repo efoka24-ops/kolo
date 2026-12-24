@@ -75,3 +75,22 @@ une sauvegarde, sans elle aucune mise à jour n'est possible.
 
 Le déploiement se fait depuis le poste avec `deploy.sh` (aucun secret FTP dans GitHub). Pour le passer un jour en CI, déclarer
 les *GitHub Secrets* `FTP_HOST`, `FTP_USER`, `FTP_PASSWORD`, `DEPLOY_TOKEN` et le contenu de `secrets.prod.env`.
+
+## Délivrabilité des e-mails de noreply@trugroup.cm (T158)
+
+Contrôle DNS du 24/12/2026 (résolveurs 8.8.8.8 et 1.1.1.1) :
+
+| Contrôle | Résultat | État |
+|---|---|---|
+| MX | `mx-dc03.ewodi.net` (priorité 110), aussi serveur d'envoi SMTP | OK |
+| SPF | `v=spf1 a mx ?all` : le serveur d'envoi est couvert par `mx`, mais `?all` est neutre (n'importe qui peut se faire passer pour trugroup.cm) | À durcir |
+| DKIM | clé RSA publiée sous le sélecteur `mail._domainkey.trugroup.cm` | OK (signature des envois à vérifier dans l'en-tête d'un e-mail reçu) |
+| DMARC | aucun enregistrement `_dmarc.trugroup.cm` | Manquant |
+
+À faire chez le gestionnaire DNS de trugroup.cm (hors dépôt, par TRU GROUP) :
+
+1. Remplacer le SPF par `v=spf1 a mx ~all` (puis `-all` quand plus aucun autre service n'envoie au nom de trugroup.cm).
+2. Ajouter `_dmarc.trugroup.cm  TXT  "v=DMARC1; p=none; rua=mailto:tru.partners@trugroup.cm; adkim=r; aspf=r"`, observer les rapports deux à quatre semaines, puis passer à `p=quarantine`.
+3. Envoyer un e-mail de test (mot de passe oublié depuis l'application) vers une boîte Gmail, Outlook et Yahoo ; dans « Afficher l'original », vérifier `spf=pass`, `dkim=pass`, `dmarc=pass` et l'arrivée en boîte de réception. Consigner le résultat ici.
+
+Tant que DMARC manque, Gmail et Yahoo peuvent classer les e-mails de Kolo (codes, alertes, exports) en indésirables : le prévenir aux premiers commerçants.
