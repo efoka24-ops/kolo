@@ -78,10 +78,8 @@
         {% if can.finance %}
             <form method="post" action="/admin/commercants/{{ shop.id }}/taille">
                 <input type="hidden" name="_csrf" value="{{ csrf }}">
-                <div class="filters">
-                    <label class="field" style="flex:1"><span>Taille de la boutique</span><select name="size">{% for z in sub.sizes %}<option value="{{ z.code }}" {{ z.code == shop.plan_code ? 'selected' }}>{{ z.name }} — {{ f.money(z.price_fcfa) }}/mois</option>{% endfor %}</select></label>
-                    <label class="field" style="flex:1"><span>Montant mensuel (vide = tarif de la taille)</span><input type="text" name="fee" inputmode="numeric" value="{{ sub.custom_fee ? shop.monthly_fee_fcfa }}" placeholder="ex. 4000"></label>
-                </div>
+                <label class="field"><span>Taille de la boutique</span><select name="size">{% for z in sub.sizes %}<option value="{{ z.code }}" {{ z.code == shop.plan_code ? 'selected' }}>{{ z.name }} — {{ f.money(z.price_fcfa) }}/mois</option>{% endfor %}</select></label>
+                <label class="field"><span>Montant particulier en F/mois (vide = tarif de la taille)</span><input type="text" name="fee" inputmode="numeric" value="{{ sub.custom_fee ? shop.monthly_fee_fcfa }}" placeholder="ex. 4000"></label>
                 <button class="btn ghost" type="submit">Enregistrer la taille et le montant</button>
             </form>
             <form method="post" action="/admin/commercants/{{ shop.id }}/paiement" class="mt">

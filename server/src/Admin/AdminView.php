@@ -35,6 +35,9 @@ final class AdminView
             'nav_counts' => [
                 'alerts' => (int) $this->db->fetchOne("SELECT COUNT(*) FROM alerts WHERE status = 'open'"),
                 'tickets' => (int) $this->db->fetchOne("SELECT COUNT(*) FROM support_tickets WHERE status = 'new'"),
+                // Impayés et échéances sous 7 jours (spec 002).
+                'subscriptions' => (int) $this->db->fetchOne("SELECT COUNT(*) FROM shops s WHERE s.status <> 'suspended' AND s.access_until IS NOT NULL AND s.access_until <= ?",
+                    [\App\Billing\SubscriptionService::addDays(\App\Billing\SubscriptionService::today(), 7)]),
             ],
         ]), $status, ['X-Robots-Tag' => 'noindex, nofollow', 'Cache-Control' => 'no-store']);
     }
