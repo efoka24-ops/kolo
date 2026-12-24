@@ -1,0 +1,7 @@
+{% extends 'emails/_layout.html.twig' %}
+{% block content %}
+{% if locale == 'en' %}<p>Hello {{ name }},</p><p>The full export of <strong>{{ shop }}</strong> is ready (sales, stock, customers, cash sessions and the complete journal). The link stays valid for {{ days }} days:</p>
+{% else %}<p>Bonjour {{ name }},</p><p>L’export complet de <strong>{{ shop }}</strong> est prêt (ventes, stock, clients, caisses et journal complet des opérations). Le lien reste valable {{ days }} jours :</p>{% endif %}
+<p style="margin:22px 0"><a href="{{ link }}" style="background:#0B5D3B;color:#fff;text-decoration:none;padding:12px 20px;border-radius:10px;font-weight:bold">{{ locale == 'en' ? 'Download (ZIP)' : 'Télécharger (ZIP)' }}</a></p>
+<p style="font-size:13px;color:#5B6B62">{{ locale == 'en' ? 'Keep this link private: it opens your shop data.' : 'Garde ce lien pour toi : il donne accès aux données du commerce.' }}</p>
+{% endblock %}

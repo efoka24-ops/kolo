@@ -27,6 +27,7 @@ final class MailChannel implements NotificationChannel
             'admin_invite' => 'Votre accès au back-office Kolo',
             'subscription_receipt' => 'Kolo : reçu de votre abonnement',
             'subscription_reminder' => 'Kolo : votre abonnement arrive à échéance',
+            'data_export' => 'Kolo : l’export de vos données est prêt',
         ],
         'en' => [
             'signup_confirmed' => 'Welcome to Kolo',
@@ -37,6 +38,7 @@ final class MailChannel implements NotificationChannel
             'admin_invite' => 'Your access to the Kolo back-office',
             'subscription_receipt' => 'Kolo: your subscription receipt',
             'subscription_reminder' => 'Kolo: your subscription is due soon',
+            'data_export' => 'Kolo: your data export is ready',
         ],
     ];
 

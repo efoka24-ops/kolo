@@ -346,15 +346,15 @@ Particularités de l'hébergement : la racine web est la racine FTP (`/home/trug
 
 **Test indépendant** : acheté 100, vendu 120, 50 unités → marge 1 000 F.
 
-- [ ] T135 [US19] Implémenter les requêtes locales top produits (quantité, CA ; top 5 au palier Basique) et marge brute ((prix de vente − dernier prix d'achat) × quantité, « non calculable » sans prix d'achat) dans `mobile/lib/features/reports/report_queries.dart`
-- [ ] T136 [US19] Créer l'écran « Rapports » (maquette 7, onglets Marge, Top ventes, Stock) dans `mobile/lib/features/reports/reports_screen.dart`, inaccessible au caissier
-- [ ] T137 [US19] Ajouter les cas US19 à la feuille « P6 Rapports » dans `docs/qualif/cases.py`
+- [X] T135 [US19] Implémenter les requêtes locales top produits (quantité, CA ; top 5 au palier Basique) et marge brute ((prix de vente − dernier prix d'achat) × quantité, « non calculable » sans prix d'achat) dans `mobile/lib/features/reports/report_queries.dart` (top 5 Basique abandonné : la spec 002 a retiré les limites par palier)
+- [X] T136 [US19] Créer l'écran « Rapports » (maquette 7, onglets Marge, Top ventes, Stock) dans `mobile/lib/features/reports/reports_screen.dart`, inaccessible au caissier
+- [X] T137 [US19] Ajouter les cas US19 à la feuille « P6 Rapports » dans `docs/qualif/cases.py`
 
 ### User Story 20 — Exports PDF et filtres de période (P3)
 
-- [ ] T138 [US20] Ajouter les filtres jour, semaine, mois, plage personnalisée (fin avant début refusée) et l'export PDF local (en-tête commerce, période, date d'édition) avec « Exporter en PDF » et « Au comptable » via la feuille de partage dans `mobile/lib/features/reports/report_pdf.dart`
-- [ ] T139 [US20] Implémenter l'export complet des données (`POST /api/v1/exports` : ZIP de CSV et JSON du journal, lien envoyé par e-mail au propriétaire) dans `server/app/Http/Api/ExportController.php` et le bouton « Exporter toutes mes données » dans `mobile/lib/features/settings/settings_screen.dart` (FR-051)
-- [ ] T140 [US20] Ajouter les cas US20 et dérouler la feuille « P6 Rapports » à 100 % dans `docs/qualif/cases.py`
+- [X] T138 [US20] Ajouter les filtres jour, semaine, mois, plage personnalisée (fin avant début refusée) et l'export PDF local (en-tête commerce, période, date d'édition) avec « Exporter en PDF » et « Au comptable » via la feuille de partage dans `mobile/lib/features/reports/report_pdf.dart`
+- [X] T139 [US20] Implémenter l'export complet des données (`POST /api/v1/exports` : ZIP de CSV et JSON du journal, lien envoyé par e-mail au propriétaire) dans `server/app/Http/Api/ExportController.php` et le bouton « Exporter toutes mes données » dans `mobile/lib/features/settings/settings_screen.dart` (FR-051)
+- [ ] T140 [US20] Ajouter les cas US20 et dérouler la feuille « P6 Rapports » à 100 % dans `docs/qualif/cases.py` (cas ajoutés ; déroulé manuel sur téléphone à faire)
 
 ---
 

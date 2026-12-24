@@ -1,0 +1,14 @@
+{% if locale == 'en' %}Hello {{ name }},
+
+The full export of {{ shop }} is ready. The link stays valid for {{ days }} days:
+{{ link }}
+
+Keep this link private: it opens your shop data.
+{% else %}Bonjour {{ name }},
+
+L’export complet de {{ shop }} est prêt (ventes, stock, clients, caisses et journal complet). Le lien reste valable {{ days }} jours :
+{{ link }}
+
+Garde ce lien pour toi : il donne accès aux données du commerce.
+{% endif %}
+— Kolo · TRU GROUP

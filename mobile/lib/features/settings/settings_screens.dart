@@ -5,9 +5,33 @@ import 'package:go_router/go_router.dart';
 import '../../app/providers.dart';
 import '../../app/theme.dart';
 import '../../app/widgets/kolo_widgets.dart';
+import '../../core/api/api_client.dart';
 import '../../core/auth/permissions.dart';
 import '../onboarding/onboarding_api.dart';
 import 'team_service.dart';
+
+/// « Exporter toutes mes données » (FR-051) : le serveur prépare un ZIP et envoie le lien au propriétaire.
+Future<void> exportAllData(BuildContext context, WidgetRef ref) async {
+  final messenger = ScaffoldMessenger.of(context);
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: const Text('Exporter toutes mes données'),
+      content: const Text('Ventes, stock, clients, caisses et journal complet, dans un fichier ZIP. Le lien arrive sur ton adresse e-mail et reste valable 7 jours. Il faut le réseau.'),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Annuler')),
+        FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Exporter')),
+      ],
+    ),
+  );
+  if (ok != true) return;
+  try {
+    final r = await ref.read(apiClientProvider).post('/exports', const <String, Object?>{});
+    messenger.showSnackBar(SnackBar(content: Text(r['message'] as String? ?? 'Le lien vient d’être envoyé à ton e-mail.')));
+  } on ApiError catch (e) {
+    messenger.showSnackBar(SnackBar(content: Text(e.isNetwork ? 'Pas de réseau : réessaie quand le téléphone est connecté.' : e.message)));
+  }
+}
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -32,6 +56,13 @@ class SettingsScreen extends ConsumerWidget {
               ListTile(leading: const Icon(Icons.loyalty_outlined), title: const Text('Fidélité'), subtitle: const Text('Points gagnés et remise obtenue'), onTap: () => context.push('/reglages/fidelite')),
             if (Permissions(s.role).seeDevices)
               ListTile(leading: const Icon(Icons.smartphone_outlined), title: const Text('Appareils'), subtitle: const Text('Téléphones, séries de tickets, dernière synchro'), onTap: () => context.push('/appareils')),
+            if (Permissions(s.role).isOwner)
+              ListTile(
+                leading: const Icon(Icons.archive_outlined),
+                title: const Text('Exporter toutes mes données'),
+                subtitle: const Text('Lien de téléchargement envoyé à ton e-mail'),
+                onTap: () => exportAllData(context, ref),
+              ),
             ListTile(leading: const Icon(Icons.print_outlined), title: const Text('Imprimante'), subtitle: const Text('Ticket thermique Bluetooth 58 mm'), onTap: () => context.push('/reglages/imprimante')),
             ListTile(leading: const Icon(Icons.workspace_premium_outlined), title: const Text('Mon abonnement'), subtitle: const Text('Échéance, montant, paiement'), onTap: () => context.push('/abonnement')),
             ListTile(

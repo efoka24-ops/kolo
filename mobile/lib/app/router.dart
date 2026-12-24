@@ -17,6 +17,7 @@ import '../features/customers/loyalty_settings_screen.dart';
 import '../features/dashboard/dashboard_screen.dart';
 import '../features/onboarding/onboarding_screens.dart';
 import '../features/onboarding/pin_screens.dart';
+import '../features/reports/reports_screen.dart';
 import '../features/sale/escpos_printer.dart';
 import '../features/sale/mixed_payment_screen.dart';
 import '../features/sale/sale_screens.dart';
@@ -104,7 +105,7 @@ GoRouter buildRouter(Ref ref) {
           StatefulShellBranch(routes: [GoRoute(path: '/vendre', builder: (_, _) => const NewSaleScreen())]),
           StatefulShellBranch(routes: [GoRoute(path: '/stock', builder: (_, _) => const ProductsScreen())]),
           StatefulShellBranch(routes: [GoRoute(path: '/clients', builder: (_, _) => const CustomersScreen())]),
-          StatefulShellBranch(routes: [GoRoute(path: '/rapports', builder: (_, _) => const PlaceholderScreen(titleKey: 'tab.reports'))]),
+          StatefulShellBranch(routes: [GoRoute(path: '/rapports', builder: (_, _) => const ReportsScreen())]),
         ],
       ),
     ],

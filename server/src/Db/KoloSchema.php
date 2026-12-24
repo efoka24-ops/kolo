@@ -518,6 +518,19 @@ final class KoloSchema
         $t->addColumn('sent_at', 'string', ['length' => 32]);
         $t->setPrimaryKey(['shop_id', 'due_date', 'step']);
 
+        // ── Export complet des données (FR-051) ─────────────────────────────
+        $t = $s->createTable('data_exports');
+        self::uuid($t, 'id');
+        self::uuid($t, 'shop_id');
+        self::uuid($t, 'user_id');
+        $t->addColumn('token_hash', 'string', ['length' => 64]);
+        $t->addColumn('expires_at', 'string', ['length' => 32]);
+        $t->addColumn('created_at', 'string', ['length' => 32]);
+        $t->addColumn('downloaded_at', 'string', ['length' => 32, 'notnull' => false]);
+        $t->setPrimaryKey(['id']);
+        $t->addUniqueIndex(['token_hash'], 'uniq_export_token');
+        $t->addIndex(['shop_id', 'created_at'], 'idx_exports_shop');
+
         return $s;
     }
 
