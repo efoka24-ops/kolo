@@ -41,13 +41,15 @@ void main() {
     await tester.pumpWidget(ProviderScope(overrides: [apiClientProvider.overrideWithValue(_FakeServer())], child: const KoloApp()));
 
     // Sur l'appareil, la base et le Trousseau répondent en temps réel : on attend chaque écran.
+    var step = 'démarrage';
     Future<void> waitFor(Finder f) async {
       for (var i = 0; i < 150; i++) {
         await tester.pump(const Duration(milliseconds: 200));
         if (f.evaluate().isNotEmpty) return;
       }
       final seen = find.byType(Text).evaluate().map((e) => (e.widget as Text).data).whereType<String>().join(' | ');
-      fail('Jamais apparu : $f. À l’écran : $seen');
+      // Sur une seule ligne : GitHub n'affiche que la première dans son résumé.
+      fail('Étape « $step » bloquée. À l’écran : $seen // Cherché : $f'.replaceAll('\n', ' '));
     }
 
     Future<void> pause() async {
@@ -68,39 +70,48 @@ void main() {
       await waitFor(f);
       await tester.enterText(f.first, text);
       await pause();
+      // Le vrai clavier de l'iPhone couvre le bas de l'écran : on le referme, comme la touche « OK ».
+      FocusManager.instance.primaryFocus?.unfocus();
+      await pause();
     }
 
     void go(String path) => GoRouter.of(tester.element(find.byType(Scaffold).first)).go(path);
 
+    step = 'inscription';
     await tap(find.text('Créer mon compte'));
     await type(find.widgetWithText(TextFormField, 'Ton nom'), 'Awa Mballa');
     await type(find.widgetWithText(TextFormField, 'Ton e-mail'), 'awa@exemple.cm');
     await type(find.widgetWithText(TextFormField, 'Ton numéro'), '6 99 00 00 00');
     await type(find.widgetWithText(TextFormField, 'Mot de passe (8 caractères au moins)'), 'demo-demo-1');
-    await tap(find.widgetWithText(FilledButton, 'Continuer'));
+    await tap(find.widgetWithText(FilledButton, 'Continuer', skipOffstage: false));
+    step = 'code';
     await waitFor(find.text('Ton code de confirmation'));
-    await tap(find.widgetWithText(FilledButton, 'Continuer'));
+    await tap(find.widgetWithText(FilledButton, 'Continuer', skipOffstage: false));
+    step = 'boutique';
     await type(find.widgetWithText(TextFormField, 'Nom de la boutique'), 'Boutique Awa');
-    await tap(find.text('Créer ma boutique'));
+    await tap(find.text('Créer ma boutique', skipOffstage: false));
     await pause();
 
+    step = 'produit';
     go('/stock');
     await tap(find.text('Produit'));
     await type(find.widgetWithText(TextField, 'Nom du produit'), 'Riz 1 kg');
     await type(find.widgetWithText(TextField, 'Prix de vente'), '2000');
     await type(find.widgetWithText(TextField, 'Stock initial'), '20');
-    await tap(find.text('Enregistrer'));
+    await tap(find.text('Enregistrer', skipOffstage: false));
     await waitFor(find.text('Riz 1 kg'));
 
+    step = 'ouverture de caisse';
     go('/vendre');
     await tap(find.text('Ouvrir la caisse'));
     await type(find.byType(TextField), '50000');
-    await tap(find.widgetWithText(FilledButton, 'Ouvrir la caisse'));
+    await tap(find.widgetWithText(FilledButton, 'Ouvrir la caisse', skipOffstage: false));
+    step = 'vente';
     go('/vendre');
     await tap(find.text('Riz 1 kg'));
     await tap(find.textContaining('Encaisser'));
     await type(find.byType(TextField), '5000');
-    await tap(find.text('Valider la vente'));
+    await tap(find.text('Valider la vente', skipOffstage: false));
     await waitFor(find.text('Vente enregistrée'));
 
     // Les écrans qui dépendent le plus du téléphone s'ouvrent sans erreur.
