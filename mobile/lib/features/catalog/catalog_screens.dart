@@ -45,7 +45,10 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
     final products = ref.watch(productsProvider((_search, _lowOnly)));
     final canEdit = ref.watch(sessionProvider).value?.isManager ?? false;
     return Scaffold(
-      appBar: AppBar(title: const Text('Produits et stock')),
+      appBar: AppBar(title: const Text('Produits et stock'), actions: [
+        if (canEdit)
+          IconButton(tooltip: 'Importer un fichier CSV', icon: const Icon(Icons.upload_file_outlined), onPressed: () => context.push('/stock/import')),
+      ]),
       floatingActionButton: canEdit
           ? FloatingActionButton.extended(
               backgroundColor: KoloColors.forest,

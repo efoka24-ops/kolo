@@ -61,7 +61,7 @@ void main() {
       final start = DateTime.utc(2026, 12, 24, 7 + i);
       final events = EventStore(db,
           now: () => start.add(Duration(seconds: tick++)).toIso8601String(),
-          newId: () => 'e${i}${(++n).toRadixString(16).padLeft(6, '0')}-0000-4000-8000-${deviceId.substring(24)}');
+          newId: () => 'e$i${(++n).toRadixString(16).padLeft(6, '0')}-0000-4000-8000-${deviceId.substring(24)}');
       final catalog = CatalogService(db, events);
       final cash = CashSessionService(db, events);
       final sales = SaleService(db, events);

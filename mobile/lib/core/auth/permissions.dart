@@ -20,7 +20,7 @@ class Permissions {
     if (path.startsWith('/remises')) return editDiscounts;
     if (path.startsWith('/appareils')) return seeDevices;
     if (path.startsWith('/rapports')) return seeReports;
-    if (path.startsWith('/stock/nouveau') || path.startsWith('/categories')) return editCatalog;
+    if (path.startsWith('/stock/nouveau') || path.startsWith('/stock/import') || path.startsWith('/categories')) return editCatalog;
     return true;
   }
 }

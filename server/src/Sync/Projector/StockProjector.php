@@ -7,7 +7,8 @@ use App\Sync\EventContext;
 use App\Sync\RejectEvent;
 
 /**
- * stock.adjusted (FR-014, FR-015) : réception (in), sortie (out) ou correction d'inventaire (adjust),
+ * stock.adjusted (FR-014, FR-015) : réception (in), sortie (out), correction d'inventaire (adjust)
+ * ou écart constaté par un import CSV (import, T107),
  * toujours en écart signé et avec un motif. Un écart s'additionne : deux téléphones hors ligne ne s'écrasent pas.
  */
 final class StockProjector extends BaseProjector
@@ -29,7 +30,7 @@ final class StockProjector extends BaseProjector
         $ok = match ($type) {
             'in' => $qty > 0,
             'out' => $qty < 0,
-            'adjust' => 0 !== $qty,
+            'adjust', 'import' => 0 !== $qty,
             default => false,
         };
         if (!$ok) {

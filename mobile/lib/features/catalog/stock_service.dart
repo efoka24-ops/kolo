@@ -70,6 +70,28 @@ class StockService {
     return delta;
   }
 
+  /// Import CSV (T105) : amène le stock au nombre du fichier ; l'écart part comme mouvement « import ».
+  Future<int> importGap(Actor actor, String productId, int targetMilli) async {
+    final current = (await db.scalar('SELECT stock_milli FROM products WHERE id = ? AND shop_id = ?', [productId, actor.shopId])) as int;
+    final delta = targetMilli - current;
+    if (delta == 0) return 0;
+    final id = events.newId();
+    final now = events.now();
+    await events.record(actor, 'stock.adjusted', {
+      'movement_id': id, 'product_id': productId, 'type': 'import', 'qty': Qty.fromMilli(delta), 'reason': importReason,
+    }, apply: () async {
+      final left = ((await db.scalar('SELECT stock_milli FROM products WHERE id = ?', [productId])) as int) + delta;
+      await db.exec('UPDATE products SET stock_milli = ?, updated_at = ? WHERE id = ?', [left, now, productId]);
+      await db.insertRow('stock_movements', {
+        'id': id, 'shop_id': actor.shopId, 'product_id': productId, 'type': 'import', 'qty_milli': delta,
+        'resulting_milli': left, 'reason': importReason, 'user_id': actor.userId, 'ref_type': 'event', 'occurred_at': now,
+      });
+    });
+    return delta;
+  }
+
+  static const importReason = 'Ajustement import';
+
   /// Historique d'un produit, le plus récent d'abord, avec le nom de la personne.
   Future<List<Map<String, Object?>>> history(String productId, {int limit = 200}) => db.rows(
         'SELECT m.*, b.name AS operator FROM stock_movements m '

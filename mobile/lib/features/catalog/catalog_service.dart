@@ -89,6 +89,7 @@ class CatalogService {
     String unit = 'piece',
     String? barcode,
     String alertThreshold = '5',
+    String? expiryDate,
   }) async {
     final old = await db.row('SELECT * FROM products WHERE id = ? AND shop_id = ?', [productId, actor.shopId]);
     if (old == null) throw CatalogError('name', 'Produit introuvable.');
@@ -97,6 +98,7 @@ class CatalogService {
       'name': name.trim(), 'sale_price': salePrice, 'category_id': categoryId, 'last_purchase_price': purchasePrice, 'unit': unit,
       'barcode': await _check(actor, name: name.trim(), salePrice: salePrice, unit: unit, barcode: barcode, exceptId: productId),
       'alert_threshold': threshold,
+      'expiry_date': ?expiryDate,
     }..removeWhere((k, v) => old[k] == v);
     if (next.isEmpty) return;
     final payload = {'product_id': productId, ...next, if (next.containsKey('alert_threshold')) 'alert_threshold': Qty.fromMilli(threshold)};

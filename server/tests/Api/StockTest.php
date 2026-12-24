@@ -45,4 +45,37 @@ final class StockTest extends KoloTestCase
         // Le produit redescend aux autres téléphones avec son nouveau stock.
         self::assertStringContainsString('"stock_qty":"20.000"', json_encode($this->json('GET', '/api/v1/sync/pull?cursor=0&limit=500', [], $token)));
     }
+
+    public function testCsvImportGapAndProductLimitOfTheSize(): void
+    {
+        [$token, $owner, $device, $shop] = $this->owner();
+        $send = function (string $type, array $p) use ($token, $device, $shop, $owner): string {
+            $r = $this->push($token, $device, [$this->event($device, $shop, $owner, $type, $p)]);
+            self::assertSame(200, $this->status(), json_encode($r));
+
+            return $r['acks'][0]['status'];
+        };
+        $product = Ids::new();
+        self::assertSame('applied', $send('product.created', ['product_id' => $product, 'name' => 'Riz', 'sale_price' => 1000, 'initial_stock' => '10.000']));
+        // Import CSV : l'écart de stock arrive comme un mouvement « import », dans les deux sens.
+        self::assertSame('applied', $send('stock.adjusted', ['movement_id' => Ids::new(), 'product_id' => $product, 'type' => 'import', 'qty' => '5.000', 'reason' => 'Ajustement import']));
+        self::assertSame('applied', $send('stock.adjusted', ['movement_id' => Ids::new(), 'product_id' => $product, 'type' => 'import', 'qty' => '-3.000', 'reason' => 'Ajustement import']));
+        self::assertSame('rejected', $send('stock.adjusted', ['movement_id' => Ids::new(), 'product_id' => $product, 'type' => 'import', 'qty' => '0.000', 'reason' => 'Ajustement import']));
+        self::assertSame('12.000', $this->db->fetchOne('SELECT stock_qty FROM products WHERE id = ?', [$product]));
+        self::assertSame(2, (int) $this->db->fetchOne("SELECT COUNT(*) FROM stock_movements WHERE type = 'import'"));
+
+        // Taille limitée à 3 produits : le 4e est gardé, une seule alerte au propriétaire.
+        $plan = $this->db->fetchOne('SELECT plan_code FROM shops WHERE id = ?', [$shop]);
+        $this->db->update('plans', ['max_products' => 3], ['code' => $plan]);
+        foreach (['Sucre', 'Huile'] as $name) {
+            self::assertSame('applied', $send('product.created', ['product_id' => Ids::new(), 'name' => $name, 'sale_price' => 500]));
+        }
+        self::assertSame('flagged', $send('product.created', ['product_id' => Ids::new(), 'name' => 'Savon', 'sale_price' => 300]));
+        self::assertSame('applied', $send('product.created', ['product_id' => Ids::new(), 'name' => 'Lait', 'sale_price' => 2500]));
+        self::assertSame(5, (int) $this->db->fetchOne('SELECT COUNT(*) FROM products WHERE shop_id = ?', [$shop]));
+        $alert = $this->db->fetchAssociative("SELECT * FROM alerts WHERE type = 'plan_limit'");
+        self::assertSame('owner', $alert['recipient_role']);
+        self::assertStringContainsString('Limite de 3 produits', $alert['message']);
+        self::assertSame(1, (int) $this->db->fetchOne("SELECT COUNT(*) FROM alerts WHERE type = 'plan_limit'"));
+    }
 }

@@ -131,12 +131,35 @@ final class CatalogProjector extends BaseProjector
             if (0 !== $initial) {
                 $this->moveStock($e, $id, 'initial', $initial, 'Stock initial', 'event', $e->eventId);
             }
+            $alerts += $this->checkProductLimit($e);
         } else {
             $this->db->update('products', $row, ['id' => $id]);
         }
         $this->changes->snapshot($e->shopId, 'product', 'products', $id);
 
         return $alerts;
+    }
+
+    /**
+     * Limite de produits de la taille d'abonnement (T107) : le produit est gardé (rien ne se perd hors ligne),
+     * mais une alerte unique prévient le propriétaire et le back-office. Aucune limite si max_products est vide.
+     */
+    private function checkProductLimit(EventContext $e): int
+    {
+        $max = $this->db->fetchOne('SELECT p.max_products FROM shops s JOIN plans p ON p.code = s.plan_code WHERE s.id = ?', [$e->shopId]);
+        if (false === $max || null === $max) {
+            return 0;
+        }
+        $count = (int) $this->db->fetchOne('SELECT COUNT(*) FROM products WHERE shop_id = ? AND active = ?', [$e->shopId, true], [1 => 'boolean']);
+        if ($count <= (int) $max || false !== $this->alerts->openFor($e->shopId, 'plan_limit', $e->shopId)) {
+            return 0;
+        }
+        $this->alerts->raise($e->shopId, 'plan_limit', sprintf(
+            'Limite de %d produits de l’abonnement dépassée (%d produits). Les produits sont gardés ; passer à une taille supérieure.',
+            (int) $max, $count
+        ), $e->shopId, 'owner', false);
+
+        return 1;
     }
 
     private function deactivate(EventContext $e): int

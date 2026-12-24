@@ -261,10 +261,10 @@ Particularités de l'hébergement : la racine web est la racine FTP (`/home/trug
 
 **Test indépendant** : un fichier de 50 lignes dont 10 codes-barres existants → 40 créations, 10 mises à jour, rapport affiché.
 
-- [ ] T105 [US10] Fournir le modèle CSV (`nom,prix_vente,prix_achat,categorie,unite,stock,code_barres,date_peremption`) et l'importeur dans `mobile/lib/features/catalog/csv_import_service.dart` : détection du séparateur (`,` ou `;`) et de l'encodage (UTF-8 ou Windows-1252), mise à jour par code-barres, création des catégories absentes, mouvement « Ajustement import » sur l'écart de stock, lignes invalides rejetées avec motif, arrêt à la limite du palier
-- [ ] T106 [US10] Créer l'écran d'import et le rapport ligne par ligne dans `mobile/lib/features/catalog/csv_import_screen.dart`
-- [ ] T107 [US10] Implémenter le projecteur `stock.imported` avec contrôle de la limite du palier dans `server/app/Sync/Projectors/StockProjector.php`
-- [ ] T108 [US10] Ajouter les cas US10 à la feuille « P3 Stock » dans `docs/qualif/cases.py`
+- [X] T105 [US10] Fournir le modèle CSV (`nom,prix_vente,prix_achat,categorie,unite,stock,code_barres,date_peremption`) et l'importeur dans `mobile/lib/features/catalog/csv_import_service.dart` : détection du séparateur (`,` ou `;`) et de l'encodage (UTF-8 ou Windows-1252), mise à jour par code-barres, création des catégories absentes, mouvement « Ajustement import » sur l'écart de stock, lignes invalides rejetées avec motif, arrêt à la limite du palier
+- [X] T106 [US10] Créer l'écran d'import et le rapport ligne par ligne dans `mobile/lib/features/catalog/csv_import_screen.dart`
+- [X] T107 [US10] Implémenter le projecteur `stock.imported` avec contrôle de la limite du palier dans `server/app/Sync/Projectors/StockProjector.php` (réalisé : écart d’import porté par `stock.adjusted` de type `import` ; limite de produits de la taille contrôlée dans `CatalogProjector`, alerte `plan_limit` au propriétaire, produits gardés)
+- [X] T108 [US10] Ajouter les cas US10 à la feuille « P3 Stock » dans `docs/qualif/cases.py`
 
 ### User Story 11 — Alertes de seuil et historique de stock (P2)
 

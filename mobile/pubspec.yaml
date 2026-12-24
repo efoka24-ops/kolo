@@ -57,6 +57,7 @@ dependencies:
   local_auth: ^3.0.2
   connectivity_plus: ^7.3.2
   image_picker: ^1.2.3
+  file_picker: ^13.6.0
 
 dev_dependencies:
   flutter_test:

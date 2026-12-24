@@ -6,6 +6,7 @@ import '../core/auth/permissions.dart';
 import '../core/subscription/subscription_status.dart';
 import '../features/cash_session/cash_session_screens.dart';
 import '../features/catalog/catalog_screens.dart';
+import '../features/catalog/csv_import_screen.dart';
 import '../features/catalog/scan_screen.dart';
 import '../features/catalog/stock_history_screen.dart';
 import '../features/dashboard/dashboard_screen.dart';
@@ -79,6 +80,7 @@ GoRouter buildRouter(Ref ref) {
       GoRoute(path: '/caisse/cloturer', builder: (_, _) => const ClosingScreen()),
       GoRoute(path: '/caisse/mouvement', builder: (_, _) => const CashMovementScreen()),
       GoRoute(path: '/scanner', builder: (_, _) => const ScanScreen()),
+      GoRoute(path: '/stock/import', builder: (_, _) => const CsvImportScreen()),
       GoRoute(path: '/stock/nouveau', builder: (_, state) => ProductFormScreen(productId: state.uri.queryParameters['id'])),
       GoRoute(path: '/vendre/encaisser', builder: (_, _) => const CashPaymentScreen()),
       StatefulShellRoute.indexedStack(
