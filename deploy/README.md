@@ -16,7 +16,7 @@ Le site, l'API et le back-office sont servis à la racine de `kolo.trugroup.cm` 
 ```
 
 Camoo refuse `Options`, `DirectoryIndex` et `ExpiresActive` dans un `.htaccess` (erreur 500) : ne pas les ajouter.
-HTTPS n'est pas encore actif sur `kolo.trugroup.cm` ; quand le certificat le sera, ajouter la redirection HTTP → HTTPS dans `web.htaccess`.
+HTTPS est actif : l'hébergeur redirige lui-même HTTP vers HTTPS (301). L'application et les liens des e-mails utilisent directement `https://`.
 
 ## Fichiers secrets (jamais dans Git)
 
