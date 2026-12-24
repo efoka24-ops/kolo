@@ -36,6 +36,11 @@ class ChangeApplier {
           'id': d['id'], 'shop_id': d['shop_id'], 'name': d['name'], 'msisdn': d['msisdn'], 'credit_limit': _int(d['credit_limit'] ?? 0),
           'balance': _int(d['balance'] ?? 0), 'points': _int(d['points'] ?? 0), 'is_default': _bool(d['is_default']), 'updated_at': d['updated_at'],
         });
+      case 'loyalty_settings':
+        await db.upsertRow('loyalty_settings', {
+          'id': d['id'], 'fcfa_per_point': _int(d['fcfa_per_point'] ?? 100), 'redeem_points': _int(d['redeem_points'] ?? 100),
+          'redeem_value': _int(d['redeem_value'] ?? 500), 'updated_at': d['updated_at'],
+        });
       case 'membership':
         await db.upsertRow('members', {
           'user_id': d['user_id'], 'shop_id': d['shop_id'], 'membership_id': d['id'], 'name': d['name'], 'role': d['role'],

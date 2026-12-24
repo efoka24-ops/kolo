@@ -1,6 +1,8 @@
 import '../../core/db/database.dart';
 import '../../core/events/event_store.dart';
 import '../../core/money/fcfa.dart';
+import '../customers/customer_service.dart';
+import '../customers/loyalty_service.dart';
 import 'cart.dart';
 
 class SaleError implements Exception {
@@ -19,12 +21,15 @@ class PaymentInput {
 }
 
 class SaleReceipt {
-  const SaleReceipt({required this.saleId, required this.ticketNo, required this.total, required this.received, required this.change});
+  const SaleReceipt({required this.saleId, required this.ticketNo, required this.total, required this.received, required this.change, this.credit = 0});
   final String saleId;
   final String ticketNo;
   final int total;
   final int received;
   final int change;
+
+  /// Part à crédit, à régler plus tard.
+  final int credit;
 }
 
 /// Validation d'une vente (US3) : une transaction locale, un événement sale.validated.
@@ -32,6 +37,7 @@ class SaleService {
   SaleService(this.db, this.events);
   final KoloDatabase db;
   final EventStore events;
+  late final loyalty = LoyaltyService(db, events);
 
   /// Ticket suivant de la série du téléphone, sans trou : C01-000001, C01-000002…
   Future<String> nextTicket(String seriesPrefix) async {
@@ -62,14 +68,24 @@ class SaleService {
     if (paid != cart.total) throw SaleError('Les paiements ne couvrent pas le total.');
     final credit = payments.where((p) => p.method == 'credit').fold<int>(0, (s, p) => s + p.amount);
     if (credit > 0) {
-      final c = cart.customerId == null ? null : await db.row('SELECT is_default FROM customers WHERE id = ?', [cart.customerId]);
-      if (c == null || c['is_default'] == 1) throw SaleError('Choisis un client nommé pour une vente à crédit.');
+      final c = cart.customerId == null ? null : await db.row('SELECT * FROM customers WHERE id = ?', [cart.customerId]);
+      final refusal = CustomerService.creditRefusal(c, credit);
+      if (refusal != null) throw SaleError(refusal);
     }
     final cashPaid = payments.where((p) => p.method == 'cash').fold<int>(0, (s, p) => s + p.amount);
     final change = received == null ? 0 : received - cashPaid;
     if (change < 0) throw SaleError('Le montant reçu est insuffisant.');
 
     final saleId = events.newId();
+    if (cart.redeemTimes > 0) {
+      // Points convertis juste avant la vente qui porte la remise (événement loyalty.redeemed).
+      try {
+        final value = await loyalty.redeem(actor, cart.customerId ?? '', saleId, times: cart.redeemTimes);
+        if (value != cart.loyaltyDiscount) throw LoyaltyError('Le barème des points a changé : refais la conversion.');
+      } on LoyaltyError catch (e) {
+        throw SaleError(e.message);
+      }
+    }
     final now = events.now();
     final ticket = await nextTicket(seriesPrefix);
     final lines = [
@@ -86,7 +102,7 @@ class SaleService {
       'ticket_no': ticket,
       'customer_id': cart.customerId,
       'subtotal': cart.subtotal,
-      'discount_total': cart.discount,
+      'discount_total': cart.discountTotal,
       'total': cart.total,
       'change_given': change,
       'lines': lines,
@@ -96,7 +112,7 @@ class SaleService {
     await events.record(actor, 'sale.validated', payload, apply: () async {
       await db.insertRow('sales', {
         'id': saleId, 'shop_id': actor.shopId, 'session_id': sessionId, 'user_id': actor.userId, 'customer_id': cart.customerId,
-        'ticket_no': ticket, 'subtotal': cart.subtotal, 'discount_total': cart.discount, 'total': cart.total,
+        'ticket_no': ticket, 'subtotal': cart.subtotal, 'discount_total': cart.discountTotal, 'total': cart.total,
         'received': received, 'change_given': change, 'status': 'validated', 'occurred_at': now,
       });
       for (final l in cart.lines) {
@@ -122,7 +138,8 @@ class SaleService {
       if (credit > 0) {
         await db.exec('UPDATE customers SET balance = balance + ?, updated_at = ? WHERE id = ?', [credit, now, cart.customerId]);
       }
+      await loyalty.earnInTransaction(actor, cart.customerId, saleId, cart.total, now);
     });
-    return SaleReceipt(saleId: saleId, ticketNo: ticket, total: cart.total, received: received ?? paid, change: change);
+    return SaleReceipt(saleId: saleId, ticketNo: ticket, total: cart.total, received: received ?? paid, change: change, credit: credit);
   }
 }

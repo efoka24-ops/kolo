@@ -292,26 +292,26 @@ Particularités de l'hébergement : la racine web est la racine FTP (`/home/trug
 
 **Test indépendant** : plafond 50 000, encours 30 000 : crédit de 15 000 accepté, de 25 000 refusé avec « disponible 20 000 ».
 
-- [ ] T117 [P] [US13] Créer les tables `customers` (`name`, `msisdn?`, `credit_limit` 0 par défaut, `balance`, `points`, `is_default`) côté mobile et serveur, et le projecteur `customer.upserted` / `customer.credit_limit_set` (gérant ou propriétaire seulement) dans `server/app/Sync/Projectors/CustomerProjector.php`
-- [ ] T118 [US13] Créer la fiche client et la modification du plafond (tracée) dans `mobile/lib/features/customers/customer_form_screen.dart`
-- [ ] T119 [US13] Ajouter le paiement à crédit dans `mobile/lib/features/sale/payment_method_picker.dart` : refusé pour « Client Divers » et si l'encours après vente dépasse le plafond, avec le disponible affiché ; mention au ticket
-- [ ] T120 [US13] Ajouter les cas US13 à la feuille « P4 Clients & crédit » dans `docs/qualif/cases.py`
+- [X] T117 [P] [US13] Créer les tables `customers` (`name`, `msisdn?`, `credit_limit` 0 par défaut, `balance`, `points`, `is_default`) côté mobile et serveur, et le projecteur `customer.upserted` / `customer.credit_limit_set` (gérant ou propriétaire seulement) dans `server/app/Sync/Projectors/CustomerProjector.php`
+- [X] T118 [US13] Créer la fiche client et la modification du plafond (tracée) dans `mobile/lib/features/customers/customer_form_screen.dart`
+- [X] T119 [US13] Ajouter le paiement à crédit dans `mobile/lib/features/sale/payment_method_picker.dart` : refusé pour « Client Divers » et si l'encours après vente dépasse le plafond, avec le disponible affiché ; mention au ticket
+- [X] T120 [US13] Ajouter les cas US13 à la feuille « P4 Clients & crédit » dans `docs/qualif/cases.py`
 
 ### User Story 14 — Remboursement de crédit et relances WhatsApp (P2)
 
 **Test indépendant** : encours 45 000, remboursement espèces 20 000 → encours 25 000, reçu, entrée en caisse ; relance WhatsApp pré-remplie.
 
-- [ ] T121 [US14] Implémenter le remboursement (≤ encours, reçu, entrée « Remboursement crédit » dans la session, événement `credit.repaid`) dans `mobile/lib/features/customers/repayment_service.dart` et son projecteur (remboursement > encours entre deux téléphones → alerte)
-- [ ] T122 [US14] Créer l'écran « Clients à relancer » (maquette 6) dans `mobile/lib/features/customers/debtors_screen.dart` : encours total, tri par encours décroissant, barre plafond, points, « Relancer sur WhatsApp » (désactivé sans MSISDN), « Encaisser »
-- [ ] T123 [US14] Ajouter les cas US14 à la feuille « P4 Clients & crédit » dans `docs/qualif/cases.py`
+- [X] T121 [US14] Implémenter le remboursement (≤ encours, reçu, entrée « Remboursement crédit » dans la session, événement `credit.repaid`) dans `mobile/lib/features/customers/repayment_service.dart` et son projecteur (remboursement > encours entre deux téléphones → alerte)
+- [X] T122 [US14] Créer l'écran « Clients à relancer » (maquette 6) dans `mobile/lib/features/customers/debtors_screen.dart` : encours total, tri par encours décroissant, barre plafond, points, « Relancer sur WhatsApp » (désactivé sans MSISDN), « Encaisser »
+- [X] T123 [US14] Ajouter les cas US14 à la feuille « P4 Clients & crédit » dans `docs/qualif/cases.py`
 
 ### User Story 15 — Points de fidélité (P3)
 
 **Test indépendant** : vente de 4 000 → +40 points ; conversion de 100 points → remise de 500 F.
 
-- [ ] T124 [US15] Créer `loyalty_settings` (`fcfa_per_point` 100, `redeem_points` 100, `redeem_value` 500) et `loyalty_movements` (`earn|redeem|reverse`) et le service dans `mobile/lib/features/customers/loyalty_service.dart` : gain arrondi à l'inférieur, aucun point pour « Client Divers », restitution à l'annulation
-- [ ] T125 [US15] Ajouter la conversion de points en remise au panier dans `mobile/lib/features/sale/cart_controller.dart` et le projecteur `loyalty.redeemed` (solde négatif → alerte)
-- [ ] T126 [US15] Ajouter les cas US15 et dérouler la feuille « P4 Clients & crédit » à 100 % dans `docs/qualif/cases.py`
+- [X] T124 [US15] Créer `loyalty_settings` (`fcfa_per_point` 100, `redeem_points` 100, `redeem_value` 500) et `loyalty_movements` (`earn|redeem|reverse`) et le service dans `mobile/lib/features/customers/loyalty_service.dart` : gain arrondi à l'inférieur, aucun point pour « Client Divers », restitution à l'annulation
+- [X] T125 [US15] Ajouter la conversion de points en remise au panier dans `mobile/lib/features/sale/cart_controller.dart` et le projecteur `loyalty.redeemed` (solde négatif → alerte)
+- [ ] T126 [US15] Ajouter les cas US15 et dérouler la feuille « P4 Clients & crédit » à 100 % dans `docs/qualif/cases.py` (cas US13 à US15 ajoutés ; reste le déroulé manuel de la feuille sur téléphone)
 
 ---
 

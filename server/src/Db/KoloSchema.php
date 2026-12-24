@@ -290,6 +290,51 @@ final class KoloSchema
         $t->setPrimaryKey(['id']);
         $t->addIndex(['shop_id'], 'idx_customers_shop');
 
+        // Plafonds de crédit : chaque modification est tracée (auteur, ancien et nouveau plafond).
+        $t = $s->createTable('customer_limit_changes');
+        self::uuid($t, 'id');
+        self::uuid($t, 'shop_id');
+        self::uuid($t, 'customer_id');
+        $t->addColumn('old_limit', 'integer');
+        $t->addColumn('new_limit', 'integer');
+        self::uuid($t, 'user_id');
+        $t->addColumn('occurred_at', 'string', ['length' => 32]);
+        $t->setPrimaryKey(['id']);
+        $t->addIndex(['customer_id'], 'idx_limit_customer');
+
+        // Remboursements de crédit (ajout seul).
+        $t = $s->createTable('credit_repayments');
+        self::uuid($t, 'id');
+        self::uuid($t, 'shop_id');
+        self::uuid($t, 'customer_id');
+        self::uuid($t, 'session_id');
+        $t->addColumn('method', 'string', ['length' => 16]);
+        $t->addColumn('amount', 'integer');
+        self::uuid($t, 'user_id');
+        $t->addColumn('occurred_at', 'string', ['length' => 32]);
+        $t->setPrimaryKey(['id']);
+        $t->addIndex(['customer_id'], 'idx_repay_customer');
+
+        // Fidélité : réglages par commerce (id = shop_id) et mouvements de points (ajout seul).
+        $t = $s->createTable('loyalty_settings');
+        self::uuid($t, 'id');
+        $t->addColumn('fcfa_per_point', 'integer', ['default' => 100]);
+        $t->addColumn('redeem_points', 'integer', ['default' => 100]);
+        $t->addColumn('redeem_value', 'integer', ['default' => 500]);
+        $t->addColumn('updated_at', 'string', ['length' => 32]);
+        $t->setPrimaryKey(['id']);
+
+        $t = $s->createTable('loyalty_movements');
+        self::uuid($t, 'id');
+        self::uuid($t, 'shop_id');
+        self::uuid($t, 'customer_id');
+        self::uuid($t, 'sale_id', false);
+        $t->addColumn('type', 'string', ['length' => 8]);
+        $t->addColumn('points', 'integer');
+        $t->addColumn('occurred_at', 'string', ['length' => 32]);
+        $t->setPrimaryKey(['id']);
+        $t->addIndex(['customer_id'], 'idx_loyalty_customer');
+
         // ── Caisse et ventes ────────────────────────────────────────────────
         $t = $s->createTable('cash_sessions');
         self::uuid($t, 'id');

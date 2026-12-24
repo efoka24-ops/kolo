@@ -11,8 +11,10 @@ import '../../core/money/fcfa.dart';
 import '../cash_session/cash_session_screens.dart';
 import '../catalog/catalog_screens.dart';
 import '../catalog/expiry_alerts.dart';
+import '../customers/customer_service.dart';
 import '../settings/discounts_screen.dart';
 import 'cart.dart';
+import 'customer_picker.dart';
 import 'payment_method_picker.dart';
 import 'receipt.dart';
 import 'sale_service.dart';
@@ -229,6 +231,7 @@ class _CartBar extends ConsumerWidget {
               ]),
               ]),
             ),
+            const Align(alignment: Alignment.centerLeft, child: CartCustomerRow()),
             if (discounts.isNotEmpty || cart.discount > 0)
               Align(
                 alignment: Alignment.centerLeft,
@@ -274,8 +277,11 @@ class _CashPaymentScreenState extends ConsumerState<CashPaymentScreen> {
       final cart = ref.read(cartProvider);
       cart.customerId ??= s.defaultCustomerId ??
           await ref.read(databaseProvider).scalar('SELECT id FROM customers WHERE shop_id = ? AND is_default = 1', [s.shopId]) as String?;
-      final r = await ref.read(saleServiceProvider).payCash(actorOf(s, sessionId: open!['id'] as String)!, cart,
-          seriesPrefix: s.seriesPrefix!, received: parseAmount(_received.text));
+      final actor = actorOf(s, sessionId: open!['id'] as String)!;
+      final sales = ref.read(saleServiceProvider);
+      final r = _method == PayMethod.credit
+          ? await sales.validate(actor, cart, seriesPrefix: s.seriesPrefix!, payments: [PaymentInput('credit', cart.total)])
+          : await sales.payCash(actor, cart, seriesPrefix: s.seriesPrefix!, received: parseAmount(_received.text));
       ref.read(cartProvider.notifier).touch((c) => c.clear());
       ref.read(dataVersionProvider.notifier).bump();
       setState(() => _receipt = r);
@@ -316,8 +322,13 @@ class _CashPaymentScreenState extends ConsumerState<CashPaymentScreen> {
             const SizedBox(height: 12),
             Text('Vente enregistrée', style: Theme.of(context).textTheme.headlineSmall),
             const SizedBox(height: 16),
-            const Text('Rendu à donner'),
-            Text(Fcfa.format(r.change), style: KoloTheme.amount(40, color: KoloColors.forest)),
+            if (r.credit > 0) ...[
+              const Text('Vente à crédit, à régler'),
+              Text(Fcfa.format(r.credit), style: KoloTheme.amount(40, color: KoloColors.forest)),
+            ] else ...[
+              const Text('Rendu à donner'),
+              Text(Fcfa.format(r.change), style: KoloTheme.amount(40, color: KoloColors.forest)),
+            ],
             if (r.change > 0) Text(Fcfa.breakdownLabel(r.change), style: const TextStyle(color: KoloColors.muted)),
             const SizedBox(height: 24),
             OutlinedButton.icon(onPressed: () => _sendReceipt(r.saleId), icon: const Icon(Icons.send_outlined), label: const Text('Envoyer le ticket par WhatsApp')),
@@ -329,6 +340,9 @@ class _CashPaymentScreenState extends ConsumerState<CashPaymentScreen> {
     }
     final received = parseAmount(_received.text);
     final change = received - cart.total;
+    final credit = _method == PayMethod.credit;
+    final customer = ref.watch(cartCustomerProvider).value?.$1;
+    final refusal = credit ? CustomerService.creditRefusal(customer, cart.total) : null;
     return Scaffold(
       appBar: AppBar(title: const Text('Encaisser')),
       body: ListView(padding: const EdgeInsets.all(20), children: [
@@ -337,6 +351,19 @@ class _CashPaymentScreenState extends ConsumerState<CashPaymentScreen> {
         const SizedBox(height: 16),
         PaymentMethodPicker(selected: _method, onChanged: (m) => setState(() => _method = m)),
         const SizedBox(height: 16),
+        if (credit) ...[
+          const CartCustomerRow(),
+          if (customer != null && customer['is_default'] != 1)
+            Text('Encours ${Fcfa.format(customer['balance'] as int)} · plafond ${Fcfa.format(customer['credit_limit'] as int)}',
+                style: const TextStyle(color: KoloColors.muted)),
+          if (refusal != null)
+            Container(
+              margin: const EdgeInsets.only(top: 10),
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(color: KoloColors.dangerSoft, borderRadius: BorderRadius.circular(12)),
+              child: Text(refusal, style: const TextStyle(fontWeight: FontWeight.w700)),
+            ),
+        ] else
         TextField(
           controller: _received,
           autofocus: true,
@@ -346,13 +373,14 @@ class _CashPaymentScreenState extends ConsumerState<CashPaymentScreen> {
           decoration: const InputDecoration(labelText: 'Le client donne', suffixText: 'F'),
           onChanged: (_) => setState(() {}),
         ),
-        const SizedBox(height: 10),
+        if (!credit) const SizedBox(height: 10),
+        if (!credit)
         Wrap(spacing: 8, children: [
           for (final v in {cart.total, ((cart.total + 999) ~/ 1000) * 1000, ((cart.total + 4999) ~/ 5000) * 5000, 10000}.where((v) => v >= cart.total))
             ActionChip(label: Text(Fcfa.format(v)), onPressed: () => setState(() => _received.text = '$v')),
         ]),
         const SizedBox(height: 16),
-        if (_received.text.isNotEmpty)
+        if (!credit && _received.text.isNotEmpty)
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(color: change >= 0 ? KoloColors.mint : KoloColors.dangerSoft, borderRadius: BorderRadius.circular(12)),
@@ -363,7 +391,11 @@ class _CashPaymentScreenState extends ConsumerState<CashPaymentScreen> {
           ),
         ErrorNote(_error),
         const SizedBox(height: 20),
-        BusyButton(label: 'Valider la vente', busy: _busy, onPressed: cart.isEmpty || change < 0 ? null : _validate),
+        BusyButton(
+          label: credit ? 'Valider à crédit' : 'Valider la vente',
+          busy: _busy,
+          onPressed: cart.isEmpty || (credit ? refusal != null : change < 0) ? null : _validate,
+        ),
       ]),
     );
   }

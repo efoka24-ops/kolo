@@ -19,9 +19,15 @@ class Cart {
   int discount = 0;
   String? customerId;
 
+  /// Points convertis à la validation (US15) : nombre de paquets et remise correspondante.
+  int redeemTimes = 0;
+  int loyaltyDiscount = 0;
+
+  int get discountTotal => discount + loyaltyDiscount;
+
   bool get isEmpty => lines.isEmpty;
   int get subtotal => lines.fold(0, (s, l) => s + l.total);
-  int get total => (subtotal - discount).clamp(0, subtotal);
+  int get total => (subtotal - discountTotal).clamp(0, subtotal);
   int get itemCount => lines.length;
 
   /// Un appui sur un produit déjà au panier ajoute 1 (ou 1 kg/l).
@@ -52,7 +58,7 @@ class Cart {
 
   /// Applique une remise ; refusée (false) si elle dépasse le panier (FR-026).
   bool applyDiscount(int amount) {
-    if (amount < 0 || amount > subtotal) return false;
+    if (amount < 0 || amount + loyaltyDiscount > subtotal) return false;
     discount = amount;
     return true;
   }
@@ -60,11 +66,28 @@ class Cart {
   /// Un panier réduit sous le montant de la remise la perd.
   void _checkDiscount() {
     if (discount > subtotal) discount = 0;
+    if (discountTotal > subtotal) setRedeem(0, 0);
+  }
+
+  /// Remise en points ; refusée (false) si elle dépasse le panier.
+  bool setRedeem(int times, int value) {
+    if (times < 0 || discount + value > subtotal) return false;
+    redeemTimes = times;
+    loyaltyDiscount = times == 0 ? 0 : value;
+    return true;
+  }
+
+  /// Changer de client retire la remise en points de l'ancien.
+  void setCustomer(String? id) {
+    if (id != customerId) setRedeem(0, 0);
+    customerId = id;
   }
 
   void clear() {
     lines.clear();
     discount = 0;
     customerId = null;
+    redeemTimes = 0;
+    loyaltyDiscount = 0;
   }
 }

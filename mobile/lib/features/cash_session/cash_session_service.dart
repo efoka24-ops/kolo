@@ -66,9 +66,9 @@ class CashSessionService {
       cashSales: await sum("SELECT COALESCE(SUM(p.amount), 0) $sales AND p.method = 'cash'"),
       mobileMoneySales: await sum("SELECT COALESCE(SUM(p.amount), 0) $sales AND p.method = 'mobile_money'"),
       creditSales: await sum("SELECT COALESCE(SUM(p.amount), 0) $sales AND p.method = 'credit'"),
-      deposits: await sum("SELECT COALESCE(SUM(amount), 0) FROM cash_movements WHERE session_id = ? AND type = 'in'"),
+      deposits: await sum("SELECT COALESCE(SUM(amount), 0) FROM cash_movements WHERE session_id = ? AND type = 'in' AND reason <> 'remboursement_credit'"),
       expenses: await sum("SELECT COALESCE(SUM(amount), 0) FROM cash_movements WHERE session_id = ? AND type = 'out'"),
-      creditRepaidCash: 0, // remboursements de crédit : phase 4
+      creditRepaidCash: await sum("SELECT COALESCE(SUM(amount), 0) FROM cash_movements WHERE session_id = ? AND type = 'in' AND reason = 'remboursement_credit'"),
     );
   }
 

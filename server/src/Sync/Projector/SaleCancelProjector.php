@@ -6,6 +6,7 @@ use App\Support\Ids;
 use App\Support\Qty;
 use App\Support\Rules;
 use App\Sync\EventContext;
+use App\Sync\Loyalty;
 use App\Sync\RejectEvent;
 
 /**
@@ -77,6 +78,16 @@ final class SaleCancelProjector extends BaseProjector
         if ($credit > 0) {
             $balance = (int) $this->db->fetchOne('SELECT balance FROM customers WHERE id = ?', [$sale['customer_id']]);
             $this->db->update('customers', ['balance' => $balance - $credit, 'updated_at' => $e->occurredAt], ['id' => $sale['customer_id']]);
+            $this->changes->snapshot($e->shopId, 'customer', 'customers', $sale['customer_id']);
+        }
+        // Points de la vente annulée : les gagnés sont repris, les convertis en remise sont rendus
+        // (le solde peut devenir négatif, rien n'est perdu).
+        $net = null === $sale['customer_id'] ? 0 : (int) $this->db->fetchOne(
+            "SELECT COALESCE(SUM(points), 0) FROM loyalty_movements WHERE sale_id = ? AND type IN ('earn', 'redeem')",
+            [$sale['id']]
+        );
+        if (0 !== $net) {
+            Loyalty::move($this->db, $e->shopId, $sale['customer_id'], $sale['id'], 'reverse', -$net, $e->occurredAt);
             $this->changes->snapshot($e->shopId, 'customer', 'customers', $sale['customer_id']);
         }
 

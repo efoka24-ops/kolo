@@ -2,6 +2,7 @@ import '../../core/auth/permissions.dart';
 import '../../core/db/database.dart';
 import '../../core/events/event_store.dart';
 import '../../core/money/fcfa.dart';
+import '../customers/loyalty_service.dart';
 import 'sale_service.dart';
 
 /// Personne qui autorise une annulation ; son PIN a déjà été vérifié.
@@ -75,6 +76,7 @@ class CancelSaleService {
           await db.exec('UPDATE customers SET balance = balance - ?, updated_at = ? WHERE id = ?', [amount, now, sale['customer_id']]);
         }
       }
+      await LoyaltyService(db, events).reverseInTransaction(actor, sale['customer_id'] as String?, saleId, now);
     });
   }
 

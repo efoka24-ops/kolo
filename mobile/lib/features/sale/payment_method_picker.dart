@@ -45,8 +45,7 @@ class PaymentOption {
 
 /// Règle d'accès à chaque moyen de paiement (T070). Le mobile money exige le réseau : hors ligne,
 /// on le dit tout de suite et on renvoie vers les espèces (ou le crédit pour un client connu).
-/// [mobileMoneyReady] et [creditReady] passeront à vrai avec l'écran mobile money (T129) et le
-/// crédit (T119).
+/// [mobileMoneyReady] passera à vrai avec l'écran mobile money (T129).
 PaymentOption optionFor(PayMethod m, {required bool online, bool mobileMoneyReady = false, bool creditReady = false}) => switch (m) {
       PayMethod.cash => const PaymentOption(true),
       PayMethod.mobileMoney when !online => PaymentOption(false,
@@ -59,14 +58,15 @@ PaymentOption optionFor(PayMethod m, {required bool online, bool mobileMoneyRead
 
 /// Choix du moyen de paiement à l'encaissement.
 class PaymentMethodPicker extends ConsumerWidget {
-  const PaymentMethodPicker({super.key, required this.selected, required this.onChanged});
+  const PaymentMethodPicker({super.key, required this.selected, required this.onChanged, this.creditReady = true});
   final PayMethod selected;
   final ValueChanged<PayMethod> onChanged;
+  final bool creditReady;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final online = ref.watch(onlineProvider).value ?? true;
-    final options = {for (final m in PayMethod.values) m: optionFor(m, online: online)};
+    final options = {for (final m in PayMethod.values) m: optionFor(m, online: online, creditReady: creditReady)};
     final notes = {for (final o in options.values) ?o.note};
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Wrap(spacing: 8, runSpacing: 8, children: [

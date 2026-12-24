@@ -5,6 +5,7 @@ namespace App\Sync\Projector;
 use App\Support\Ids;
 use App\Support\Qty;
 use App\Sync\EventContext;
+use App\Sync\Loyalty;
 use App\Sync\RejectEvent;
 
 /**
@@ -145,6 +146,15 @@ final class SaleProjector extends BaseProjector
                 ++$alerts;
             }
             $this->changes->snapshot($e->shopId, 'customer', 'customers', $customerId);
+        }
+
+        // Fidélité (FR-042) : points sur le total payé, jamais pour le client divers.
+        if (null !== $customer && !$customer['is_default']) {
+            $points = Loyalty::pointsFor($total, Loyalty::settings($this->db, $e->shopId)['fcfa_per_point']);
+            if ($points > 0) {
+                Loyalty::move($this->db, $e->shopId, $customerId, $id, 'earn', $points, $e->occurredAt);
+                $this->changes->snapshot($e->shopId, 'customer', 'customers', $customerId);
+            }
         }
 
         $alerts += $this->checkSeries($e, $tm[1], (int) $tm[2], $ticket);

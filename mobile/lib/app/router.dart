@@ -10,6 +10,10 @@ import '../features/catalog/csv_import_screen.dart';
 import '../features/catalog/expiry_screen.dart';
 import '../features/catalog/scan_screen.dart';
 import '../features/catalog/stock_history_screen.dart';
+import '../features/customers/customer_form_screen.dart';
+import '../features/customers/customers_screen.dart';
+import '../features/customers/debtors_screen.dart';
+import '../features/customers/loyalty_settings_screen.dart';
 import '../features/dashboard/dashboard_screen.dart';
 import '../features/onboarding/onboarding_screens.dart';
 import '../features/onboarding/pin_screens.dart';
@@ -83,6 +87,10 @@ GoRouter buildRouter(Ref ref) {
       GoRoute(path: '/scanner', builder: (_, _) => const ScanScreen()),
       GoRoute(path: '/stock/import', builder: (_, _) => const CsvImportScreen()),
       GoRoute(path: '/stock/a-ecouler', builder: (_, _) => const ExpiryScreen()),
+      GoRoute(path: '/clients/relances', builder: (_, _) => const DebtorsScreen()),
+      GoRoute(path: '/clients/nouveau', builder: (_, state) => CustomerFormScreen(customerId: state.uri.queryParameters['id'])),
+      GoRoute(path: '/clients/:id', builder: (_, state) => CustomerDetailScreen(customerId: state.pathParameters['id']!)),
+      GoRoute(path: '/reglages/fidelite', builder: (_, _) => const LoyaltySettingsScreen()),
       GoRoute(path: '/stock/nouveau', builder: (_, state) => ProductFormScreen(productId: state.uri.queryParameters['id'])),
       GoRoute(path: '/vendre/encaisser', builder: (_, _) => const CashPaymentScreen()),
       StatefulShellRoute.indexedStack(
@@ -91,7 +99,7 @@ GoRouter buildRouter(Ref ref) {
           StatefulShellBranch(routes: [GoRoute(path: '/jour', builder: (_, _) => const DashboardScreen())]),
           StatefulShellBranch(routes: [GoRoute(path: '/vendre', builder: (_, _) => const NewSaleScreen())]),
           StatefulShellBranch(routes: [GoRoute(path: '/stock', builder: (_, _) => const ProductsScreen())]),
-          StatefulShellBranch(routes: [GoRoute(path: '/clients', builder: (_, _) => const PlaceholderScreen(titleKey: 'tab.customers'))]),
+          StatefulShellBranch(routes: [GoRoute(path: '/clients', builder: (_, _) => const CustomersScreen())]),
           StatefulShellBranch(routes: [GoRoute(path: '/rapports', builder: (_, _) => const PlaceholderScreen(titleKey: 'tab.reports'))]),
         ],
       ),

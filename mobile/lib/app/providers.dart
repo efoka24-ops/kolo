@@ -11,6 +11,9 @@ import '../core/sync/sync_engine.dart';
 import '../features/cash_session/cash_session_service.dart';
 import '../features/catalog/catalog_service.dart';
 import '../features/catalog/stock_service.dart';
+import '../features/customers/customer_service.dart';
+import '../features/customers/loyalty_service.dart';
+import '../features/customers/repayment_service.dart';
 import '../features/dashboard/alert_service.dart';
 import '../features/dashboard/dashboard_queries.dart';
 import '../features/sale/cancel_sale_service.dart';
@@ -38,6 +41,9 @@ final stockServiceProvider = Provider((ref) => StockService(ref.watch(databasePr
 final alertServiceProvider = Provider((ref) => AlertService(ref.watch(databaseProvider), ref.watch(eventStoreProvider), ref.watch(stockServiceProvider)));
 final cancelSaleServiceProvider = Provider((ref) => CancelSaleService(ref.watch(databaseProvider), ref.watch(eventStoreProvider)));
 final discountServiceProvider = Provider((ref) => DiscountService(ref.watch(databaseProvider), ref.watch(eventStoreProvider)));
+final customerServiceProvider = Provider((ref) => CustomerService(ref.watch(databaseProvider), ref.watch(eventStoreProvider)));
+final repaymentServiceProvider = Provider((ref) => RepaymentService(ref.watch(databaseProvider), ref.watch(eventStoreProvider)));
+final loyaltyServiceProvider = Provider((ref) => LoyaltyService(ref.watch(databaseProvider), ref.watch(eventStoreProvider)));
 final dashboardQueriesProvider = Provider((ref) => DashboardQueries(ref.watch(databaseProvider)));
 
 /// Session courante ; null tant qu'elle n'est pas chargée.

@@ -28,6 +28,8 @@ class SettingsScreen extends ConsumerWidget {
               ListTile(leading: const Icon(Icons.palette_outlined), title: const Text('Catégories'), subtitle: const Text('Noms et couleurs en caisse'), onTap: () => context.push('/categories')),
             if (Permissions(s.role).editDiscounts)
               ListTile(leading: const Icon(Icons.sell_outlined), title: const Text('Remises'), subtitle: const Text('Montants que les caissiers peuvent appliquer'), onTap: () => context.push('/remises')),
+            if (Permissions(s.role).isManager)
+              ListTile(leading: const Icon(Icons.loyalty_outlined), title: const Text('Fidélité'), subtitle: const Text('Points gagnés et remise obtenue'), onTap: () => context.push('/reglages/fidelite')),
             if (Permissions(s.role).seeDevices)
               ListTile(leading: const Icon(Icons.smartphone_outlined), title: const Text('Appareils'), subtitle: const Text('Téléphones, séries de tickets, dernière synchro'), onTap: () => context.push('/appareils')),
             ListTile(leading: const Icon(Icons.workspace_premium_outlined), title: const Text('Mon abonnement'), subtitle: const Text('Échéance, montant, paiement'), onTap: () => context.push('/abonnement')),

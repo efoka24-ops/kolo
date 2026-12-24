@@ -138,6 +138,7 @@ class _ClosingScreenState extends ConsumerState<ClosingScreen> {
                             line('Fond de caisse', f.openingFloat),
                             line('Ventes en espèces', f.cashSales),
                             line('Apports', f.deposits),
+                            if (f.creditRepaidCash != 0) line('Remboursements crédit', f.creditRepaidCash),
                             line('Dépenses', -f.expenses),
                             const Divider(),
                             line('Attendu dans le tiroir', f.theoretical, strong: true),

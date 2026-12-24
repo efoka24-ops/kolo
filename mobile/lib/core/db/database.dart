@@ -12,12 +12,12 @@ class KoloDatabase extends GeneratedDatabase {
   Iterable<TableInfo<Table, dynamic>> get allTables => const [];
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
         onCreate: (m) async {
-          for (final sql in [...schemaV1, ...schemaV2, ...schemaV3, ...schemaV4, ...schemaV5]) {
+          for (final sql in [...schemaV1, ...schemaV2, ...schemaV3, ...schemaV4, ...schemaV5, ...schemaV6]) {
             await customStatement(sql);
           }
         },
@@ -39,6 +39,11 @@ class KoloDatabase extends GeneratedDatabase {
           }
           if (from < 5) {
             for (final sql in schemaV5) {
+              await customStatement(sql);
+            }
+          }
+          if (from < 6) {
+            for (final sql in schemaV6) {
               await customStatement(sql);
             }
           }
@@ -88,6 +93,24 @@ class KoloDatabase extends GeneratedDatabase {
 
   /// Équipe : identifiant d'appartenance, nécessaire pour demander un code d'activation.
   static const schemaV2 = <String>['ALTER TABLE members ADD COLUMN membership_id TEXT'];
+
+  /// Clients (phase 4) : plafonds tracés, remboursements de crédit, fidélité (ajout seul sauf réglages).
+  static const schemaV6 = <String>[
+    '''CREATE TABLE customer_limit_changes (
+      id TEXT PRIMARY KEY, shop_id TEXT NOT NULL, customer_id TEXT NOT NULL, old_limit INTEGER NOT NULL,
+      new_limit INTEGER NOT NULL, user_id TEXT NOT NULL, occurred_at TEXT NOT NULL)''',
+    '''CREATE TABLE credit_repayments (
+      id TEXT PRIMARY KEY, shop_id TEXT NOT NULL, customer_id TEXT NOT NULL, session_id TEXT NOT NULL,
+      method TEXT NOT NULL, amount INTEGER NOT NULL, user_id TEXT NOT NULL, occurred_at TEXT NOT NULL)''',
+    '''CREATE TABLE loyalty_settings (
+      id TEXT PRIMARY KEY, fcfa_per_point INTEGER NOT NULL DEFAULT 100, redeem_points INTEGER NOT NULL DEFAULT 100,
+      redeem_value INTEGER NOT NULL DEFAULT 500, updated_at TEXT NOT NULL)''',
+    '''CREATE TABLE loyalty_movements (
+      id TEXT PRIMARY KEY, shop_id TEXT NOT NULL, customer_id TEXT NOT NULL, sale_id TEXT, type TEXT NOT NULL,
+      points INTEGER NOT NULL, occurred_at TEXT NOT NULL)''',
+    'CREATE INDEX idx_repay_customer ON credit_repayments(customer_id)',
+    'CREATE INDEX idx_loyalty_customer ON loyalty_movements(customer_id)',
+  ];
 
   /// Alertes : sujet (le produit d'une survente) et destinataire.
   /// Abonnement (spec 002) : échéance (Cameroun, incluse), fin du délai de grâce et montant fixé.
