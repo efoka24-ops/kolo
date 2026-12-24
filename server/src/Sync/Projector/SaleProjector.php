@@ -168,8 +168,35 @@ final class SaleProjector extends BaseProjector
         }
 
         $alerts += $this->checkSeries($e, $tm[1], (int) $tm[2], $ticket);
+        $alerts += $this->checkDue($e);
 
         return $alerts;
+    }
+
+    /**
+     * Spec 002, FR-009 : une vente datée d'après l'échéance (délai de grâce compris) d'un commerce
+     * impayé est acceptée — rien n'est perdu — mais signalée, une fois par jour, dans les alertes.
+     */
+    private function checkDue(EventContext $e): int
+    {
+        $limit = $this->db->fetchOne('SELECT COALESCE(blocked_after, access_until) FROM shops WHERE id = ?', [$e->shopId]);
+        if (!is_string($limit) || '' === $limit) {
+            return 0;
+        }
+        $day = (new \DateTimeImmutable($e->occurredAt))->setTimezone(new \DateTimeZone('Africa/Douala'))->format('Y-m-d');
+        if ($day <= $limit) {
+            return 0;
+        }
+        $ref = 'due:'.$day;
+        if (false !== $this->db->fetchOne("SELECT 1 FROM alerts WHERE shop_id = ? AND type = 'sale_after_due' AND subject_ref = ?", [$e->shopId, $ref])) {
+            return 0;
+        }
+        $this->alerts->raise($e->shopId, 'sale_after_due', sprintf(
+            'Ventes du %s enregistrées après l’échéance (accès jusqu’au %s, abonnement non payé). Elles sont gardées.',
+            implode('/', array_reverse(explode('-', $day))), implode('/', array_reverse(explode('-', $limit)))
+        ), $ref, 'owner', false);
+
+        return 1;
     }
 
     /** Hypothèse A3 : une série de tickets par téléphone, sans trou. */

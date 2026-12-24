@@ -1,4 +1,4 @@
-Nouveau message du site Kolo ({{ locale_label }})
+Nouveau message {{ (origin ?? 'site') == 'app' ? 'de l’application' : 'du site' }} Kolo ({{ locale_label }}){% if shop is defined and shop %} · {{ shop }}{% endif %}
 
 Nom : {{ name }}
 E-mail : {{ email }}

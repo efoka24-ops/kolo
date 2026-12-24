@@ -63,6 +63,7 @@ class SettingsScreen extends ConsumerWidget {
                 subtitle: const Text('Lien de téléchargement envoyé à ton e-mail'),
                 onTap: () => exportAllData(context, ref),
               ),
+            ListTile(leading: const Icon(Icons.support_agent_outlined), title: const Text('Aide et support'), subtitle: const Text('Écrire à l’équipe Kolo'), onTap: () => context.push('/reglages/support')),
             ListTile(leading: const Icon(Icons.print_outlined), title: const Text('Imprimante'), subtitle: const Text('Ticket thermique Bluetooth 58 mm'), onTap: () => context.push('/reglages/imprimante')),
             ListTile(leading: const Icon(Icons.workspace_premium_outlined), title: const Text('Mon abonnement'), subtitle: const Text('Échéance, montant, paiement'), onTap: () => context.push('/abonnement')),
             ListTile(

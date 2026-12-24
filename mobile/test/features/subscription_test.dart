@@ -79,6 +79,7 @@ void main() {
     expect(redirectFor(_owner, '/stock/nouveau', unpaid: true), '/abonnement');
     expect(redirectFor(_owner, '/vendre/encaisser', unpaid: true), isNull, reason: 'la vente en cours se termine');
     expect(redirectFor(_owner, '/caisse/cloturer', unpaid: true), isNull);
+    expect(redirectFor(_owner, '/reglages/support', unpaid: true), isNull, reason: 'on peut toujours écrire au support');
     expect(redirectFor(_owner, '/ventes/abc', unpaid: true), isNull);
     expect(redirectFor(_owner, '/abonnement', unpaid: true), isNull);
     expect(redirectFor(_owner, '/vendre'), isNull, reason: 'en règle : rien ne change');

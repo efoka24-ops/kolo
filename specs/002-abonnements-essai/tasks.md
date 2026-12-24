@@ -32,5 +32,5 @@
 - [X] S017 Amender la constitution (section Paliers) et marquer US21/T141–T144/T149 comme remplacées dans la 001
 - [X] S020 Délai de grâce réglable (`shops.blocked_after`, règle `grace_days`, état « En retard », rappels avant blocage) côté serveur, back-office et mobile, avec tests (FR-016)
 - [X] S021 Contrôle des tailles dans le back-office : renommer, changer le montant, créer, masquer une taille inutilisée, avec tests (FR-017)
-- [ ] S019 [US3] Signaler dans les alertes du back-office les ventes datées d'après l'échéance d'un commerce impayé (FR-009, partie « signalées »)
+- [X] S019 [US3] Signaler dans les alertes du back-office les ventes datées d'après l'échéance d'un commerce impayé (FR-009, partie « signalées ») (alerte `sale_after_due`, une par jour, dans `SaleProjector`)
 - [X] S018 Déployer, vérifier la migration (commerces existants en essai), publier un APK

@@ -366,10 +366,10 @@ Particularités de l'hébergement : la racine web est la racine FTP (`/home/trug
 
 > **Remplacée par [specs/002-abonnements-essai](../002-abonnements-essai/tasks.md)** (2026-12-24) : essai de 3 mois, montant selon la taille, accès suspendu jusqu'au paiement. T141 à T144 et la partie « Abonnements » de T149 y sont reprises.
 
-- [ ] T141 [US21] Implémenter l'application des limites de palier côté serveur (produits, commerces, caissiers, niveau de rapports) sans jamais bloquer une vente en cours, et le retour à Basique à l'échéance sans perte de données, dans `server/app/Domain/Billing/PlanLimits.php`
-- [ ] T142 [US21] Créer la table `subscriptions` et le paiement de l'abonnement par mobile money avec reçu et rappels d'échéance par e-mail dans `server/app/Domain/Billing/SubscriptionService.php`
-- [ ] T143 [US21] Créer l'écran « Mon abonnement » (maquette 8 : bandeau « 46 produits sur 50 », plans, « Payer par Mobile Money ») dans `mobile/lib/features/subscription/subscription_screen.dart`
-- [ ] T144 [US21] Ajouter les cas US21 à la feuille « P7 Monétisation » dans `docs/qualif/cases.py`
+- [X] T141 [US21] Implémenter l'application des limites de palier côté serveur (produits, commerces, caissiers, niveau de rapports) sans jamais bloquer une vente en cours, et le retour à Basique à l'échéance sans perte de données, dans `server/app/Domain/Billing/PlanLimits.php` (remplacée par la spec 002, faite : essai 3 mois, tailles, blocage jusqu'au paiement)
+- [X] T142 [US21] Créer la table `subscriptions` et le paiement de l'abonnement par mobile money avec reçu et rappels d'échéance par e-mail dans `server/app/Domain/Billing/SubscriptionService.php` (remplacée par la spec 002, faite : essai 3 mois, tailles, blocage jusqu'au paiement)
+- [X] T143 [US21] Créer l'écran « Mon abonnement » (maquette 8 : bandeau « 46 produits sur 50 », plans, « Payer par Mobile Money ») dans `mobile/lib/features/subscription/subscription_screen.dart` (remplacée par la spec 002, faite : essai 3 mois, tailles, blocage jusqu'au paiement)
+- [X] T144 [US21] Ajouter les cas US21 à la feuille « P7 Monétisation » dans `docs/qualif/cases.py` (remplacée par la spec 002, faite : essai 3 mois, tailles, blocage jusqu'au paiement)
 
 ### User Story 22 — Back-office Super admin TRU GROUP (P3)
 
@@ -379,11 +379,11 @@ Particularités de l'hébergement : la racine web est la racine FTP (`/home/trug
 - [X] T146 [US22] Calculer les agrégats quotidiens (commerces actifs, nouveaux, payants, revenu, encaissé, taux d'annulation, entonnoir d'activation, santé de la synchro, moyens de paiement) dans `server/app/Domain/Admin/DailyAggregates.php`, lancés par le planificateur (calculés à la demande depuis les tables ; à pré-calculer si le volume l’exige)
 - [X] T147 [US22] Créer la « Vue d'ensemble » (maquette « Super admin TRU GROUP ») dans `server/resources/views/admin/overview.blade.php`
 - [X] T148 [US22] Créer « Commerçants » et la fiche commerçant (utilisateurs avec e-mail et MSISDN « non vérifié », appareils, suspendre, réactiver, transférer la propriété, prolonger, export pour litige fiscal) dans `server/resources/views/admin/merchants/`, sans aucune donnée des clients des commerçants (FR-054)
-- [ ] T149 [P] [US22] Créer « Abonnements » (répartition, paiements échoués, relances par e-mail) et « Alertes et audit » (journal en lecture seule) dans `server/resources/views/admin/`
-- [ ] T150 [P] [US22] Créer « Configuration » : « Plans et tarifs » (maquette ; un nouveau tarif s'applique aux nouveaux abonnements, abonnés prévenus 7 jours avant), « Règles et seuils », « Équipe et droits » dans `server/resources/views/admin/config/`
+- [X] T149 [P] [US22] Créer « Abonnements » (répartition, paiements échoués, relances par e-mail) et « Alertes et audit » (journal en lecture seule) dans `server/resources/views/admin/` (fait avec la spec 002 : pages « Abonnements » et « Alertes et audit » avec journal d'audit en lecture seule)
+- [X] T150 [P] [US22] Créer « Configuration » : « Plans et tarifs » (maquette ; un nouveau tarif s'applique aux nouveaux abonnements, abonnés prévenus 7 jours avant), « Règles et seuils », « Équipe et droits » dans `server/resources/views/admin/config/` (fait avec la spec 002 : « Tailles et tarifs » remplace « Plans et tarifs », un nouveau tarif s'applique au prochain paiement ; « Règles et seuils », « Équipe et droits »)
 - [X] T151 [P] [US22] Créer « Opérations » : « Paiements » (maquette « Paiements TRU GROUP Money », MSISDN client masqué), « Support » (tickets du site et de l'application, statut, agent assigné), « Communication » (e-mails par segment), « Supervision technique » dans `server/resources/views/admin/operations/`
-- [ ] T152 [US22] Ajouter le formulaire « Aide et support » de l'application qui crée un `SupportTicket` (`source=app`) avec copie à `tru.partners@trugroup.cm` dans `mobile/lib/features/settings/support_screen.dart` et `server/app/Http/Api/SupportController.php`
-- [ ] T153 [US22] Ajouter les cas US22 et dérouler la feuille « P7 Monétisation » à 100 % dans `docs/qualif/cases.py`
+- [X] T152 [US22] Ajouter le formulaire « Aide et support » de l'application qui crée un `SupportTicket` (`source=app`) avec copie à `tru.partners@trugroup.cm` dans `mobile/lib/features/settings/support_screen.dart` et `server/app/Http/Api/SupportController.php` (fait : `server/src/Controller/Api/SupportController.php`, 5 messages par heure, accessible même impayé)
+- [ ] T153 [US22] Ajouter les cas US22 et dérouler la feuille « P7 Monétisation » à 100 % dans `docs/qualif/cases.py` (cas réécrits selon la spec 002 ; déroulé manuel à faire)
 
 ---
 

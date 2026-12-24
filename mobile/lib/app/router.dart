@@ -26,6 +26,7 @@ import '../features/settings/categories_screen.dart';
 import '../features/settings/devices_screen.dart';
 import '../features/settings/discounts_screen.dart';
 import '../features/settings/settings_screens.dart';
+import '../features/settings/support_screen.dart';
 import '../features/subscription/subscription_screen.dart';
 import 'providers.dart';
 import 'session.dart';
@@ -36,7 +37,7 @@ const _publicPaths = {'/activation', '/bienvenue', '/inscription', '/connexion',
 
 /// Pages encore ouvertes quand l'abonnement est échu (spec 002) : finir la vente en cours,
 /// clôturer la caisse, consulter les ventes, payer. Tout le reste mène à « Abonnement à renouveler ».
-const _openWhenUnpaid = {'/abonnement', '/vendre/encaisser', '/vendre/mixte', '/caisse/cloturer', '/ventes', '/reglages', '/verrou'};
+const _openWhenUnpaid = {'/abonnement', '/vendre/encaisser', '/vendre/mixte', '/caisse/cloturer', '/ventes', '/reglages', '/reglages/support', '/verrou'};
 
 bool allowedWhenUnpaid(String path) => _openWhenUnpaid.contains(path) || path.startsWith('/ventes/');
 
@@ -95,6 +96,7 @@ GoRouter buildRouter(Ref ref) {
       GoRoute(path: '/clients/:id', builder: (_, state) => CustomerDetailScreen(customerId: state.pathParameters['id']!)),
       GoRoute(path: '/reglages/fidelite', builder: (_, _) => const LoyaltySettingsScreen()),
       GoRoute(path: '/reglages/imprimante', builder: (_, _) => const PrinterSettingsScreen()),
+      GoRoute(path: '/reglages/support', builder: (_, _) => const SupportScreen()),
       GoRoute(path: '/stock/nouveau', builder: (_, state) => ProductFormScreen(productId: state.uri.queryParameters['id'])),
       GoRoute(path: '/vendre/encaisser', builder: (_, _) => const CashPaymentScreen()),
       GoRoute(path: '/vendre/mixte', builder: (_, _) => const MixedPaymentScreen()),
