@@ -4,24 +4,41 @@
 {% block main %}
 <p class="kicker">Configuration</p>
 <h1>Équipe et droits</h1>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
 <section class="grid k2">
     <div class="table"><table>
-        <thead><tr><th>Agent</th><th>Rôle</th><th>Statut</th><th>Dernière connexion</th><th></th></tr></thead>
+        <thead><tr><th>Agent</th><th>Rôle</th><th>Statut</th><th>Dernière connexion</th><th>Actions</th></tr></thead>
         <tbody>
         {% for a in agents %}
-            <tr><td><strong>{{ a.name }}</strong><br><span class="small muted">{{ a.email }}</span></td><td>{{ roles[a.role] ?? a.role }}</td>
+            {% set protected = a.role == 'super_admin' and a.status == 'active' and last_super %}
+            <tr><td><strong>{{ a.name }}</strong><br><span class="small muted">{{ a.email }}</span></td>
+                <td>{% if a.id != admin.id and a.status != 'disabled' and not protected %}
+                    <form method="post" class="inline"><input type="hidden" name="_csrf" value="{{ csrf }}"><input type="hidden" name="id" value="{{ a.id }}"><input type="hidden" name="action" value="role">
+                        <select name="role" aria-label="Rôle de {{ a.name }}" onchange="this.form.submit()">{% for k, l in roles %}<option value="{{ k }}" {{ k == a.role ? 'selected' }}>{{ l }}</option>{% endfor %}</select>
+                        <noscript><button class="btn small ghost" type="submit">Changer</button></noscript></form>
+                {% else %}{{ roles[a.role] ?? a.role }}{% if a.id == admin.id %} <span class="small muted">(vous)</span>{% endif %}{% endif %}</td>
                 <td>{{ {active: '<span class="st ok">Actif</span>', invited: '<span class="st wait">Invité</span>', disabled: '<span class="st mute">Désactivé</span>'}[a.status]|raw }}</td>
                 <td class="small">{{ f.dt(a.last_login_at) }}</td>
-                <td>{% if a.id != admin.id and a.status in ['active', 'disabled'] %}
+                <td>{% if a.id != admin.id %}
                     <form method="post" class="inline"><input type="hidden" name="_csrf" value="{{ csrf }}"><input type="hidden" name="id" value="{{ a.id }}">
-                        <button class="btn small ghost" name="action" value="{{ a.status == 'active' ? 'disable' : 'enable' }}">{{ a.status == 'active' ? 'Désactiver' : 'Réactiver' }}</button></form>
+                    {% if a.status == 'invited' %}
+                        <button class="btn small ghost" name="action" value="resend">Renvoyer l’invitation</button>
+                        <button class="btn small ghost" name="action" value="cancel" onclick="return confirm('Annuler l’invitation de {{ a.name|e('js') }} ?')">Annuler</button>
+                    {% elseif a.status == 'active' and not protected %}
+                        <button class="btn small ghost" name="action" value="reset" onclick="return confirm('Réinitialiser le mot de passe et le code de {{ a.name|e('js') }} ? Il sera déconnecté et recevra un nouveau lien.')">Réinitialiser l’accès</button>
+                        <button class="btn small ghost" name="action" value="disable">Désactiver</button>
+                    {% elseif a.status == 'disabled' %}
+                        <button class="btn small ghost" name="action" value="enable">Réactiver</button>
+                    {% elseif protected %}
+                        <span class="small muted">Dernier Super admin actif</span>
+                    {% endif %}
+                    </form>
                 {% endif %}</td></tr>
         {% endfor %}
         </tbody>
     </table></div>
     <div class="card">
         <h2>Inviter un agent</h2>
-        {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
         <form method="post">
             <input type="hidden" name="_csrf" value="{{ csrf }}"><input type="hidden" name="action" value="invite">
             <label class="field"><span>Nom</span><input type="text" name="name" maxlength="120" required></label>
@@ -29,7 +46,13 @@
             <label class="field"><span>Rôle</span><select name="role">{% for k, l in roles %}<option value="{{ k }}" {{ k == 'read_only' ? 'selected' }}>{{ l }}</option>{% endfor %}</select></label>
             <button class="btn" type="submit">Envoyer l’invitation</button>
         </form>
-        <p class="note">L’agent reçoit un lien valable 48 heures pour choisir son mot de passe et activer son code à 6 chiffres. Support : commerçants et messages. Finance : abonnements et paiements. Lecture seule : consulter.</p>
+        <p class="note">L’agent reçoit un lien valable 48 heures pour choisir son mot de passe et activer son code à 6 chiffres. Aucun mot de passe n’est jamais envoyé par e-mail.</p>
     </div>
 </section>
+<h2 class="mt">Ce que fait chaque rôle</h2>
+<div class="table"><table>
+    <thead><tr><th>Rôle</th><th>Droits</th></tr></thead>
+    <tbody>{% for k, r in rights %}<tr><td><strong>{{ roles[k] }}</strong></td><td>{{ r }}</td></tr>{% endfor %}</tbody>
+</table></div>
+<p class="note">Les rôles sont fixes. Un agent ne peut ni changer son propre rôle ni se désactiver, et il reste toujours au moins un Super admin actif.</p>
 {% endblock %}

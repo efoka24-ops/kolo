@@ -27,6 +27,8 @@ final class AdminView
             'can' => [
                 'support' => AdminAuth::can($admin, 'support'),
                 'finance' => AdminAuth::can($admin, 'finance'),
+                'size' => AdminAuth::can($admin, 'finance', 'commercial'),
+                'subscriptions' => AdminAuth::can($admin, 'finance', 'support', 'commercial'),
                 'super' => AdminAuth::can($admin),
             ],
             'active' => $active,

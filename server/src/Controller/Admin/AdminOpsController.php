@@ -81,7 +81,7 @@ final class AdminOpsController
     #[Route('/admin/abonnements', name: 'admin_subscriptions', methods: ['GET'])]
     public function subscriptions(Request $request): Response
     {
-        $admin = $this->auth->require($request, ['finance', 'support']);
+        $admin = $this->auth->require($request, ['finance', 'support', 'commercial']);
         try {
             $this->reminders->run(); // rappels du jour « au passage »
         } catch (\Throwable) {
@@ -229,7 +229,7 @@ final class AdminOpsController
     #[Route('/admin/commercants/{id}/taille', name: 'admin_merchant_size', methods: ['POST'], requirements: ['id' => '[0-9a-f-]{36}'])]
     public function size(Request $request, string $id): Response
     {
-        $admin = $this->auth->require($request, ['finance']);
+        $admin = $this->auth->require($request, ['finance', 'commercial']);
         $this->auth->checkCsrf($request);
         $shop = $this->shop($id);
         $size = (string) $request->request->get('size', '');

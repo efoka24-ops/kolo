@@ -57,7 +57,7 @@ final class AdminSubscriptionTest extends AdminTestCase
         [, , , $shop] = $this->owner();
         $this->activate('aline@trugroup.cm', 'Aline', 'support');
         $this->client->request('GET', "/admin/commercants/$shop");
-        self::assertSelectorTextContains('#abonnement + section', 'Seuls les rôles Super admin et Finance');
+        self::assertSelectorTextContains('#abonnement + section', 'Seuls les rôles Super admin, Finance et Commercial');
         $this->post("/admin/commercants/$shop/taille", ['size' => 'grande', 'fee' => '']);
         self::assertResponseStatusCodeSame(403);
         $this->client->request('GET', '/admin/plans');

@@ -76,13 +76,15 @@
         <p class="small muted mt">Pour choisir la taille : {{ f.n(sub.helpers.products) }} produit{{ sub.helpers.products > 1 ? 's' }}, {{ f.n(sub.helpers.members) }} membre{{ sub.helpers.members > 1 ? 's' }} d’équipe, {{ devices|length }} téléphone{{ devices|length > 1 ? 's' }}, {{ f.money(sub.helpers.revenue_30d) }} de ventes sur 30 jours.</p>
     </div>
     <div class="card">
-        {% if can.finance %}
+        {% if can.size %}
             <form method="post" action="/admin/commercants/{{ shop.id }}/taille">
                 <input type="hidden" name="_csrf" value="{{ csrf }}">
                 <label class="field"><span>Taille de la boutique</span><select name="size">{% for z in sub.sizes %}<option value="{{ z.code }}" {{ z.code == shop.plan_code ? 'selected' }}>{{ z.name }} — {{ f.money(z.price_fcfa) }}/mois</option>{% endfor %}</select></label>
                 <label class="field"><span>Montant particulier en F/mois (vide = tarif de la taille)</span><input type="text" name="fee" inputmode="numeric" value="{{ sub.custom_fee ? shop.monthly_fee_fcfa }}" placeholder="ex. 4000"></label>
                 <button class="btn ghost" type="submit">Enregistrer la taille et le montant</button>
             </form>
+        {% endif %}
+        {% if can.finance %}
             <form method="post" action="/admin/commercants/{{ shop.id }}/paiement" class="mt">
                 <input type="hidden" name="_csrf" value="{{ csrf }}">
                 <div class="filters">
@@ -103,8 +105,10 @@
                 </div>
                 <button class="btn ghost" type="submit">Prolonger sans paiement</button>
             </form>
+        {% elseif can.size %}
+            <p class="muted mt">Votre rôle fixe la taille et le montant ; les paiements et prolongations sont enregistrés par Finance.</p>
         {% else %}
-            <p class="muted">Seuls les rôles Super admin et Finance fixent le montant et enregistrent les paiements.</p>
+            <p class="muted">Seuls les rôles Super admin, Finance et Commercial fixent le montant ; Super admin et Finance enregistrent les paiements.</p>
         {% endif %}
     </div>
 </section>

@@ -279,16 +279,91 @@ final class AdminPagesController
                 } catch (\InvalidArgumentException $e) {
                     $error = $e->getMessage();
                 }
-            } elseif (\in_array($action, ['disable', 'enable'], true) && $target !== $admin['id']) {
-                $this->db->update('admin_users', ['status' => 'disable' === $action ? 'disabled' : 'active', 'updated_at' => Clock::now()], ['id' => $target, 'status' => 'disable' === $action ? 'active' : 'disabled']);
-                $this->audit->log($admin['id'], 'disable' === $action ? 'agent_disabled' : 'agent_enabled', 'admin_user', $target);
+            } else {
+                try {
+                    $this->teamAction($admin, $action, $target, (string) $request->request->get('role', ''), $request);
 
-                return new RedirectResponse('/admin/equipe');
+                    return new RedirectResponse('/admin/equipe');
+                } catch (\InvalidArgumentException $e) {
+                    $error = $e->getMessage();
+                }
             }
         }
         $agents = $this->db->fetchAllAssociative('SELECT id, name, email, role, status, last_login_at FROM admin_users ORDER BY status, name');
 
-        return $this->view->render($request, $admin, 'admin/team.html.twig', 'team', ['agents' => $agents, 'roles' => AdminAuth::ROLES, 'error' => $error]);
+        return $this->view->render($request, $admin, 'admin/team.html.twig', 'team', [
+            'agents' => $agents, 'roles' => AdminAuth::ROLES, 'rights' => AdminAuth::RIGHTS, 'error' => $error,
+            'last_super' => 1 >= (int) $this->db->fetchOne("SELECT COUNT(*) FROM admin_users WHERE role = 'super_admin' AND status = 'active'"),
+        ]);
+    }
+
+    /** Actions sur un agent : jamais sur soi-même, et jamais sans un Super admin actif restant. */
+    private function teamAction(array $admin, string $action, string $target, string $role, Request $request): void
+    {
+        $agent = $this->db->fetchAssociative('SELECT * FROM admin_users WHERE id = ?', [$target]);
+        if (false === $agent) {
+            throw new \InvalidArgumentException('Agent introuvable.');
+        }
+        if ($agent['id'] === $admin['id']) {
+            throw new \InvalidArgumentException('Vous ne pouvez pas modifier votre propre compte ici.');
+        }
+        $othersSuper = (int) $this->db->fetchOne("SELECT COUNT(*) FROM admin_users WHERE role = 'super_admin' AND status = 'active' AND id <> ?", [$agent['id']]);
+        $removesSuper = 'super_admin' === $agent['role'] && 'active' === $agent['status'] && (\in_array($action, ['disable', 'reset'], true) || ('role' === $action && 'super_admin' !== $role));
+        if ($removesSuper && 0 === $othersSuper) {
+            throw new \InvalidArgumentException('Il faut toujours au moins un Super admin actif.');
+        }
+        $now = Clock::now();
+        switch ($action) {
+            case 'disable':
+            case 'enable':
+                $from = 'disable' === $action ? 'active' : 'disabled';
+                if ($agent['status'] !== $from) {
+                    throw new \InvalidArgumentException('Action impossible pour ce statut.');
+                }
+                $this->db->update('admin_users', ['status' => 'disable' === $action ? 'disabled' : 'active', 'updated_at' => $now], ['id' => $agent['id']]);
+                $this->audit->log($admin['id'], 'disable' === $action ? 'agent_disabled' : 'agent_enabled', 'admin_user', $agent['id']);
+                $this->view->flash($request, 'disable' === $action ? 'Agent désactivé : il ne peut plus se connecter.' : 'Agent réactivé.');
+                break;
+            case 'role':
+                if (!isset(AdminAuth::ROLES[$role])) {
+                    throw new \InvalidArgumentException('Rôle inconnu.');
+                }
+                if ($role !== $agent['role']) {
+                    $this->db->update('admin_users', ['role' => $role, 'updated_at' => $now], ['id' => $agent['id']]);
+                    $this->audit->log($admin['id'], 'agent_role_changed', 'admin_user', $agent['id'], $agent['role'].' → '.$role);
+                }
+                $this->view->flash($request, 'Rôle de '.$agent['name'].' : '.AdminAuth::ROLES[$role].'.');
+                break;
+            case 'resend':
+                if ('invited' !== $agent['status']) {
+                    throw new \InvalidArgumentException('Cet agent a déjà activé son compte.');
+                }
+                $this->invitations->invite($agent['email'], $agent['name'], $agent['role'], $admin['id']);
+                $this->audit->log($admin['id'], 'agent_reinvited', 'admin_user', $agent['id']);
+                $this->view->flash($request, 'Nouvelle invitation envoyée (valable 48 heures) ; l’ancien lien ne marche plus.');
+                break;
+            case 'cancel':
+                if ('invited' !== $agent['status']) {
+                    throw new \InvalidArgumentException('Seule une invitation en attente peut être annulée.');
+                }
+                $this->db->delete('admin_invitations', ['admin_id' => $agent['id']]);
+                $this->db->delete('admin_users', ['id' => $agent['id'], 'status' => 'invited']);
+                $this->audit->log($admin['id'], 'agent_invite_cancelled', 'admin_user', $agent['id']);
+                $this->view->flash($request, 'Invitation annulée.');
+                break;
+            case 'reset':
+                if ('active' !== $agent['status']) {
+                    throw new \InvalidArgumentException('Seul un agent actif peut être réinitialisé.');
+                }
+                // L'agent est déconnecté tout de suite et reçoit un nouveau lien pour choisir mot de passe et code.
+                $this->db->update('admin_users', ['status' => 'invited', 'password_hash' => null, 'totp_secret' => null, 'totp_last_step' => 0, 'failed_logins' => 0, 'locked_until' => null, 'updated_at' => $now], ['id' => $agent['id']]);
+                $this->invitations->invite($agent['email'], $agent['name'], $agent['role'], $admin['id']);
+                $this->audit->log($admin['id'], 'agent_reset', 'admin_user', $agent['id']);
+                $this->view->flash($request, $agent['name'].' est déconnecté et reçoit un lien pour choisir un nouveau mot de passe et un nouveau code.');
+                break;
+            default:
+                throw new \InvalidArgumentException('Action inconnue.');
+        }
     }
 
     #[Route('/admin/support', name: 'admin_support', methods: ['GET', 'POST'])]

@@ -9,7 +9,7 @@
         <nav aria-label="Back-office">
             {{ m.item('/admin', 'Vue d’ensemble', 'overview', active) }}
             {{ m.item('/admin/commercants', 'Commerçants', 'merchants', active) }}
-            {% if can.finance %}{{ m.item('/admin/abonnements', 'Abonnements', 'subscriptions', active, nav_counts.subscriptions) }}{% endif %}
+            {% if can.subscriptions %}{{ m.item('/admin/abonnements', 'Abonnements', 'subscriptions', active, nav_counts.subscriptions) }}{% endif %}
             {{ m.item('/admin/alertes', 'Alertes et audit', 'alerts', active, nav_counts.alerts) }}
             <div class="group">Configuration</div>
             {{ m.item('/admin/plans', 'Plans et tarifs', 'plans', active) }}

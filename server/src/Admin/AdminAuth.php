@@ -17,7 +17,17 @@ final class AdminAuth
         'super_admin' => 'Super admin',
         'support' => 'Support',
         'finance' => 'Finance',
+        'commercial' => 'Commercial',
         'read_only' => 'Lecture seule',
+    ];
+
+    /** Ce que permet chaque rôle (rôles fixes, affichés sur la page « Équipe et droits »). */
+    public const RIGHTS = [
+        'super_admin' => 'Tout, dont l’équipe, les règles, les tailles et tarifs, l’annulation d’une ligne d’abonnement et la supervision technique.',
+        'support' => 'Commerçants : suspendre, réactiver, transférer la propriété, exporter les ventes ; messages du support et communication.',
+        'finance' => 'Abonnements : fixer la taille et le montant, enregistrer un paiement, prolonger un accès ; paiements TRU GROUP Money.',
+        'commercial' => 'Voit les commerçants et les abonnements, fixe la taille et le montant. N’encaisse pas, ne prolonge pas, ne suspend pas.',
+        'read_only' => 'Consulte le tableau de bord, les commerçants, les alertes et les tarifs, sans aucune action.',
     ];
     public const IDLE_SECONDS = 1800;
     public const MAX_FAILURES = 5;

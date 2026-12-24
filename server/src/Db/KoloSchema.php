@@ -375,7 +375,7 @@ final class KoloSchema
         self::uuid($t, 'id');
         $t->addColumn('email', 'string', ['length' => 190]);
         $t->addColumn('name', 'string', ['length' => 120]);
-        $t->addColumn('role', 'string', ['length' => 16]); // super_admin | support | finance | read_only
+        $t->addColumn('role', 'string', ['length' => 16]); // super_admin | support | finance | commercial | read_only
         $t->addColumn('password_hash', 'string', ['length' => 255, 'notnull' => false]);
         $t->addColumn('totp_secret', 'string', ['length' => 64, 'notnull' => false]);
         $t->addColumn('totp_last_step', 'bigint', ['default' => 0]);
