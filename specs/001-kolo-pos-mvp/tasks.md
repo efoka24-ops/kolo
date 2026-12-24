@@ -335,8 +335,8 @@ Particularités de l'hébergement : la racine web est la racine FTP (`/home/trug
 
 ### User Story 18 — Impression Bluetooth ESC/POS (P3)
 
-- [ ] T133 [US18] Implémenter l'appairage et l'impression 58 mm (encodage CP858, accents et « F »), mention « DUPLICATA » à la réimpression, repli WhatsApp si l'imprimante est éteinte, dans `mobile/lib/features/sale/escpos_printer.dart`
-- [ ] T134 [US18] Ajouter les cas US18 et dérouler la feuille « P5 Encaissement » à 100 % dans `docs/qualif/cases.py`
+- [X] T133 [US18] Implémenter l'appairage et l'impression 58 mm (encodage CP858, accents et « F »), mention « DUPLICATA » à la réimpression, repli WhatsApp si l'imprimante est éteinte, dans `mobile/lib/features/sale/escpos_printer.dart` (greffon print_bluetooth_thermal, appairage dans les réglages Bluetooth d'Android puis choix dans Réglages > Imprimante ; à valider sur une vraie imprimante)
+- [ ] T134 [US18] Ajouter les cas US18 et dérouler la feuille « P5 Encaissement » à 100 % dans `docs/qualif/cases.py` (cas ajoutés ; déroulé manuel à faire avec une imprimante 58 mm et la passerelle Sungku de test)
 
 ---
 

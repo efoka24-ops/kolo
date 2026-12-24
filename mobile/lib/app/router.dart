@@ -17,6 +17,7 @@ import '../features/customers/loyalty_settings_screen.dart';
 import '../features/dashboard/dashboard_screen.dart';
 import '../features/onboarding/onboarding_screens.dart';
 import '../features/onboarding/pin_screens.dart';
+import '../features/sale/escpos_printer.dart';
 import '../features/sale/mixed_payment_screen.dart';
 import '../features/sale/sale_screens.dart';
 import '../features/sale/sales_history_screens.dart';
@@ -92,6 +93,7 @@ GoRouter buildRouter(Ref ref) {
       GoRoute(path: '/clients/nouveau', builder: (_, state) => CustomerFormScreen(customerId: state.uri.queryParameters['id'])),
       GoRoute(path: '/clients/:id', builder: (_, state) => CustomerDetailScreen(customerId: state.pathParameters['id']!)),
       GoRoute(path: '/reglages/fidelite', builder: (_, _) => const LoyaltySettingsScreen()),
+      GoRoute(path: '/reglages/imprimante', builder: (_, _) => const PrinterSettingsScreen()),
       GoRoute(path: '/stock/nouveau', builder: (_, state) => ProductFormScreen(productId: state.uri.queryParameters['id'])),
       GoRoute(path: '/vendre/encaisser', builder: (_, _) => const CashPaymentScreen()),
       GoRoute(path: '/vendre/mixte', builder: (_, _) => const MixedPaymentScreen()),

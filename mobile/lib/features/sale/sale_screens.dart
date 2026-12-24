@@ -15,6 +15,7 @@ import '../customers/customer_service.dart';
 import '../settings/discounts_screen.dart';
 import 'cart.dart';
 import 'customer_picker.dart';
+import 'escpos_printer.dart';
 import 'mobile_money.dart';
 import 'mobile_money_screen.dart';
 import 'payment_method_picker.dart';
@@ -301,6 +302,11 @@ class _CashPaymentScreenState extends ConsumerState<CashPaymentScreen> {
     }
   }
 
+  Future<String> _receiptText(String saleId) async {
+    final s = await ref.read(sessionProvider.future);
+    return receiptText(ref.read(databaseProvider), saleId, shopName: s.shopName ?? 'Ma boutique', cashier: s.userName ?? '');
+  }
+
   Future<void> _sendReceipt(String saleId) async {
     final number = await showDialog<String>(context: context, builder: (_) => const _WhatsappDialog());
     if (number == null) return;
@@ -341,6 +347,8 @@ class _CashPaymentScreenState extends ConsumerState<CashPaymentScreen> {
             if (r.change > 0) Text(Fcfa.breakdownLabel(r.change), style: const TextStyle(color: KoloColors.muted)),
             const SizedBox(height: 24),
             OutlinedButton.icon(onPressed: () => _sendReceipt(r.saleId), icon: const Icon(Icons.send_outlined), label: const Text('Envoyer le ticket par WhatsApp')),
+            const SizedBox(height: 8),
+            PrintReceiptButton(saleId: r.saleId, text: () => _receiptText(r.saleId), onWhatsapp: () => _sendReceipt(r.saleId)),
             const SizedBox(height: 8),
             FilledButton(onPressed: () => context.pop(), child: const Text('Nouvelle vente')),
           ]),

@@ -32,6 +32,7 @@ class SettingsScreen extends ConsumerWidget {
               ListTile(leading: const Icon(Icons.loyalty_outlined), title: const Text('Fidélité'), subtitle: const Text('Points gagnés et remise obtenue'), onTap: () => context.push('/reglages/fidelite')),
             if (Permissions(s.role).seeDevices)
               ListTile(leading: const Icon(Icons.smartphone_outlined), title: const Text('Appareils'), subtitle: const Text('Téléphones, séries de tickets, dernière synchro'), onTap: () => context.push('/appareils')),
+            ListTile(leading: const Icon(Icons.print_outlined), title: const Text('Imprimante'), subtitle: const Text('Ticket thermique Bluetooth 58 mm'), onTap: () => context.push('/reglages/imprimante')),
             ListTile(leading: const Icon(Icons.workspace_premium_outlined), title: const Text('Mon abonnement'), subtitle: const Text('Échéance, montant, paiement'), onTap: () => context.push('/abonnement')),
             ListTile(
               leading: const Icon(Icons.pin_outlined),

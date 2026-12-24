@@ -12,6 +12,7 @@ import '../../core/money/fcfa.dart';
 import '../cash_session/cash_session_screens.dart';
 import '../dashboard/dashboard_queries.dart';
 import 'cancel_sale_service.dart';
+import 'escpos_printer.dart';
 import 'receipt.dart';
 import 'sale_service.dart';
 
@@ -127,6 +128,8 @@ class SaleDetailScreen extends ConsumerWidget {
                     ),
                   Card(child: Padding(padding: const EdgeInsets.all(16), child: Text(text))),
                   const SizedBox(height: 16),
+                  PrintReceiptButton(saleId: saleId, text: () async => text),
+                  const SizedBox(height: 8),
                   if (!cancelled)
                     OutlinedButton.icon(
                       style: OutlinedButton.styleFrom(foregroundColor: KoloColors.danger),
