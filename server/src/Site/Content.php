@@ -19,7 +19,7 @@ final class Content
             'nav' => ['features' => 'Fonctions', 'offline' => 'Sans Internet', 'pricing' => 'Tarifs', 'faq' => 'Questions', 'download' => 'Télécharger', 'help' => 'Aide', 'terms' => 'Conditions', 'privacy' => 'Confidentialité', 'contact' => 'Contact', 'switch' => 'English', 'by' => 'une solution TRU GROUP'],
             'demo' => [
                 'nav' => 'Démo', 'link' => 'Voir la démo →',
-                'title' => 'Kolo en vrai, de bout en bout',
+                'title' => 'Kolo en vrai, de bout en bout', 'video' => 'Vidéo : une journée avec Kolo (1 min 12)', 'video_note' => 'Vidéo en lecture seule. Les écrans détaillés sont juste en dessous.',
                 'lead' => 'Voici une journée de la Boutique Awa, avec les vrais écrans de l’application. Les noms et les chiffres sont inventés pour la démo.',
                 'steps' => [
                     ['k' => '1 · Démarrer', 't' => 'Ton compte en deux minutes', 'd' => 'Tu installes Kolo, tu crées ton compte avec ton nom, ton numéro et ton e-mail. Le code de confirmation s’affiche à l’écran : pas besoin d’attendre un SMS.', 'img' => ['01-bienvenue', '02-inscription', '03-code']],
@@ -111,7 +111,7 @@ final class Content
             'nav' => ['features' => 'Features', 'offline' => 'Offline', 'pricing' => 'Pricing', 'faq' => 'Questions', 'download' => 'Download', 'help' => 'Help', 'terms' => 'Terms', 'privacy' => 'Privacy', 'contact' => 'Contact', 'switch' => 'Français', 'by' => 'a TRU GROUP solution'],
             'demo' => [
                 'nav' => 'Demo', 'link' => 'See the demo →',
-                'title' => 'Kolo for real, end to end',
+                'title' => 'Kolo for real, end to end', 'video' => 'Video: one day with Kolo (1 min 12)', 'video_note' => 'Watch-only video. The detailed screens are just below.',
                 'lead' => 'Here is one day at Boutique Awa, with the real app screens (the app is in French). Names and figures are made up for the demo.',
                 'steps' => [
                     ['k' => '1 · Get started', 't' => 'Your account in two minutes', 'd' => 'Install Kolo, create your account with your name, phone number and e-mail. The confirmation code shows on screen: no waiting for an SMS.', 'img' => ['01-bienvenue', '02-inscription', '03-code']],

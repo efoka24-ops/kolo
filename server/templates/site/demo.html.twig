@@ -6,6 +6,16 @@
     <p class="pill">Boutique Awa · Yaoundé</p>
     <h1 class="h-page">{{ d.title }}</h1>
     <p class="lead">{{ d.lead }}</p>
+</div>
+<div class="wrap demo-video-wrap">
+    <figure class="demo-video">
+        <video controls playsinline preload="metadata" poster="/video/kolo-demo-{{ locale }}.webp" width="1920" height="1080"
+               controlslist="nodownload noplaybackrate noremoteplayback" disablepictureinpicture disableremoteplayback
+               oncontextmenu="return false;" aria-label="{{ d.video }}">
+            <source src="/video/kolo-demo-{{ locale }}.mp4" type="video/mp4">
+        </video>
+        <figcaption>{{ d.video }} · {{ d.video_note }}</figcaption>
+    </figure>
 </div></section>
 
 {% for s in d.steps %}

@@ -33,13 +33,20 @@ final class SiteTest extends KoloTestCase
         self::assertStringContainsString('/img/demo/10-ticket.webp', $html);
         self::assertStringContainsString('/img/demo/abonnements.webp', $html);
         self::assertStringContainsString('loading="lazy"', $html);
+        self::assertStringContainsString('/video/kolo-demo-fr.mp4', $html);
+        self::assertStringContainsString('controlslist="nodownload', $html);
+        self::assertFileExists(__DIR__.'/../../public/video/kolo-demo-fr.mp4');
+        self::assertFileExists(__DIR__.'/../../public/video/kolo-demo-en.mp4');
+        self::assertFileExists(__DIR__.'/../../public/video/kolo-demo-fr.webp');
         preg_match_all('#/img/demo/([a-z0-9-]+)\.webp#', $html, $m);
         foreach (array_unique($m[1]) as $img) {
             self::assertFileExists(__DIR__.'/../../public/img/demo/'.$img.'.webp');
         }
         $this->client->request('GET', '/en/demo');
         self::assertSame(200, $this->status());
-        self::assertStringContainsString('Kolo for real, end to end', (string) $this->client->getResponse()->getContent());
+        $en = (string) $this->client->getResponse()->getContent();
+        self::assertStringContainsString('Kolo for real, end to end', $en);
+        self::assertStringContainsString('/video/kolo-demo-en.mp4', $en);
         $this->client->request('GET', '/');
         self::assertStringContainsString('href="/demo"', (string) $this->client->getResponse()->getContent());
         $this->client->request('GET', '/en');

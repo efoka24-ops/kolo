@@ -79,3 +79,4 @@ h2{font-size:clamp(1.6rem,3.4vw,2.3rem)}h3{font-size:1.08rem}
 .demo-cta{text-align:center}.demo-cta .stores{justify-content:center}
 .demo-link{display:inline-block;margin-top:14px;font-weight:600;color:var(--green)}
 @media (max-width:860px){.bo-shots{grid-template-columns:1fr}.shot{width:200px}}
+.demo-video-wrap{margin-top:28px}.demo-video{margin:0}.demo-video video{display:block;width:100%;height:auto;border-radius:16px;background:#F4F6F4;box-shadow:0 14px 40px rgba(11,93,59,.16)}.demo-video figcaption{font-size:.9rem;color:var(--muted);margin-top:.6em}

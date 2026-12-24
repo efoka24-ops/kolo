@@ -6,6 +6,9 @@
     RewriteRule ^(app|public_html)(/|$) - [F,L]
     RewriteRule (^|/)\.(?!well-known) - [F,L]
     RewriteRule \.(zip|env|lock|yaml|twig)$ - [F,L]
+    # Vidéo de démo : lecture sur le site seulement (pas d'ouverture directe ni d'intégration ailleurs).
+    RewriteCond %{HTTP_REFERER} !^https?://(www\.)?kolo\.trugroup\.cm/ [NC]
+    RewriteRule ^video/.+\.mp4$ - [F,L]
     RewriteCond %{HTTP:Authorization} .+
     RewriteRule ^ - [E=HTTP_AUTHORIZATION:%0]
     RewriteCond %{REQUEST_FILENAME} !-f
