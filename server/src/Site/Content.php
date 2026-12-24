@@ -19,7 +19,7 @@ final class Content
             'nav' => ['features' => 'Fonctions', 'offline' => 'Sans Internet', 'pricing' => 'Tarifs', 'faq' => 'Questions', 'download' => 'Télécharger', 'help' => 'Aide', 'terms' => 'Conditions', 'privacy' => 'Confidentialité', 'contact' => 'Contact', 'switch' => 'English', 'by' => 'une solution TRU GROUP'],
             'demo' => [
                 'nav' => 'Démo', 'link' => 'Voir la démo →',
-                'title' => 'Kolo en vrai, de bout en bout', 'video' => 'Vidéo : une journée avec Kolo (1 min 12)',
+                'title' => 'Kolo en vrai, de bout en bout', 'video' => 'Vidéo : une journée avec Kolo (1 min 42)',
                 'lead' => 'Voici une journée de la Boutique Awa, en vidéo, avec les vrais écrans de l’application. Les noms et les chiffres sont inventés pour la démo.',
                 'cta' => 'Prêt à essayer ? C’est gratuit pendant 3 mois.',
             ],
@@ -98,7 +98,7 @@ final class Content
             'nav' => ['features' => 'Features', 'offline' => 'Offline', 'pricing' => 'Pricing', 'faq' => 'Questions', 'download' => 'Download', 'help' => 'Help', 'terms' => 'Terms', 'privacy' => 'Privacy', 'contact' => 'Contact', 'switch' => 'Français', 'by' => 'a TRU GROUP solution'],
             'demo' => [
                 'nav' => 'Demo', 'link' => 'See the demo →',
-                'title' => 'Kolo for real, end to end', 'video' => 'Video: one day with Kolo (1 min 12)',
+                'title' => 'Kolo for real, end to end', 'video' => 'Video: one day with Kolo (1 min 42)',
                 'lead' => 'Here is one day at Boutique Awa, on video, with the real app screens (the app is in French). Names and figures are made up for the demo.',
                 'cta' => 'Ready to try? It is free for 3 months.',
             ],
