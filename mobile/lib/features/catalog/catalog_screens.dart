@@ -10,6 +10,8 @@ import '../../app/theme.dart';
 import '../../app/widgets/kolo_widgets.dart';
 import '../../core/money/fcfa.dart';
 import 'catalog_service.dart';
+import 'expiry_alerts.dart';
+import 'expiry_screen.dart';
 import 'product_photos.dart';
 
 final productsProvider = FutureProvider.family<List<Map<String, Object?>>, (String, bool)>((ref, q) async {
@@ -39,11 +41,13 @@ class ProductsScreen extends ConsumerStatefulWidget {
 class _ProductsScreenState extends ConsumerState<ProductsScreen> {
   String _search = '';
   bool _lowOnly = false;
+  bool _expiry = false; // onglet « Péremptions »
 
   @override
   Widget build(BuildContext context) {
     final products = ref.watch(productsProvider((_search, _lowOnly)));
     final canEdit = ref.watch(sessionProvider).value?.isManager ?? false;
+    final soon = ref.watch(expiryCheckProvider).value ?? 0;
     return Scaffold(
       appBar: AppBar(title: const Text('Produits et stock'), actions: [
         if (canEdit)
@@ -68,14 +72,22 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Row(children: [
-            ChoiceChip(label: const Text('Tous'), selected: !_lowOnly, onSelected: (_) => setState(() => _lowOnly = false)),
+          child: SingleChildScrollView(scrollDirection: Axis.horizontal, child: Row(children: [
+            ChoiceChip(label: const Text('Tous'), selected: !_lowOnly && !_expiry, onSelected: (_) => setState(() => _lowOnly = _expiry = false)),
             const SizedBox(width: 8),
-            ChoiceChip(label: const Text('Stock bas'), selected: _lowOnly, onSelected: (_) => setState(() => _lowOnly = true)),
-          ]),
+            ChoiceChip(label: const Text('Stock bas'), selected: _lowOnly, onSelected: (_) => setState(() {
+                  _lowOnly = true;
+                  _expiry = false;
+                })),
+            const SizedBox(width: 8),
+            ChoiceChip(label: Text(soon > 0 ? 'Péremptions ($soon)' : 'Péremptions'), selected: _expiry, onSelected: (_) => setState(() {
+                  _expiry = true;
+                  _lowOnly = false;
+                })),
+          ])),
         ),
         Expanded(
-          child: products.when(
+          child: _expiry ? const ExpiryList() : products.when(
             loading: () => const Center(child: CircularProgressIndicator()),
             error: (e, _) => Center(child: Text('$e')),
             data: (list) => list.isEmpty

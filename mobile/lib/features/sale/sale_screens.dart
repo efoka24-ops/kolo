@@ -10,6 +10,7 @@ import '../../app/widgets/kolo_widgets.dart';
 import '../../core/money/fcfa.dart';
 import '../cash_session/cash_session_screens.dart';
 import '../catalog/catalog_screens.dart';
+import '../catalog/expiry_alerts.dart';
 import '../settings/discounts_screen.dart';
 import 'cart.dart';
 import 'payment_method_picker.dart';
@@ -53,8 +54,19 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Aucun produit avec le code $code.')));
       return;
     }
+    _addToCart(p);
+  }
+
+  /// Ajoute au panier ; un produit périmé est signalé sans bloquer la vente (US12).
+  void _addToCart(Map<String, Object?> p) {
     ref.read(cartProvider.notifier).touch((c) => c.add(
         productId: p['id'] as String, name: p['name'] as String, unitPrice: p['sale_price'] as int, unit: p['unit'] as String));
+    final warning = ExpiryAlerts.cartWarning(p, ref.read(todayProvider)());
+    if (warning != null) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(warning), backgroundColor: KoloColors.danger));
+    }
   }
 
   @override
@@ -126,8 +138,7 @@ class _NewSaleScreenState extends ConsumerState<NewSaleScreen> {
                     final low = (p['stock_milli'] as int) <= (p['alert_threshold'] as int);
                     return InkWell(
                       borderRadius: BorderRadius.circular(16),
-                      onTap: () => ref.read(cartProvider.notifier).touch((c) => c.add(
-                          productId: p['id'] as String, name: p['name'] as String, unitPrice: p['sale_price'] as int, unit: p['unit'] as String)),
+                      onTap: () => _addToCart(p),
                       child: Card(
                         child: Stack(children: [
                           Padding(

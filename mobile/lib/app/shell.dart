@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/auth/permissions.dart';
+import '../features/catalog/expiry_alerts.dart';
 import '../features/catalog/stock_alerts.dart';
 import 'l10n/strings.dart';
 import 'providers.dart';
@@ -17,6 +18,7 @@ class KoloShell extends ConsumerWidget {
     final s = S.of(context);
     final can = Permissions(ref.watch(sessionProvider).value?.role);
     final low = ref.watch(lowStockProvider).value ?? 0;
+    ref.watch(expiryCheckProvider); // alertes J-30, J-7, J-1 à l'ouverture et après chaque écriture
     Widget stockIcon(IconData icon) => Badge(isLabelVisible: low > 0, label: Text('$low'), child: Icon(icon));
     return Scaffold(
       body: shell,

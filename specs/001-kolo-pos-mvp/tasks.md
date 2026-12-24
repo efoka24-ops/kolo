@@ -280,9 +280,9 @@ Particularités de l'hébergement : la racine web est la racine FTP (`/home/trug
 **Test indépendant** : produit alimentaire expirant à J+7 → alerte J-7 et présence dans « Produits à écouler ».
 
 - [X] T113 [US12] Rendre la date de péremption obligatoire pour les catégories `is_food` dans `mobile/lib/features/catalog/catalog_service.dart`
-- [ ] T114 [US12] Émettre une alerte unique à J-30, J-7 et J-1 (notification locale quotidienne) dans `mobile/lib/features/catalog/expiry_alerts.dart` et l'avertissement non bloquant à l'ajout d'un produit périmé au panier dans `mobile/lib/features/sale/cart_controller.dart`
-- [ ] T115 [US12] Créer l'onglet « Péremptions » et le rapport « Produits à écouler » (sous 30 jours, trié par date, avec stock) dans `mobile/lib/features/catalog/expiry_screen.dart`
-- [ ] T116 [US12] Ajouter les cas US12 et dérouler la feuille « P3 Stock » à 100 % dans `docs/qualif/cases.py`
+- [X] T114 [US12] Émettre une alerte unique à J-30, J-7 et J-1 (notification locale quotidienne) dans `mobile/lib/features/catalog/expiry_alerts.dart` et l'avertissement non bloquant à l'ajout d'un produit périmé au panier dans `mobile/lib/features/sale/cart_controller.dart`
+- [X] T115 [US12] Créer l'onglet « Péremptions » et le rapport « Produits à écouler » (sous 30 jours, trié par date, avec stock) dans `mobile/lib/features/catalog/expiry_screen.dart`
+- [ ] T116 [US12] Ajouter les cas US12 et dérouler la feuille « P3 Stock » à 100 % dans `docs/qualif/cases.py` (cas US12 ajoutés ; reste le déroulé manuel de la feuille sur téléphone)
 
 ---
 
