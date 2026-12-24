@@ -7,6 +7,8 @@ use App\Admin\AdminAuth;
 use App\Admin\AdminInvitations;
 use App\Admin\AdminMetrics;
 use App\Admin\AdminView;
+use App\Billing\SubscriptionService;
+use App\Db\PlanSeeder;
 use App\Support\Clock;
 use Doctrine\DBAL\Connection;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -28,6 +30,7 @@ final class AdminPagesController
         private readonly AdminMetrics $metrics,
         private readonly AdminAudit $audit,
         private readonly AdminInvitations $invitations,
+        private readonly SubscriptionService $subscriptions,
     ) {
     }
 
@@ -60,14 +63,17 @@ final class AdminPagesController
         }
         $since = gmdate('Y-m-d\TH:i:s.000\Z', time() - 86400);
         $where[] = match ($filter) {
-            'payants' => "s.plan_code <> 'basique'",
+            'payants' => SubscriptionService::sqlState('paid', SubscriptionService::today()),
+            'essai' => SubscriptionService::sqlState('trial', SubscriptionService::today()),
+            'impayes' => SubscriptionService::sqlState('unpaid', SubscriptionService::today()),
             'incomplets' => "s.status = 'incomplete'",
             'suspendus' => "s.status = 'suspended'",
             'risque' => "EXISTS (SELECT 1 FROM alerts a WHERE a.shop_id = s.id AND a.status = 'open')",
             default => '1 = 1',
         };
         $rows = $this->db->fetchAllAssociative(
-            'SELECT s.id, s.name, s.status, s.plan_code, s.created_at, s.address, u.name AS owner_name,
+            'SELECT s.id, s.name, s.status, s.plan_code, s.access_until, s.created_at, s.address, u.name AS owner_name,
+                    (SELECT COUNT(*) FROM subscription_entries e WHERE e.shop_id = s.id AND e.kind = \'payment\' AND e.cancelled_at IS NULL) AS payments,
                     (SELECT COUNT(*) FROM devices d WHERE d.shop_id = s.id) AS devices,
                     (SELECT MAX(d.last_sync_at) FROM devices d WHERE d.shop_id = s.id) AS last_sync_at,
                     (SELECT COUNT(*) FROM alerts a WHERE a.shop_id = s.id AND a.status = \'open\') AS alerts,
@@ -77,6 +83,12 @@ final class AdminPagesController
               ORDER BY s.created_at DESC LIMIT 200',
             [$since, ...$params]
         );
+
+        $today = SubscriptionService::today();
+        foreach ($rows as &$r) {
+            $r['sub_state'] = null !== $r['access_until'] && $today > $r['access_until'] ? 'unpaid' : ((int) $r['payments'] > 0 ? 'paid' : 'trial');
+        }
+        unset($r);
 
         return $this->view->render($request, $admin, 'admin/merchants.html.twig', 'merchants', ['shops' => $rows, 'q' => $q, 'filter' => $filter]);
     }
@@ -108,10 +120,32 @@ final class AdminPagesController
             [$id]
         );
         $plan = $this->db->fetchAssociative('SELECT * FROM plans WHERE code = ?', [$shop['plan_code']]);
+        $subscription = [
+            'state' => $this->subscriptions->state($shop),
+            'fee' => $this->subscriptions->fee($shop),
+            'custom_fee' => null !== $shop['monthly_fee_fcfa'],
+            'sizes' => PlanSeeder::activeSizes($this->db),
+            'months' => SubscriptionService::MONTHS,
+            'methods' => SubscriptionService::METHODS,
+            'entries' => $this->db->fetchAllAssociative(
+                'SELECT e.*, a.name AS agent, c.name AS canceller FROM subscription_entries e
+                   LEFT JOIN admin_users a ON a.id = e.recorded_by LEFT JOIN admin_users c ON c.id = e.cancelled_by
+                  WHERE e.shop_id = ? ORDER BY e.created_at DESC',
+                [$id]
+            ),
+            'helpers' => [
+                'products' => (int) $this->db->fetchOne('SELECT COUNT(*) FROM products WHERE shop_id = ? AND active = ?', [$id, true], [\PDO::PARAM_STR, \PDO::PARAM_BOOL]),
+                'members' => (int) $this->db->fetchOne("SELECT COUNT(*) FROM memberships WHERE shop_id = ? AND status = 'active'", [$id]),
+                'revenue_30d' => (int) $this->db->fetchOne(
+                    "SELECT SUM(total) FROM sales WHERE shop_id = ? AND status = 'validated' AND occurred_at >= ?",
+                    [$id, gmdate('Y-m-d\\TH:i:s.000\\Z', time() - 30 * 86400)]
+                ),
+            ],
+        ];
 
         return $this->view->render($request, $admin, 'admin/merchant.html.twig', 'merchants', [
             'shop' => $shop, 'users' => $users, 'devices' => $devices, 'activity' => $activity, 'alerts' => $alerts,
-            'journal' => $journal, 'plan' => $plan ?: null, 'owner' => $this->db->fetchOne('SELECT name FROM users WHERE id = ?', [$shop['owner_id']]),
+            'journal' => $journal, 'plan' => $plan ?: null, 'sub' => $subscription, 'owner' => $this->db->fetchOne('SELECT name FROM users WHERE id = ?', [$shop['owner_id']]),
         ]);
     }
 
@@ -174,7 +208,7 @@ final class AdminPagesController
         if ($request->isMethod('POST')) {
             $admin = $this->auth->require($request, ['super_admin']);
             $this->auth->checkCsrf($request);
-            foreach ($this->db->fetchAllAssociative('SELECT code, price_fcfa FROM plans') as $p) {
+            foreach ($this->db->fetchAllAssociative('SELECT code, price_fcfa FROM plans WHERE active = ?', [true], ['boolean']) as $p) {
                 $raw = trim((string) $request->request->get('price_'.$p['code'], ''));
                 $price = '' === $raw ? null : (int) preg_replace('/\D/', '', $raw);
                 if ($price !== (null === $p['price_fcfa'] ? null : (int) $p['price_fcfa'])) {
@@ -182,12 +216,16 @@ final class AdminPagesController
                     $this->audit->log($admin['id'], 'plan_price_changed', 'plan', $p['code'], sprintf('%s → %s F', $p['price_fcfa'] ?? 'à définir', $price ?? 'à définir'));
                 }
             }
-            $this->view->flash($request, 'Tarifs enregistrés. Ils s’appliquent aux nouveaux abonnements.');
+            $this->view->flash($request, 'Tarifs enregistrés. Ils s’appliquent aux commerces sans montant particulier, à leur prochain paiement.');
 
             return new RedirectResponse('/admin/plans');
         }
         $plans = $this->db->fetchAllAssociative(
-            'SELECT p.*, (SELECT COUNT(*) FROM shops s WHERE s.plan_code = p.code) AS shops FROM plans p ORDER BY p.sort'
+            'SELECT p.*, (SELECT COUNT(*) FROM shops s WHERE s.plan_code = p.code) AS shops,
+                    (SELECT COUNT(*) FROM shops s WHERE s.plan_code = p.code AND s.monthly_fee_fcfa IS NULL) AS shops_reference
+               FROM plans p WHERE p.active = ? ORDER BY p.sort',
+            [true],
+            ['boolean']
         );
 
         return $this->view->render($request, $admin, 'admin/plans.html.twig', 'plans', ['plans' => $plans]);

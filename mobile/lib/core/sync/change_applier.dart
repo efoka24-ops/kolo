@@ -14,7 +14,8 @@ class ChangeApplier {
         await db.upsertRow('shops', {
           'id': d['id'], 'name': d['name'], 'address': d['address'], 'rccm': d['rccm'], 'niu': d['niu'], 'sector': d['sector'],
           'tax_regime': d['tax_regime'], 'locale': d['locale'] ?? 'fr', 'status': d['status'] ?? 'incomplete',
-          'plan_code': d['plan_code'] ?? 'basique', 'updated_at': d['updated_at'] ?? d['created_at'],
+          'plan_code': d['plan_code'] ?? 'petite', 'updated_at': d['updated_at'] ?? d['created_at'],
+          'access_until': d['access_until'], 'monthly_fee_fcfa': d['monthly_fee_fcfa'] == null ? null : _int(d['monthly_fee_fcfa']),
         });
       case 'category':
         await db.upsertRow('categories', {

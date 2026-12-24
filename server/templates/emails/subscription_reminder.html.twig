@@ -1,0 +1,8 @@
+{% extends 'emails/_layout.html.twig' %}
+{% block content %}
+<p>Bonjour {{ name }},</p>
+<p>{% if trial %}L’essai gratuit de Kolo pour <strong>{{ shop_name }}</strong>{% else %}L’abonnement Kolo de <strong>{{ shop_name }}</strong>{% endif %}
+{% if days_left == 0 %}se termine <strong>aujourd’hui</strong>{% elseif days_left == 1 %}se termine <strong>demain</strong>{% else %}se termine dans <strong>{{ days_left }} jours</strong>{% endif %}, le {{ due_date|date('d/m/Y') }}.</p>
+<p>Pour continuer à encaisser sans interruption, réglez <strong>{{ fee|number_format(0, ',', ' ') }} FCFA par mois</strong> ({{ size_name }}) par TRU GROUP Money, ou contactez-nous : {{ support_email }}.</p>
+<p style="font-size:13px;color:#5B6B62">Après cette date, la caisse ne permet plus de nouvelle vente jusqu’au paiement. Vos données sont conservées.</p>
+{% endblock %}

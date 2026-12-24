@@ -1,0 +1,13 @@
+Bonjour {{ name }},
+
+Nous avons bien reçu le paiement de l'abonnement Kolo de « {{ shop_name }} ».
+
+Montant : {{ amount|number_format(0, ',', ' ') }} FCFA
+Durée : {{ months }} mois
+Moyen : {{ method }}{% if reference %} (référence {{ reference }}){% endif %}
+
+Période couverte : du {{ period_start|date('d/m/Y') }} au {{ period_end|date('d/m/Y') }}
+
+Votre caisse est ouverte. Si l'application affiche encore « Abonnement à renouveler », appuyez sur « J'ai payé, vérifier ».
+Une question : {{ support_email }}
+— Kolo · TRU GROUP

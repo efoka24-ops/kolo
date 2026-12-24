@@ -11,7 +11,7 @@
 <section class="grid k4">
     <div class="card kpi"><div class="l">Ventes (total)</div><div class="v">{{ f.n(activity.sales) }}</div><div class="s">{{ f.n(activity.sales_30d) }} sur 30 jours</div></div>
     <div class="card kpi"><div class="l">Encaissé (total)</div><div class="v">{{ f.money(activity.total) }}</div><div class="s">dernière vente : {{ f.ago(activity.last_sale) }}</div></div>
-    <div class="card kpi"><div class="l">Plan</div><div class="v">{{ plan ? plan.name : shop.plan_code|capitalize }}</div><div class="s">{% if shop.plan_expires_at %}jusqu’au {{ f.dt(shop.plan_expires_at) }}{% else %}sans échéance{% endif %}</div></div>
+    <div class="card kpi"><div class="l">Abonnement</div><div class="v">{% include 'admin/_sub_state.html.twig' with {state: sub.state} %}</div><div class="s">accès jusqu’au {{ f.day(shop.access_until) }} · {{ f.money(sub.fee) }}/mois</div></div>
     <div class="card kpi"><div class="l">Téléphones</div><div class="v">{{ devices|length }}</div><div class="s">inscrit le {{ f.dt(shop.created_at) }}</div></div>
 </section>
 
@@ -42,17 +42,6 @@
                 </form>
             {% endif %}
         {% endif %}
-        {% if can.finance %}
-            <form method="post" action="/admin/commercants/{{ shop.id }}/prolonger" id="prolonger" class="mt">
-                <input type="hidden" name="_csrf" value="{{ csrf }}">
-                <div class="filters">
-                    <select name="plan" aria-label="Plan" style="max-width:160px">{% for code, label in {basique: 'Basique', standard: 'Standard', premium: 'Premium'} %}<option value="{{ code }}" {{ code == shop.plan_code ? 'selected' }}>{{ label }}</option>{% endfor %}</select>
-                    <select name="days" aria-label="Durée" style="max-width:140px">{% for d, l in {7: '7 jours', 30: '1 mois', 90: '3 mois', 365: '1 an'} %}<option value="{{ d }}" {{ d == 30 ? 'selected' }}>{{ l }}</option>{% endfor %}</select>
-                </div>
-                <label class="field"><span>Motif</span><input type="text" name="reason" maxlength="300" required minlength="5" placeholder="Ex. : geste commercial, paiement reçu hors Kolo"></label>
-                <button class="btn ghost" type="submit">Prolonger ou changer de plan</button>
-            </form>
-        {% endif %}
         {% if can.support %}
             {% set members = users|filter(u => u.role != 'owner' and u.status == 'active') %}
             {% if members|length %}
@@ -72,6 +61,77 @@
         <p class="note">Aucune vente, aucun ticket ni aucune clôture ne peut être modifié depuis le back-office. Les fiches clients du commerçant ne sont pas visibles.</p>
     </div>
 </section>
+
+<h2 class="mt" id="abonnement">Abonnement</h2>
+<section class="grid k2">
+    <div class="card">
+        <dl class="kv">
+            <dt>État</dt><dd>{% include 'admin/_sub_state.html.twig' with {state: sub.state} %}{% if shop.status == 'suspended' %} · <span class="st bad">suspendu manuellement (prime sur l’abonnement)</span>{% endif %}</dd>
+            <dt>Fin de l’essai</dt><dd>{{ f.day(shop.trial_ends_at) }}</dd>
+            <dt>Accès ouvert jusqu’au</dt><dd><strong>{{ f.day(shop.access_until) }}</strong> (inclus)</dd>
+            <dt>Taille</dt><dd>{{ plan ? plan.name : shop.plan_code }}</dd>
+            <dt>Montant</dt><dd>{{ f.money(sub.fee) }} par mois{% if sub.custom_fee %} <span class="small muted">(montant particulier)</span>{% else %} <span class="small muted">(tarif de la taille)</span>{% endif %}</dd>
+        </dl>
+        <p class="small muted mt">Pour choisir la taille : {{ f.n(sub.helpers.products) }} produit{{ sub.helpers.products > 1 ? 's' }}, {{ f.n(sub.helpers.members) }} membre{{ sub.helpers.members > 1 ? 's' }} d’équipe, {{ devices|length }} téléphone{{ devices|length > 1 ? 's' }}, {{ f.money(sub.helpers.revenue_30d) }} de ventes sur 30 jours.</p>
+    </div>
+    <div class="card">
+        {% if can.finance %}
+            <form method="post" action="/admin/commercants/{{ shop.id }}/taille">
+                <input type="hidden" name="_csrf" value="{{ csrf }}">
+                <div class="filters">
+                    <label class="field" style="flex:1"><span>Taille de la boutique</span><select name="size">{% for z in sub.sizes %}<option value="{{ z.code }}" {{ z.code == shop.plan_code ? 'selected' }}>{{ z.name }} — {{ f.money(z.price_fcfa) }}/mois</option>{% endfor %}</select></label>
+                    <label class="field" style="flex:1"><span>Montant mensuel (vide = tarif de la taille)</span><input type="text" name="fee" inputmode="numeric" value="{{ sub.custom_fee ? shop.monthly_fee_fcfa }}" placeholder="ex. 4000"></label>
+                </div>
+                <button class="btn ghost" type="submit">Enregistrer la taille et le montant</button>
+            </form>
+            <form method="post" action="/admin/commercants/{{ shop.id }}/paiement" class="mt">
+                <input type="hidden" name="_csrf" value="{{ csrf }}">
+                <div class="filters">
+                    <label class="field"><span>Durée payée</span><select name="months">{% for m in sub.months %}<option value="{{ m }}">{{ m }} mois — {{ f.money(sub.fee * m) }}</option>{% endfor %}</select></label>
+                    <label class="field"><span>Montant reçu (vide = montant × durée)</span><input type="text" name="amount" inputmode="numeric" placeholder="{{ sub.fee }}"></label>
+                </div>
+                <div class="filters">
+                    <label class="field"><span>Moyen</span><select name="method">{% for k, l in sub.methods %}<option value="{{ k }}">{{ l }}</option>{% endfor %}</select></label>
+                    <label class="field" style="flex:1"><span>Référence de la transaction</span><input type="text" name="reference" maxlength="64" placeholder="obligatoire pour TRU GROUP Money"></label>
+                </div>
+                <button class="btn" type="submit">Enregistrer le paiement et rouvrir l’accès</button>
+            </form>
+            <form method="post" action="/admin/commercants/{{ shop.id }}/prolonger" id="prolonger" class="mt">
+                <input type="hidden" name="_csrf" value="{{ csrf }}">
+                <div class="filters">
+                    <label class="field"><span>Prolonger l’accès de</span><select name="days">{% for d, l in {7: '7 jours', 15: '15 jours', 30: '30 jours', 90: '90 jours'} %}<option value="{{ d }}">{{ l }}</option>{% endfor %}</select></label>
+                    <label class="field" style="flex:1"><span>Motif</span><input type="text" name="reason" maxlength="250" required minlength="5" placeholder="Ex. : essai prolongé, geste commercial"></label>
+                </div>
+                <button class="btn ghost" type="submit">Prolonger sans paiement</button>
+            </form>
+        {% else %}
+            <p class="muted">Seuls les rôles Super admin et Finance fixent le montant et enregistrent les paiements.</p>
+        {% endif %}
+    </div>
+</section>
+<div class="table mt"><table>
+    <thead><tr><th>Date</th><th>Ligne</th><th class="num">Montant</th><th>Période</th><th>Agent</th><th></th></tr></thead>
+    <tbody>
+    {% for e in sub.entries %}
+        <tr{% if e.cancelled_at %} class="muted"{% endif %}>
+            <td class="small">{{ f.dt(e.created_at) }}</td>
+            <td>{% if e.kind == 'payment' %}Paiement {{ e.months }} mois · {{ sub.methods[e.method] ?? e.method }}{% if e.reference %} · {{ e.reference }}{% endif %}{% else %}Prolongation de {{ e.days }} jour{{ e.days > 1 ? 's' }} — {{ e.note }}{% endif %}
+                {% if e.cancelled_at %}<br><span class="st bad">Annulée</span> <span class="small">{{ e.cancel_reason }} ({{ e.canceller ?: 'agent' }})</span>{% endif %}</td>
+            <td class="num">{{ e.kind == 'payment' ? f.money(e.amount_fcfa) : '—' }}</td>
+            <td class="small">{% if e.cancelled_at %}—{% else %}{{ f.day(e.period_start) }} → {{ f.day(e.period_end) }}{% endif %}</td>
+            <td class="small muted">{{ e.agent ?: (e.recorded_by == 'operator' ? 'opérateur' : '—') }}</td>
+            <td>{% if can.super and not e.cancelled_at %}
+                <form method="post" action="/admin/commercants/{{ shop.id }}/abonnement/{{ e.id }}/annuler" class="filters" style="margin:0">
+                    <input type="hidden" name="_csrf" value="{{ csrf }}">
+                    <input type="text" name="reason" required minlength="5" maxlength="250" placeholder="Motif" aria-label="Motif de l’annulation" style="max-width:150px">
+                    <button class="btn small ghost" type="submit">Annuler</button>
+                </form>{% endif %}</td>
+        </tr>
+    {% else %}
+        <tr><td colspan="6" class="muted">Aucun paiement ni prolongation : le commerce est sur son essai gratuit.</td></tr>
+    {% endfor %}
+    </tbody>
+</table></div>
 
 <h2 class="mt">Utilisateurs</h2>
 <div class="table"><table>

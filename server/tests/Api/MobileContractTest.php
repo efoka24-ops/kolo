@@ -19,7 +19,7 @@ final class MobileContractTest extends KoloTestCase
         $fx = json_decode((string) file_get_contents($file), true);
         $now = '2026-12-10T08:00:00.000Z';
         $this->db->insert('users', ['id' => $fx['user_id'], 'email' => 'owner@example.cm', 'msisdn' => '+237690000555', 'name' => 'Propriétaire', 'status' => 'active', 'locale' => 'fr', 'created_at' => $now]);
-        $this->db->insert('shops', ['id' => $fx['shop_id'], 'owner_id' => $fx['user_id'], 'name' => 'Épicerie Bello', 'status' => 'active', 'plan_code' => 'basique', 'locale' => 'fr', 'created_at' => $now]);
+        $this->db->insert('shops', ['id' => $fx['shop_id'], 'owner_id' => $fx['user_id'], 'name' => 'Épicerie Bello', 'status' => 'active', 'plan_code' => 'petite', 'locale' => 'fr', 'created_at' => $now]);
         $this->db->insert('memberships', ['id' => 'f0000000-0000-4000-8000-000000000001', 'user_id' => $fx['user_id'], 'shop_id' => $fx['shop_id'], 'role' => 'owner', 'can_cancel_sales' => 1, 'status' => 'active', 'created_at' => $now]);
         $this->db->insert('devices', ['id' => $fx['device_id'], 'user_id' => $fx['user_id'], 'shop_id' => $fx['shop_id'], 'platform' => 'android', 'series_prefix' => 'C01', 'created_at' => $now]);
         $this->db->insert('customers', ['id' => $fx['default_customer_id'], 'shop_id' => $fx['shop_id'], 'name' => 'Client divers', 'is_default' => 1, 'updated_at' => $now]);

@@ -5,16 +5,21 @@ namespace App\Db;
 use Doctrine\DBAL\Connection;
 
 /**
- * Paliers d'abonnement (maquettes « Plans et tarifs »). Un plan sans prix n'est pas publié
- * sur le site. Les valeurs déjà modifiées par le back-office ne sont jamais écrasées.
+ * Tailles de boutique et tarif mensuel de référence (spec 002, « Plans et tarifs »).
+ * Elles remplacent les anciens paliers Basique, Standard et Premium : plus aucune limite
+ * fonctionnelle, seul le montant change. Les tarifs déjà modifiés au back-office ne sont jamais écrasés.
  */
 final class PlanSeeder
 {
-    public const PLANS = [
-        ['code' => 'basique', 'name' => 'Basique', 'price_fcfa' => 0, 'max_shops' => 1, 'max_products' => 50, 'max_cashiers' => 1, 'report_level' => 'basic', 'pdf_reports' => false, 'sort' => 1],
-        ['code' => 'standard', 'name' => 'Standard', 'price_fcfa' => 5000, 'max_shops' => 1, 'max_products' => 500, 'max_cashiers' => null, 'report_level' => 'advanced', 'pdf_reports' => true, 'sort' => 2],
-        ['code' => 'premium', 'name' => 'Premium', 'price_fcfa' => null, 'max_shops' => null, 'max_products' => null, 'max_cashiers' => null, 'report_level' => 'multi', 'pdf_reports' => true, 'sort' => 3],
+    public const DEFAULT_SIZE = 'petite';
+
+    public const SIZES = [
+        ['code' => 'petite', 'name' => 'Petite boutique', 'price_fcfa' => 3000, 'sort' => 1],
+        ['code' => 'moyenne', 'name' => 'Moyenne boutique', 'price_fcfa' => 5000, 'sort' => 2],
+        ['code' => 'grande', 'name' => 'Grande boutique', 'price_fcfa' => 10000, 'sort' => 3],
     ];
+
+    public const RETIRED = ['basique', 'standard', 'premium'];
 
     public function __construct(private readonly Connection $db)
     {
@@ -23,13 +28,25 @@ final class PlanSeeder
     public function seed(): int
     {
         $added = 0;
-        foreach (self::PLANS as $plan) {
-            if (false === $this->db->fetchOne('SELECT code FROM plans WHERE code = ?', [$plan['code']])) {
-                $this->db->insert('plans', $plan + ['active' => true], ['pdf_reports' => 'boolean', 'active' => 'boolean']);
+        foreach (self::SIZES as $size) {
+            if (false === $this->db->fetchOne('SELECT code FROM plans WHERE code = ?', [$size['code']])) {
+                $this->db->insert('plans', $size + [
+                    'max_shops' => null, 'max_products' => null, 'max_cashiers' => null,
+                    'report_level' => 'full', 'pdf_reports' => true, 'active' => true,
+                ], ['pdf_reports' => 'boolean', 'active' => 'boolean']);
                 ++$added;
             }
         }
+        $in = implode(',', array_fill(0, count(self::RETIRED), '?'));
+        $this->db->executeStatement("UPDATE plans SET active = ? WHERE code IN ($in)", [false, ...self::RETIRED], [\Doctrine\DBAL\ParameterType::BOOLEAN]);
+        $this->db->executeStatement("UPDATE shops SET plan_code = ? WHERE plan_code IN ($in)", [self::DEFAULT_SIZE, ...self::RETIRED]);
 
         return $added;
+    }
+
+    /** @return list<array{code: string, name: string, price_fcfa: int|null}> */
+    public static function activeSizes(Connection $db): array
+    {
+        return $db->fetchAllAssociative('SELECT code, name, price_fcfa FROM plans WHERE active = ? ORDER BY sort', [true], ['boolean']);
     }
 }

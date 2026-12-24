@@ -143,6 +143,8 @@ class SyncEngine {
         }
         cursor = page['next_cursor']?.toString() ?? cursor;
         await _setState('pull_cursor', cursor);
+        // Heure du serveur : protège l'échéance de l'abonnement contre une horloge reculée.
+        if (page['server_time'] is String) await _setState('server_time_seen', page['server_time'] as String);
       });
       if (page['has_more'] != true) return;
     }

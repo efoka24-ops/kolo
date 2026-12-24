@@ -129,10 +129,10 @@ final class TeamTest extends KoloTestCase
         self::assertSame(1, (int) $this->db->fetchOne("SELECT COUNT(*) FROM outgoing_mails WHERE template = 'alert'"));
     }
 
-    public function testPlanLimitAndOwnerProtected(): void
+    public function testNoCashierLimitAndOwnerProtected(): void
     {
         [$m] = $this->add();
-        self::assertSame('rejected', $this->add(['user_msisdn' => '+237670000003'])[2]['status'], 'Basique : un seul caissier');
+        self::assertSame('applied', $this->add(['user_msisdn' => '+237670000003'])[2]['status'], 'plus de limite de caissiers (spec 002)');
         self::assertSame('applied', $this->add(['user_msisdn' => '+237670000004', 'role' => 'manager'])[2]['status']);
         self::assertSame('rejected', $this->add(['user_msisdn' => '+237670000005', 'role' => 'owner'])[2]['status']);
         $mine = $this->db->fetchOne("SELECT id FROM memberships WHERE shop_id = ? AND role = 'owner'", [$this->shop]);

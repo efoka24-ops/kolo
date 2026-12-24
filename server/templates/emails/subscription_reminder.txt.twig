@@ -1,0 +1,7 @@
+Bonjour {{ name }},
+
+{% if trial %}L'essai gratuit de Kolo pour « {{ shop_name }} »{% else %}L'abonnement Kolo de « {{ shop_name }} »{% endif %} {% if days_left == 0 %}se termine aujourd'hui{% elseif days_left == 1 %}se termine demain{% else %}se termine dans {{ days_left }} jours{% endif %}, le {{ due_date|date('d/m/Y') }}.
+
+Pour continuer à encaisser sans interruption, réglez {{ fee|number_format(0, ',', ' ') }} FCFA par mois ({{ size_name }}) par TRU GROUP Money ou contactez-nous : {{ support_email }}.
+Après cette date, la caisse ne permet plus de nouvelle vente jusqu'au paiement. Vos données sont conservées.
+— Kolo · TRU GROUP

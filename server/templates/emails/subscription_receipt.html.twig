@@ -1,0 +1,13 @@
+{% extends 'emails/_layout.html.twig' %}
+{% block content %}
+<p>Bonjour {{ name }},</p>
+<p>Nous avons bien reçu le paiement de l’abonnement Kolo de <strong>{{ shop_name }}</strong>.</p>
+<table style="border-collapse:collapse;margin:16px 0;font-size:14px">
+<tr><td style="padding:4px 16px 4px 0;color:#5B6B62">Montant</td><td><strong>{{ amount|number_format(0, ',', ' ') }} FCFA</strong></td></tr>
+<tr><td style="padding:4px 16px 4px 0;color:#5B6B62">Durée</td><td>{{ months }} mois</td></tr>
+<tr><td style="padding:4px 16px 4px 0;color:#5B6B62">Moyen</td><td>{{ method }}{% if reference %} · référence {{ reference }}{% endif %}</td></tr>
+<tr><td style="padding:4px 16px 4px 0;color:#5B6B62">Période couverte</td><td>du {{ period_start|date('d/m/Y') }} au {{ period_end|date('d/m/Y') }}</td></tr>
+</table>
+<p>Votre caisse est ouverte. Si l’application affiche encore « Abonnement à renouveler », appuyez sur « J’ai payé, vérifier ».</p>
+<p style="font-size:13px;color:#5B6B62">Une question : {{ support_email }}</p>
+{% endblock %}

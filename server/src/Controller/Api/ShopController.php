@@ -4,6 +4,8 @@ namespace App\Controller\Api;
 
 use App\Account\Devices;
 use App\Account\Sessions;
+use App\Billing\SubscriptionService;
+use App\Db\PlanSeeder;
 use App\Http\ApiAuth;
 use App\Http\ApiException;
 use App\Http\Json;
@@ -27,6 +29,7 @@ final class ShopController
         private readonly Sessions $sessions,
         private readonly ChangeLog $changes,
         private readonly AuditWriter $audit,
+        private readonly SubscriptionService $subscriptions,
     ) {
     }
 
@@ -57,16 +60,12 @@ final class ShopController
         if (null !== $ctx->shopId) {
             throw new ApiException(409, 'device_has_shop', 'Ce téléphone est déjà rattaché à un commerce.');
         }
-        $owned = $this->db->fetchAllAssociative('SELECT plan_code FROM shops WHERE owner_id = ?', [$ctx->userId]);
-        if ([] !== $owned && !in_array('premium', array_column($owned, 'plan_code'), true)) {
-            throw new ApiException(403, 'plan_limit', 'Plusieurs commerces : réservé au palier Premium.');
-        }
-
         $now = Clock::now();
         $this->db->beginTransaction();
         try {
             $status = null !== $row['address'] ? 'active' : 'incomplete';
-            $this->db->insert('shops', ['id' => $shopId, 'owner_id' => $ctx->userId, 'status' => $status, 'plan_code' => 'basique', 'created_at' => $now] + $row);
+            $this->db->insert('shops', ['id' => $shopId, 'owner_id' => $ctx->userId, 'status' => $status, 'plan_code' => PlanSeeder::DEFAULT_SIZE, 'created_at' => $now] + $row);
+            $this->subscriptions->startTrial($shopId); // essai gratuit (spec 002)
             $membershipId = Ids::new();
             $this->db->insert('memberships', [
                 'id' => $membershipId, 'user_id' => $ctx->userId, 'shop_id' => $shopId, 'role' => 'owner',

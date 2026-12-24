@@ -2,6 +2,7 @@
 
 namespace App\Controller\Api;
 
+use App\Billing\SubscriptionReminders;
 use App\Http\ApiAuth;
 use App\Http\ApiException;
 use App\Support\Clock;
@@ -22,6 +23,7 @@ final class SyncController
         private readonly EventIngestor $ingestor,
         private readonly ChangeLog $changes,
         private readonly Connection $db,
+        private readonly SubscriptionReminders $reminders,
     ) {
     }
 
@@ -66,7 +68,12 @@ final class SyncController
         $changes = $this->changes->since($shopId, (int) $cursor, $limit);
         // Un téléphone qui ne fait que recevoir est aussi « synchronisé » (onglet Appareils).
         $this->db->update('devices', ['last_sync_at' => Clock::now()], ['id' => $ctx->deviceId]);
+        try {
+            $this->reminders->run($shopId); // rappels d'échéance « au passage » (spec 002)
+        } catch (\Throwable) {
+            // un rappel en échec ne gêne jamais la synchro
+        }
 
-        return new JsonResponse($changes);
+        return new JsonResponse($changes + ['server_time' => Clock::now()]);
     }
 }

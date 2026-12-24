@@ -2,6 +2,7 @@
 
 namespace App\Admin;
 
+use App\Billing\SubscriptionService;
 use App\Support\Rules;
 use Doctrine\DBAL\Connection;
 
@@ -69,12 +70,13 @@ final class AdminMetrics
         }
         $paidTotal = array_sum($methods);
         $paying = $this->db->fetchAllAssociative(
-            "SELECT s.plan_code, p.price_fcfa FROM shops s LEFT JOIN plans p ON p.code = s.plan_code
-              WHERE s.plan_code <> 'basique' AND s.status <> 'suspended' AND (s.plan_expires_at IS NULL OR s.plan_expires_at > ?)",
-            [$nowUtc]
+            'SELECT '.SubscriptionService::SQL_FEE." AS price_fcfa FROM shops s
+              WHERE s.status <> 'suspended' AND ".SubscriptionService::sqlState('paid', SubscriptionService::today())
         );
+        // Nouveaux payants : premier paiement (non annulé) dans la période.
         $newPaying = (int) $this->db->fetchOne(
-            "SELECT COUNT(*) FROM shops WHERE plan_code <> 'basique' AND updated_at >= ? AND (plan_expires_at IS NULL OR plan_expires_at > ?)",
+            "SELECT COUNT(*) FROM (SELECT shop_id, MIN(created_at) AS first_paid FROM subscription_entries
+              WHERE kind = 'payment' AND cancelled_at IS NULL GROUP BY shop_id) f WHERE f.first_paid >= ? AND f.first_paid <= ?",
             [$from, $nowUtc]
         );
 

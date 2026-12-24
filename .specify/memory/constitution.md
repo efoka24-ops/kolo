@@ -59,7 +59,7 @@ Chaque phase livre un ensemble de user stories testables indépendamment, accomp
 - Android d'abord ; iOS à T+45 jours après la mise en service Android, avec parité fonctionnelle.
 - Montants en FCFA, entiers, sans centimes ; séparateur de milliers par espace.
 - Langues : français et anglais, choisies par commerce et modifiables par utilisateur.
-- Paliers d'abonnement (Basique, Standard, Premium) : les limites sont appliquées par le serveur et rappelées dans l'application. Dépasser une limite ne bloque jamais une vente en cours.
+- Abonnement (spec 002, amendement 1.1.0) : 3 mois d'essai gratuit, puis un montant mensuel selon la taille de la boutique, sans limite fonctionnelle. À l'échéance non payée, le téléphone (même hors ligne) suspend les nouvelles ventes jusqu'au paiement ; une vente en cours se termine toujours, une session ouverte peut être clôturée, aucune donnée n'est perdue et le serveur accepte tous les événements. Un paiement enregistré rétablit l'accès immédiatement.
 
 ## Workflow de développement
 
@@ -71,4 +71,4 @@ Chaque phase livre un ensemble de user stories testables indépendamment, accomp
 
 Cette constitution prévaut sur toute autre pratique. Un amendement exige : une justification écrite, la mise à jour des spécifications concernées et l'accord du responsable produit TRU GROUP. Les revues de spécification et de code vérifient la conformité aux principes I à VII.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-10
+**Version**: 1.1.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-24

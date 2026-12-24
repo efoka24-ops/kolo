@@ -5,6 +5,8 @@ namespace App\Controller\Admin;
 use App\Admin\AdminAudit;
 use App\Admin\AdminAuth;
 use App\Admin\AdminView;
+use App\Billing\SubscriptionReminders;
+use App\Billing\SubscriptionService;
 use App\Notification\NotificationChannel;
 use App\Support\Clock;
 use App\Support\Ids;
@@ -22,8 +24,9 @@ final class AdminOpsController
 {
     public const SEGMENTS = [
         'all' => 'Tous les propriétaires',
-        'paying' => 'Abonnés payants (Standard, Premium)',
-        'basique' => 'Plan Basique',
+        'paying' => 'Abonnés en règle (payants)',
+        'trial' => 'En essai gratuit',
+        'unpaid' => 'Impayés (accès suspendu)',
         'incomplete' => 'Configuration incomplète',
         'inactive' => 'Sans vente depuis 14 jours',
     ];
@@ -34,6 +37,8 @@ final class AdminOpsController
         private readonly AdminView $view,
         private readonly AdminAudit $audit,
         private readonly NotificationChannel $notifier,
+        private readonly SubscriptionService $subscriptions,
+        private readonly SubscriptionReminders $reminders,
     ) {
     }
 
@@ -72,22 +77,37 @@ final class AdminOpsController
     #[Route('/admin/abonnements', name: 'admin_subscriptions', methods: ['GET'])]
     public function subscriptions(Request $request): Response
     {
-        $admin = $this->auth->require($request, ['finance']);
-        $now = Clock::now();
-        $soon = Clock::inSeconds(7 * 86400);
+        $admin = $this->auth->require($request, ['finance', 'support']);
+        try {
+            $this->reminders->run(); // rappels du jour « au passage »
+        } catch (\Throwable) {
+        }
+        $today = SubscriptionService::today();
+        $count = fn (string $state): int => (int) $this->db->fetchOne(
+            "SELECT COUNT(*) FROM shops s WHERE s.status <> 'suspended' AND ".SubscriptionService::sqlState($state, $today)
+        );
+        $monthStart = (new \DateTimeImmutable('first day of this month 00:00', new \DateTimeZone(SubscriptionService::TZ)))->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d\TH:i:s.000\Z');
+        $todo = $this->db->fetchAllAssociative(
+            'SELECT s.id, s.name, s.plan_code, s.access_until, s.trial_ends_at, s.monthly_fee_fcfa, '.SubscriptionService::SQL_FEE.' AS fee, u.name AS owner,
+                    (SELECT COUNT(*) FROM subscription_entries e WHERE e.shop_id = s.id AND e.kind = \'payment\' AND e.cancelled_at IS NULL) AS payments
+               FROM shops s JOIN users u ON u.id = s.owner_id
+              WHERE s.status <> \'suspended\' AND (('.SubscriptionService::sqlState('soon', $today).') OR ('.SubscriptionService::sqlState('unpaid', $today).'))
+              ORDER BY s.access_until LIMIT 300'
+        );
 
         return $this->view->render($request, $admin, 'admin/subscriptions.html.twig', 'subscriptions', [
-            'plans' => $this->db->fetchAllAssociative(
-                "SELECT p.code, p.name, p.price_fcfa,
-                        (SELECT COUNT(*) FROM shops s WHERE s.plan_code = p.code AND s.status <> 'suspended') AS shops
-                   FROM plans p ORDER BY p.sort"
+            'kpi' => [
+                'trial' => $count('trial'), 'paid' => $count('paid'), 'soon' => $count('soon'), 'unpaid' => $count('unpaid'),
+                'expected' => (int) $this->db->fetchOne("SELECT SUM(".SubscriptionService::SQL_FEE.") FROM shops s WHERE s.status <> 'suspended' AND ".SubscriptionService::sqlState('paid', $today)),
+                'cashed_month' => (int) $this->db->fetchOne("SELECT SUM(amount_fcfa) FROM subscription_entries WHERE kind = 'payment' AND cancelled_at IS NULL AND created_at >= ?", [$monthStart]),
+            ],
+            'todo' => $todo,
+            'recent' => $this->db->fetchAllAssociative(
+                "SELECT e.*, s.name AS shop_name, a.name AS agent FROM subscription_entries e JOIN shops s ON s.id = e.shop_id
+                   LEFT JOIN admin_users a ON a.id = e.recorded_by WHERE e.kind = 'payment' ORDER BY e.created_at DESC LIMIT 50"
             ),
-            'expiring' => $this->db->fetchAllAssociative(
-                "SELECT s.id, s.name, s.plan_code, s.plan_expires_at, u.name AS owner FROM shops s JOIN users u ON u.id = s.owner_id
-                  WHERE s.plan_code <> 'basique' AND s.plan_expires_at IS NOT NULL AND s.plan_expires_at <= ? ORDER BY s.plan_expires_at",
-                [$soon]
-            ),
-            'now' => $now,
+            'methods' => SubscriptionService::METHODS,
+            'today' => $today,
         ]);
     }
 
@@ -163,8 +183,9 @@ final class AdminOpsController
     {
         $since = gmdate('Y-m-d\TH:i:s.000\Z', time() - 14 * 86400);
         $cond = match ($segment) {
-            'paying' => "s.plan_code <> 'basique'",
-            'basique' => "s.plan_code = 'basique'",
+            'paying' => SubscriptionService::sqlState('paid', SubscriptionService::today()),
+            'trial' => SubscriptionService::sqlState('trial', SubscriptionService::today()),
+            'unpaid' => SubscriptionService::sqlState('unpaid', SubscriptionService::today()),
             'incomplete' => "s.status = 'incomplete'",
             'inactive' => "NOT EXISTS (SELECT 1 FROM sales v WHERE v.shop_id = s.id AND v.occurred_at >= '$since')",
             default => '1 = 1',
@@ -181,23 +202,99 @@ final class AdminOpsController
     {
         $admin = $this->auth->require($request, ['finance']);
         $this->auth->checkCsrf($request);
-        $shop = $this->shop($id);
-        $plan = (string) $request->request->get('plan', $shop['plan_code']);
+        $this->shop($id);
         $days = (int) $request->request->get('days', 0);
         $reason = trim((string) $request->request->get('reason', ''));
-        if (false === $this->db->fetchOne('SELECT code FROM plans WHERE code = ?', [$plan]) || $days < 1 || $days > 366 || mb_strlen($reason) < 5) {
-            $this->view->flash($request, 'Choisissez un plan, une durée de 1 à 366 jours et un motif.');
-
-            return new RedirectResponse("/admin/commercants/$id");
+        if (mb_strlen($reason) < 5) {
+            return $this->back($request, $id, 'Indiquez le motif de la prolongation.');
         }
-        $base = null !== $shop['plan_expires_at'] && $shop['plan_expires_at'] > Clock::now() && $plan === $shop['plan_code']
-            ? new \DateTimeImmutable($shop['plan_expires_at']) : new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
-        $until = $base->modify("+$days days")->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d\TH:i:s.v\Z');
-        $this->db->update('shops', ['plan_code' => $plan, 'plan_expires_at' => 'basique' === $plan ? null : $until, 'updated_at' => Clock::now()], ['id' => $id]);
-        $this->audit->log($admin['id'], 'plan_extended', 'shop', $id, sprintf('%s, %d jour(s) — %s', $plan, $days, $reason));
-        $this->view->flash($request, 'Abonnement mis à jour.');
+        try {
+            $this->subscriptions->extend($id, $days, $reason, $admin['id']);
+        } catch (\InvalidArgumentException $e) {
+            return $this->back($request, $id, $e->getMessage());
+        }
+        $until = $this->subscriptions->shop($id)['access_until'];
+        $this->audit->log($admin['id'], 'plan_extended', 'shop', $id, sprintf('%d jour(s), accès jusqu’au %s — %s', $days, $until, $reason));
 
-        return new RedirectResponse("/admin/commercants/$id");
+        return $this->back($request, $id, 'Accès prolongé jusqu’au '.self::fr($until).'.');
+    }
+
+    /** Taille de la boutique et montant mensuel (vide = tarif de référence de la taille). */
+    #[Route('/admin/commercants/{id}/taille', name: 'admin_merchant_size', methods: ['POST'], requirements: ['id' => '[0-9a-f-]{36}'])]
+    public function size(Request $request, string $id): Response
+    {
+        $admin = $this->auth->require($request, ['finance']);
+        $this->auth->checkCsrf($request);
+        $shop = $this->shop($id);
+        $size = (string) $request->request->get('size', '');
+        $raw = trim((string) $request->request->get('fee', ''));
+        $fee = '' === $raw ? null : (int) preg_replace('/\D/', '', $raw);
+        try {
+            $this->subscriptions->setSize($id, $size, $fee);
+        } catch (\InvalidArgumentException $e) {
+            return $this->back($request, $id, $e->getMessage());
+        }
+        $after = $this->subscriptions->shop($id);
+        $this->audit->log($admin['id'], 'subscription_size_set', 'shop', $id, sprintf(
+            '%s, %s F/mois → %s, %s F/mois', $shop['plan_code'], $this->subscriptions->fee($shop), $after['plan_code'], $this->subscriptions->fee($after)
+        ));
+
+        return $this->back($request, $id, 'Taille et montant enregistrés.');
+    }
+
+    #[Route('/admin/commercants/{id}/paiement', name: 'admin_merchant_payment', methods: ['POST'], requirements: ['id' => '[0-9a-f-]{36}'])]
+    public function payment(Request $request, string $id): Response
+    {
+        $admin = $this->auth->require($request, ['finance']);
+        $this->auth->checkCsrf($request);
+        $shop = $this->shop($id);
+        $months = (int) $request->request->get('months', 0);
+        $raw = trim((string) $request->request->get('amount', ''));
+        $amount = '' === $raw ? $this->subscriptions->fee($shop) * max(1, $months) : (int) preg_replace('/\D/', '', $raw);
+        try {
+            $entry = $this->subscriptions->recordPayment($id, $months, $amount, (string) $request->request->get('method', ''),
+                (string) $request->request->get('reference', ''), $admin['id'], (string) $request->request->get('note', ''));
+        } catch (\InvalidArgumentException $e) {
+            return $this->back($request, $id, $e->getMessage());
+        }
+        $this->audit->log($admin['id'], 'subscription_paid', 'shop', $id, sprintf(
+            '%d mois, %d F, %s%s — accès jusqu’au %s', $months, $amount, SubscriptionService::METHODS[$entry['method']], $entry['reference'] ? ' '.$entry['reference'] : '', $entry['period_end']
+        ));
+
+        return $this->back($request, $id, sprintf('Paiement enregistré : accès ouvert jusqu’au %s. Les téléphones le voient à leur prochaine synchro ; un reçu part au propriétaire.', self::fr($entry['period_end'])));
+    }
+
+    #[Route('/admin/commercants/{id}/abonnement/{entry}/annuler', name: 'admin_merchant_entry_cancel', methods: ['POST'], requirements: ['id' => '[0-9a-f-]{36}', 'entry' => '[0-9a-f-]{36}'])]
+    public function cancelEntry(Request $request, string $id, string $entry): Response
+    {
+        $admin = $this->auth->require($request, ['super_admin']);
+        $this->auth->checkCsrf($request);
+        $this->shop($id);
+        $reason = trim((string) $request->request->get('reason', ''));
+        if (mb_strlen($reason) < 5) {
+            return $this->back($request, $id, 'Indiquez pourquoi cette ligne est annulée.');
+        }
+        try {
+            $this->subscriptions->cancel($id, $entry, $reason, $admin['id']);
+        } catch (\InvalidArgumentException $e) {
+            return $this->back($request, $id, $e->getMessage());
+        }
+        $until = $this->subscriptions->shop($id)['access_until'];
+        $this->audit->log($admin['id'], 'subscription_entry_cancelled', 'shop', $id, sprintf('%s — accès jusqu’au %s', $reason, $until));
+
+        return $this->back($request, $id, 'Ligne annulée (elle reste visible). Accès recalculé : jusqu’au '.self::fr($until).'.');
+    }
+
+    private function back(Request $request, string $id, string $message): RedirectResponse
+    {
+        $this->view->flash($request, $message);
+
+        return new RedirectResponse("/admin/commercants/$id#abonnement");
+    }
+
+    private static function fr(?string $date): string
+    {
+        return null === $date ? '—' : (new \DateTimeImmutable($date))->format('d/m/Y');
     }
 
     #[Route('/admin/commercants/{id}/transferer', name: 'admin_merchant_transfer', methods: ['POST'], requirements: ['id' => '[0-9a-f-]{36}'])]

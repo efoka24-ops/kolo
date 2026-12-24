@@ -56,15 +56,15 @@ final class Content
                 ],
             ],
             'pricing' => [
-                'kicker' => 'Tarifs', 'title' => 'Commence gratuitement. Grandis quand tu veux.', 'free' => 'Gratuit', 'month' => '/ mois', 'popular' => 'Le plus choisi',
-                'shops' => '%s commerce|%s commerces', 'many_shops' => 'Plusieurs commerces', 'products' => "Jusqu'à %s produits", 'unlimited_products' => 'Produits illimités',
-                'cashiers' => '%s caissier|%s caissiers', 'unlimited_cashiers' => 'Caissiers illimités', 'basic' => 'Ventes, caisse, crédit clients · Tableau du jour', 'advanced' => 'Rapports avancés et marge', 'pdf' => 'Exports PDF',
-                'note' => 'Paiement par TRU GROUP Money · sans engagement · tes données restent à toi.',
+                'kicker' => 'Tarifs', 'title' => '3 mois gratuits, puis selon la taille de ta boutique.', 'free' => 'Gratuit', 'month' => '/ mois', 'popular' => 'Le plus choisi',
+                'from' => 'à partir de', 'trial' => '3 mois d’essai gratuit, sans rien payer',
+                'all' => 'Toutes les fonctions : ventes, caisse, stock, crédit clients, équipe, rapports',
+                'note' => 'Paiement par TRU GROUP Money · sans engagement · tes données restent à toi. L’équipe TRU GROUP fixe avec toi le montant selon la taille de ta boutique.',
             ],
             'faq' => [
                 'title' => 'Questions fréquentes',
                 'items' => [
-                    ['Kolo est-il vraiment gratuit ?', 'Oui. Le palier Basique est gratuit, sans limite de durée : 1 commerce, jusqu’à 50 produits, ventes, caisse et crédit clients. Tu passes au Standard seulement si tu en as besoin.'],
+                    ['Combien coûte Kolo ?', 'Les 3 premiers mois sont gratuits, avec toutes les fonctions. Ensuite tu paies chaque mois un montant selon la taille de ta boutique, par TRU GROUP Money. Sans paiement, la caisse ne permet plus de nouvelle vente, mais aucune donnée n’est perdue et tout revient dès que tu paies.'],
                     ['Il faut Internet pour vendre ?', 'Non. Ventes, stock et clôture marchent sans réseau. Internet sert à sauvegarder, à synchroniser plusieurs téléphones et au paiement TRU GROUP Money.'],
                     ['Mon téléphone est simple, ça marche ?', 'Kolo est fait pour les téléphones Android d’entrée de gamme (Android 8 et plus, 2 Go de mémoire). L’application est légère et économe en données.'],
                     ['Mes caissiers peuvent-ils tricher ?', 'Chaque caissier a son code PIN. Chaque vente, annulation et mouvement de caisse est enregistré avec son auteur et ne peut pas être effacé. À la clôture, l’écart est calculé : tu vois les faits, tu décides.'],
@@ -129,15 +129,15 @@ final class Content
                 ],
             ],
             'pricing' => [
-                'kicker' => 'Pricing', 'title' => 'Start free. Grow when you want.', 'free' => 'Free', 'month' => '/ month', 'popular' => 'Most chosen',
-                'shops' => '%s shop|%s shops', 'many_shops' => 'Several shops', 'products' => 'Up to %s products', 'unlimited_products' => 'Unlimited products',
-                'cashiers' => '%s cashier|%s cashiers', 'unlimited_cashiers' => 'Unlimited cashiers', 'basic' => 'Sales, till, customer credit · Daily dashboard', 'advanced' => 'Advanced reports and margin', 'pdf' => 'PDF exports',
-                'note' => 'Pay with TRU GROUP Money · no commitment · your data stays yours.',
+                'kicker' => 'Pricing', 'title' => '3 months free, then based on your shop’s size.', 'free' => 'Free', 'month' => '/ month', 'popular' => 'Most chosen',
+                'from' => 'from', 'trial' => '3-month free trial, nothing to pay',
+                'all' => 'Every feature: sales, till, stock, customer credit, team, reports',
+                'note' => 'Pay with TRU GROUP Money · no commitment · your data stays yours. The TRU GROUP team sets the amount with you based on your shop’s size.',
             ],
             'faq' => [
                 'title' => 'Frequently asked questions',
                 'items' => [
-                    ['Is Kolo really free?', 'Yes. The Basic tier is free with no time limit: 1 shop, up to 50 products, sales, till and customer credit. Move to Standard only when you need it.'],
+                    ['How much does Kolo cost?', 'The first 3 months are free, with every feature. After that you pay a monthly amount based on your shop’s size, with TRU GROUP Money. Without payment the till no longer allows new sales, but no data is lost and everything comes back as soon as you pay.'],
                     ['Do I need Internet to sell?', 'No. Sales, stock and closing work offline. Internet is used for backup, syncing several phones and TRU GROUP Money payments.'],
                     ['My phone is basic, will it work?', 'Kolo is built for entry-level Android phones (Android 8+, 2 GB RAM). The app is light and saves data.'],
                     ['Can my cashiers cheat?', 'Each cashier has a PIN. Every sale, cancellation and cash movement is recorded with its author and cannot be erased. At closing the gap is computed: you see the facts, you decide.'],

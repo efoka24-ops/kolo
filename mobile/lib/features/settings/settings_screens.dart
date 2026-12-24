@@ -30,6 +30,7 @@ class SettingsScreen extends ConsumerWidget {
               ListTile(leading: const Icon(Icons.sell_outlined), title: const Text('Remises'), subtitle: const Text('Montants que les caissiers peuvent appliquer'), onTap: () => context.push('/remises')),
             if (Permissions(s.role).seeDevices)
               ListTile(leading: const Icon(Icons.smartphone_outlined), title: const Text('Appareils'), subtitle: const Text('Téléphones, séries de tickets, dernière synchro'), onTap: () => context.push('/appareils')),
+            ListTile(leading: const Icon(Icons.workspace_premium_outlined), title: const Text('Mon abonnement'), subtitle: const Text('Échéance, montant, paiement'), onTap: () => context.push('/abonnement')),
             ListTile(
               leading: const Icon(Icons.pin_outlined),
               title: Text(s.hasPin ? 'Changer mon PIN' : 'Protéger la caisse par un PIN'),

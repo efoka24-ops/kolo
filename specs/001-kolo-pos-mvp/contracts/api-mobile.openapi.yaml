@@ -142,6 +142,27 @@ paths:
             schema: { $ref: '#/components/schemas/ShopInput' }
       responses:
         '201': { description: Commerce créé, content: { application/json: { schema: { type: object, properties: { shop_id: { type: string, format: uuid }, status: { type: string, enum: [incomplete, active] }, series_prefix: { type: string, example: C01 } } } } } }
+  /subscription:
+    get:
+      summary: Abonnement du commerce (spec 002) — « Mon abonnement » et « J'ai payé, vérifier »
+      description: Ouvert à tous les membres, même impayés. Dates du Cameroun AAAA-MM-JJ, `access_until` incluse. Seul le propriétaire reçoit `payments`. Le même objet figure dans `Session.memberships[].subscription`.
+      responses:
+        '200':
+          description: État de l'abonnement
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  state: { type: string, enum: [trial, paid, unpaid] }
+                  access_until: { type: string, format: date, nullable: true }
+                  trial_ends_at: { type: string, format: date, nullable: true }
+                  size: { type: string, enum: [petite, moyenne, grande] }
+                  size_name: { type: string }
+                  monthly_fee_fcfa: { type: integer }
+                  server_date: { type: string, format: date }
+                  support_email: { type: string }
+                  payments: { type: array, items: { type: object, properties: { date: { type: string, format: date }, months: { type: integer }, amount_fcfa: { type: integer }, period_start: { type: string, format: date }, period_end: { type: string, format: date } } } }
   /devices:
     get:
       summary: Téléphones du commerce (onglet « Appareils », propriétaire et gérant)

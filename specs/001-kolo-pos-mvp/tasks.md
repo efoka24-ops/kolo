@@ -364,6 +364,8 @@ Particularités de l'hébergement : la racine web est la racine FTP (`/home/trug
 
 ### User Story 21 — Paliers d'abonnement et paiement (P3)
 
+> **Remplacée par [specs/002-abonnements-essai](../002-abonnements-essai/tasks.md)** (2026-12-24) : essai de 3 mois, montant selon la taille, accès suspendu jusqu'au paiement. T141 à T144 et la partie « Abonnements » de T149 y sont reprises.
+
 - [ ] T141 [US21] Implémenter l'application des limites de palier côté serveur (produits, commerces, caissiers, niveau de rapports) sans jamais bloquer une vente en cours, et le retour à Basique à l'échéance sans perte de données, dans `server/app/Domain/Billing/PlanLimits.php`
 - [ ] T142 [US21] Créer la table `subscriptions` et le paiement de l'abonnement par mobile money avec reçu et rappels d'échéance par e-mail dans `server/app/Domain/Billing/SubscriptionService.php`
 - [ ] T143 [US21] Créer l'écran « Mon abonnement » (maquette 8 : bandeau « 46 produits sur 50 », plans, « Payer par Mobile Money ») dans `mobile/lib/features/subscription/subscription_screen.dart`

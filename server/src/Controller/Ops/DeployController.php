@@ -4,6 +4,7 @@ namespace App\Controller\Ops;
 
 use App\Admin\AdminAudit;
 use App\Admin\AdminInvitations;
+use App\Billing\SubscriptionService;
 use App\Db\PlanSeeder;
 use App\Db\SchemaUpdater;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -24,6 +25,7 @@ final class DeployController
         private readonly KernelInterface $kernel,
         private readonly AdminInvitations $invitations,
         private readonly AdminAudit $audit,
+        private readonly SubscriptionService $subscriptions,
         private readonly string $deployToken,
     ) {
     }
@@ -39,6 +41,7 @@ final class DeployController
             'status' => 'ok',
             'schema_statements' => count($statements),
             'plans_added' => $seeded,
+            'trials_started' => $this->subscriptions->backfill(),
             'old_caches_removed' => $this->removeOldCaches(),
         ]);
     }

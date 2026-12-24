@@ -2,12 +2,13 @@
 
 namespace App\Account;
 
+use App\Billing\SubscriptionService;
 use Doctrine\DBAL\Connection;
 
 /** Réponse « Session » commune à l'inscription, la connexion et l'activation. */
 final class Sessions
 {
-    public function __construct(private readonly Connection $db)
+    public function __construct(private readonly Connection $db, private readonly SubscriptionService $subscriptions)
     {
     }
 
@@ -25,7 +26,7 @@ final class Sessions
         return [
             'token' => $token,
             'user' => $user,
-            'memberships' => array_map(static fn (array $m): array => [
+            'memberships' => array_map(fn (array $m): array => [
                 'membership_id' => $m['membership_id'],
                 'shop_id' => $m['shop_id'],
                 'shop_name' => $m['shop_name'],
@@ -33,6 +34,7 @@ final class Sessions
                 'plan' => $m['plan_code'],
                 'role' => $m['role'],
                 'can_cancel_sales' => (bool) $m['can_cancel_sales'],
+                'subscription' => $this->subscriptions->describe($m['shop_id'], 'owner' === $m['role']),
             ], $memberships),
             'device' => [
                 'device_id' => $device['id'],

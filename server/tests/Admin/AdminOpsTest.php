@@ -2,6 +2,7 @@
 
 namespace App\Tests\Admin;
 
+use App\Billing\SubscriptionService;
 use App\Support\Ids;
 use App\Support\Rules;
 
@@ -41,7 +42,7 @@ final class AdminOpsTest extends AdminTestCase
         self::assertSame(0, (int) $this->db->fetchOne("SELECT COUNT(*) FROM alerts WHERE type = 'cash_gap'"));
     }
 
-    public function testFinanceExtendsAPlanAndSeesSubscriptionsAndPayments(): void
+    public function testFinanceExtendsAccessAndSeesSubscriptionsAndPayments(): void
     {
         [$token, $owner, $device, $shop] = $this->owner();
         $session = Ids::new();
@@ -57,19 +58,18 @@ final class AdminOpsTest extends AdminTestCase
         self::assertSelectorTextContains('table', 'C01-000001');
         self::assertSelectorTextContains('table', 'Confirmé');
 
-        $this->post("/admin/commercants/$shop/prolonger", ['plan' => 'standard', 'days' => '30', 'reason' => '']);
-        self::assertSame('basique', $this->db->fetchOne('SELECT plan_code FROM shops'), 'motif obligatoire');
-        $this->post("/admin/commercants/$shop/prolonger", ['plan' => 'standard', 'days' => '30', 'reason' => 'Paiement reçu hors Kolo']);
-        $expires = (string) $this->db->fetchOne('SELECT plan_expires_at FROM shops');
-        self::assertSame('standard', $this->db->fetchOne('SELECT plan_code FROM shops'));
-        self::assertEqualsWithDelta(time() + 30 * 86400, strtotime($expires), 120);
-        $this->post("/admin/commercants/$shop/prolonger", ['plan' => 'standard', 'days' => '30', 'reason' => 'Mois suivant']);
-        self::assertEqualsWithDelta(time() + 60 * 86400, strtotime((string) $this->db->fetchOne('SELECT plan_expires_at FROM shops')), 120, 'ajouté à l’échéance en cours');
+        $before = (string) $this->db->fetchOne('SELECT access_until FROM shops');
+        $this->post("/admin/commercants/$shop/prolonger", ['days' => '30', 'reason' => '']);
+        self::assertSame($before, $this->db->fetchOne('SELECT access_until FROM shops'), 'motif obligatoire');
+        $this->post("/admin/commercants/$shop/prolonger", ['days' => '30', 'reason' => 'Essai prolongé']);
+        self::assertSame(SubscriptionService::addDays($before, 30), $this->db->fetchOne('SELECT access_until FROM shops'), 'ajouté à l’échéance en cours');
 
-        $this->db->update('shops', ['plan_expires_at' => '2026-01-01T00:00:00.000Z'], ['id' => $shop]);
+        $this->db->update('shops', ['trial_ends_at' => '2026-01-01'], ['id' => $shop]);
+        $this->db->delete('subscription_entries', ['shop_id' => $shop]);
+        static::getContainer()->get(SubscriptionService::class)->recompute($shop);
         $this->client->request('GET', '/admin/abonnements');
         self::assertResponseIsSuccessful();
-        self::assertSelectorTextContains('table', 'dépassée');
+        self::assertSelectorTextContains('table', 'Impayé');
 
         $this->post("/admin/commercants/$shop/suspendre", ['reason' => 'Finance ne suspend pas']);
         self::assertResponseStatusCodeSame(403);

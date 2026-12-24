@@ -11,6 +11,8 @@ import '../features/onboarding/onboarding_screens.dart';
 import '../features/sale/sale_screens.dart';
 import '../features/sale/sales_history_screens.dart';
 import '../core/auth/permissions.dart';
+import '../core/subscription/subscription_status.dart';
+import '../features/subscription/subscription_screen.dart';
 import '../features/onboarding/pin_screens.dart';
 import '../features/settings/categories_screen.dart';
 import '../features/settings/devices_screen.dart';
@@ -23,13 +25,21 @@ import 'widgets/sync_widgets.dart';
 
 const _publicPaths = {'/activation', '/bienvenue', '/inscription', '/connexion', '/confirmation', '/mot-de-passe'};
 
+/// Pages encore ouvertes quand l'abonnement est échu (spec 002) : finir la vente en cours,
+/// clôturer la caisse, consulter les ventes, payer. Tout le reste mène à « Abonnement à renouveler ».
+const _openWhenUnpaid = {'/abonnement', '/vendre/encaisser', '/caisse/cloturer', '/ventes', '/reglages', '/verrou'};
+
+bool allowedWhenUnpaid(String path) => _openWhenUnpaid.contains(path) || path.startsWith('/ventes/');
+
 /// Où envoyer la personne selon l'état de sa session.
-String? redirectFor(SessionData? s, String path, {bool locked = false}) {
+String? redirectFor(SessionData? s, String path, {bool locked = false, bool unpaid = false}) {
   if (s == null) return null; // session en cours de chargement
   if (!s.signedIn) return _publicPaths.contains(path) ? null : '/bienvenue';
   if (!s.ready) return path == '/commerce' ? null : '/commerce';
   if (s.mustSetPin) return path == '/pin' ? null : '/pin';
   if (s.hasPin && locked) return path == '/verrou' || (_publicPaths.contains(path) && path != '/bienvenue') ? null : '/verrou';
+  if (unpaid) return path == '/verrou' || !allowedWhenUnpaid(path) ? '/abonnement' : null;
+  if (path == '/abonnement') return null;
   if (path == '/verrou' || !Permissions(s.role).allowsPath(path)) return '/jour';
   if (_publicPaths.contains(path) || path == '/commerce') return '/jour';
   return null;
@@ -39,11 +49,13 @@ GoRouter buildRouter(Ref ref) {
   final refresh = ValueNotifier(0);
   ref.listen(sessionProvider, (_, _) => refresh.value++);
   ref.listen(appLockProvider, (_, _) => refresh.value++);
+  ref.listen(subscriptionStatusProvider, (_, _) => refresh.value++);
   ref.onDispose(refresh.dispose);
   return GoRouter(
     initialLocation: '/jour',
     refreshListenable: refresh,
-    redirect: (context, state) => redirectFor(ref.read(sessionProvider).value, state.matchedLocation, locked: ref.read(appLockProvider)),
+    redirect: (context, state) => redirectFor(ref.read(sessionProvider).value, state.matchedLocation,
+        locked: ref.read(appLockProvider), unpaid: ref.read(subscriptionStatusProvider).value?.locked ?? false),
     routes: [
       GoRoute(path: '/bienvenue', builder: (_, _) => const WelcomeScreen()),
       GoRoute(path: '/inscription', builder: (_, _) => const SignupScreen()),
@@ -59,6 +71,7 @@ GoRouter buildRouter(Ref ref) {
       GoRoute(path: '/categories', builder: (_, _) => const CategoriesScreen()),
       GoRoute(path: '/remises', builder: (_, _) => const DiscountsScreen()),
       GoRoute(path: '/appareils', builder: (_, _) => const DevicesScreen()),
+      GoRoute(path: '/abonnement', builder: (_, _) => const SubscriptionScreen()),
       GoRoute(path: '/ventes', builder: (_, _) => const SalesHistoryScreen()),
       GoRoute(path: '/ventes/:id', builder: (_, state) => SaleDetailScreen(saleId: state.pathParameters['id']!)),
       GoRoute(path: '/commerce', builder: (_, _) => const ShopFormScreen()),

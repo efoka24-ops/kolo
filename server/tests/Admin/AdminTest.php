@@ -117,9 +117,11 @@ final class AdminTest extends AdminTestCase
         }
         $this->post("/admin/commercants/$shop/suspendre", ['reason' => 'Je ne devrais pas pouvoir']);
         self::assertResponseStatusCodeSame(403);
-        $this->post('/admin/plans', ['price_standard' => '1']);
+        $this->post('/admin/plans', ['price_moyenne' => '1']);
         self::assertResponseStatusCodeSame(403);
-        self::assertSame(5000, (int) $this->db->fetchOne("SELECT price_fcfa FROM plans WHERE code = 'standard'"));
+        self::assertSame(5000, (int) $this->db->fetchOne("SELECT price_fcfa FROM plans WHERE code = 'moyenne'"));
+        $this->post("/admin/commercants/$shop/paiement", ['months' => '1', 'method' => 'cash']);
+        self::assertResponseStatusCodeSame(403);
     }
 
     public function testSuperAdminPagesWork(): void
@@ -134,8 +136,8 @@ final class AdminTest extends AdminTestCase
         $this->client->request('GET', '/admin/commercants?q=awa');
         self::assertSelectorTextContains('table', 'Boutique Awa');
 
-        $this->post('/admin/plans', ['price_basique' => '0', 'price_standard' => '6 000', 'price_premium' => '']);
-        self::assertSame(6000, (int) $this->db->fetchOne("SELECT price_fcfa FROM plans WHERE code = 'standard'"));
+        $this->post('/admin/plans', ['price_petite' => '3000', 'price_moyenne' => '6 000', 'price_grande' => '10000']);
+        self::assertSame(6000, (int) $this->db->fetchOne("SELECT price_fcfa FROM plans WHERE code = 'moyenne'"));
         self::assertSame('5000 → 6000 F', $this->db->fetchOne("SELECT details FROM admin_audit_entries WHERE action = 'plan_price_changed'"));
 
         $this->post('/admin/equipe', ['action' => 'invite', 'name' => 'Aline', 'email' => 'aline@trugroup.cm', 'role' => 'support']);

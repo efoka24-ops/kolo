@@ -51,6 +51,10 @@ final class KoloSchema
         $t->addColumn('plan_code', 'string', ['length' => 16, 'default' => 'basique']);
         $t->addColumn('plan_expires_at', 'string', ['length' => 32, 'notnull' => false]);
         $t->addColumn('status_before_suspension', 'string', ['length' => 16, 'notnull' => false]);
+        // Abonnement (spec 002) : dates du Cameroun « AAAA-MM-JJ », incluses.
+        $t->addColumn('trial_ends_at', 'string', ['length' => 10, 'notnull' => false]);
+        $t->addColumn('access_until', 'string', ['length' => 10, 'notnull' => false]);
+        $t->addColumn('monthly_fee_fcfa', 'integer', ['notnull' => false]);
         self::stamps($t);
         $t->setPrimaryKey(['id']);
         $t->addIndex(['owner_id'], 'idx_shops_owner');
@@ -416,6 +420,34 @@ final class KoloSchema
         $t->addColumn('updated_at', 'string', ['length' => 32]);
         self::uuid($t, 'updated_by', false);
         $t->setPrimaryKey(['name']);
+
+        // ── Abonnements (spec 002) ──────────────────────────────────────────
+        $t = $s->createTable('subscription_entries');
+        self::uuid($t, 'id');
+        self::uuid($t, 'shop_id');
+        $t->addColumn('kind', 'string', ['length' => 16]);
+        $t->addColumn('months', 'integer', ['notnull' => false]);
+        $t->addColumn('days', 'integer', ['notnull' => false]);
+        $t->addColumn('amount_fcfa', 'integer', ['default' => 0]);
+        $t->addColumn('method', 'string', ['length' => 16, 'notnull' => false]);
+        $t->addColumn('reference', 'string', ['length' => 64, 'notnull' => false]);
+        $t->addColumn('note', 'string', ['length' => 255, 'notnull' => false]);
+        $t->addColumn('recorded_by', 'string', ['length' => 36]);
+        $t->addColumn('created_at', 'string', ['length' => 32]);
+        $t->addColumn('period_start', 'string', ['length' => 10, 'notnull' => false]);
+        $t->addColumn('period_end', 'string', ['length' => 10, 'notnull' => false]);
+        $t->addColumn('cancelled_at', 'string', ['length' => 32, 'notnull' => false]);
+        $t->addColumn('cancelled_by', 'string', ['length' => 36, 'notnull' => false]);
+        $t->addColumn('cancel_reason', 'string', ['length' => 255, 'notnull' => false]);
+        $t->setPrimaryKey(['id']);
+        $t->addIndex(['shop_id', 'created_at'], 'idx_sub_entries_shop');
+
+        $t = $s->createTable('subscription_reminders');
+        self::uuid($t, 'shop_id');
+        $t->addColumn('due_date', 'string', ['length' => 10]);
+        $t->addColumn('step', 'string', ['length' => 4]);
+        $t->addColumn('sent_at', 'string', ['length' => 32]);
+        $t->setPrimaryKey(['shop_id', 'due_date', 'step']);
 
         return $s;
     }

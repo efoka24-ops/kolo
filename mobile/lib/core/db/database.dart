@@ -12,12 +12,12 @@ class KoloDatabase extends GeneratedDatabase {
   Iterable<TableInfo<Table, dynamic>> get allTables => const [];
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
         onCreate: (m) async {
-          for (final sql in [...schemaV1, ...schemaV2, ...schemaV3, ...schemaV4]) {
+          for (final sql in [...schemaV1, ...schemaV2, ...schemaV3, ...schemaV4, ...schemaV5]) {
             await customStatement(sql);
           }
         },
@@ -34,6 +34,11 @@ class KoloDatabase extends GeneratedDatabase {
           }
           if (from < 4) {
             for (final sql in schemaV4) {
+              await customStatement(sql);
+            }
+          }
+          if (from < 5) {
+            for (final sql in schemaV5) {
               await customStatement(sql);
             }
           }
@@ -85,6 +90,12 @@ class KoloDatabase extends GeneratedDatabase {
   static const schemaV2 = <String>['ALTER TABLE members ADD COLUMN membership_id TEXT'];
 
   /// Alertes : sujet (le produit d'une survente) et destinataire.
+  /// Abonnement (spec 002) : date d'accès (Cameroun, incluse) et montant fixé.
+  static const schemaV5 = <String>[
+    'ALTER TABLE shops ADD COLUMN access_until TEXT',
+    'ALTER TABLE shops ADD COLUMN monthly_fee_fcfa INTEGER',
+  ];
+
   static const schemaV4 = <String>[
     'ALTER TABLE alerts ADD COLUMN subject_ref TEXT',
     'ALTER TABLE alerts ADD COLUMN recipient_role TEXT',

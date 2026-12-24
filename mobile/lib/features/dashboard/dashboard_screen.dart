@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../subscription/subscription_screen.dart';
 import '../../app/providers.dart';
 import '../../app/theme.dart';
 import '../../app/widgets/sync_widgets.dart';
@@ -61,6 +62,7 @@ class DashboardScreen extends ConsumerWidget {
                 final can = Permissions(session?.role);
                 if (productCount == 0 && can.editCatalog) return const _EmptyDashboard();
                 return ListView(padding: const EdgeInsets.all(16), children: [
+                  const SubscriptionBanner(),
                   if (can.seeAllSales) Wrap(spacing: 8, children: [
                     for (final (p, label) in const [(Period.today, "Aujourd'hui"), (Period.yesterday, 'Hier'), (Period.week, 'Semaine'), (Period.month, 'Mois')])
                       ChoiceChip(label: Text(label), selected: period == p, onSelected: (_) => ref.read(periodProvider.notifier).set(p)),
