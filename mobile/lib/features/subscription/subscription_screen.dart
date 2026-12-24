@@ -112,7 +112,7 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
             ),
             const SizedBox(height: 16),
           ] else
-            _Line('Payé jusqu’au', '${frDate(status?.accessUntil)}${status?.daysLeft != null ? ' (plus que ${status!.daysLeft} jour${status.daysLeft! > 1 ? 's' : ''})' : ''}'),
+            _Line(state == 'trial' ? 'Essai gratuit jusqu’au' : 'Payé jusqu’au', '${frDate(status?.accessUntil)}${status?.daysLeft != null ? ' (plus que ${status!.daysLeft} jour${status.daysLeft! > 1 ? 's' : ''})' : ''}'),
           if (state != null) _Line('État', {'trial': 'Essai gratuit', 'paid': 'En règle', 'late': 'En retard', 'unpaid': 'Impayé'}[state] ?? state),
           if (owner) ...[
             if (details?['size_name'] != null) _Line('Taille de la boutique', details!['size_name'] as String),

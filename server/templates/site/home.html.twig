@@ -7,6 +7,7 @@
             <h1>{{ t.hero.title }} <em>{{ t.hero.title_accent }}</em></h1>
             <p class="lead">{{ t.hero.lead }}</p>
             {% include 'site/_stores.html.twig' %}
+            <a class="demo-link" href="{{ prefix }}/demo">{{ t.demo.link }}</a>
             <ul class="points">
                 {% for p in t.hero.points %}<li class="dot{{ loop.index }}">{{ p }}</li>{% endfor %}
             </ul>

@@ -17,6 +17,25 @@ final class Content
     {
         return [
             'nav' => ['features' => 'Fonctions', 'offline' => 'Sans Internet', 'pricing' => 'Tarifs', 'faq' => 'Questions', 'download' => 'Télécharger', 'help' => 'Aide', 'terms' => 'Conditions', 'privacy' => 'Confidentialité', 'contact' => 'Contact', 'switch' => 'English', 'by' => 'une solution TRU GROUP'],
+            'demo' => [
+                'nav' => 'Démo', 'link' => 'Voir la démo →',
+                'title' => 'Kolo en vrai, de bout en bout',
+                'lead' => 'Voici une journée de la Boutique Awa, avec les vrais écrans de l’application. Les noms et les chiffres sont inventés pour la démo.',
+                'steps' => [
+                    ['k' => '1 · Démarrer', 't' => 'Ton compte en deux minutes', 'd' => 'Tu installes Kolo, tu crées ton compte avec ton nom, ton numéro et ton e-mail. Le code de confirmation s’affiche à l’écran : pas besoin d’attendre un SMS.', 'img' => ['01-bienvenue', '02-inscription', '03-code']],
+                    ['k' => '2 · Ta boutique', 't' => 'Ton commerce, tes produits', 'd' => 'Le nom, l’activité et l’adresse suffisent. Ajoute ensuite tes produits : prix, stock, seuil d’alerte, photo prise avec le téléphone et code-barres scanné.', 'img' => ['04-commerce', '05-produits', '06-nouveau-produit']],
+                    ['k' => '3 · Vendre', 't' => 'La caisse ouverte, la vente en trois gestes', 'd' => 'Le matin, Awa compte son fond de caisse. Elle touche les produits, encaisse, et Kolo calcule la monnaie à rendre. Le ticket part sur WhatsApp en un geste.', 'img' => ['07-ouvrir-caisse', '08-vente', '09-encaisser', '10-ticket']],
+                    ['k' => '4 · Le soir', 't' => 'La journée et la clôture', 'd' => 'Le chiffre du jour, les ventes et le stock sous le seuil sont sur l’accueil. À la clôture, Awa compte ses espèces : Kolo dit tout de suite si la caisse tombe juste.', 'img' => ['11-jour', '12-cloture']],
+                    ['k' => '5 · Ton abonnement', 't' => '3 mois d’essai, puis un prix selon ta taille', 'd' => 'Tout est ouvert pendant 3 mois. Ensuite, le montant dépend de la taille de ta boutique, et tu paies par TRU GROUP Money. Kolo te prévient avant l’échéance.', 'img' => ['13-abonnement']],
+                ],
+                'offline' => ['t' => 'Et quand le réseau coupe ?', 'd' => 'Rien ne change pour vendre. Les ventes sont gardées dans le téléphone et partent toutes seules dès que le réseau revient, même avec deux téléphones dans la même boutique. Aucune vente n’est perdue.'],
+                'bo' => [
+                    'k' => 'Côté TRU GROUP', 't' => 'Le back-office qui suit les commerçants', 'd' => 'Les agents TRU GROUP voient chaque commerce, son essai, ses paiements et ses alertes. Chaque agent a un rôle : support, finance, commercial…',
+                    'img' => [['vue', 'Vue d’ensemble'], ['commercants', 'Les commerçants et leur abonnement'], ['abonnements', 'Abonnements : essais, paiements, retards'], ['fiche', 'La fiche d’un commerce']],
+                ],
+                'cta' => 'Prêt à essayer ? C’est gratuit pendant 3 mois.',
+                'alt' => 'Écran de l’application Kolo',
+            ],
             'meta' => ['title' => 'Kolo · la caisse de ta boutique, dans ton téléphone', 'description' => 'Vends, rends la monnaie, suis ton stock et tes crédits clients. Kolo marche même sans réseau, et tu commences gratuitement.'],
             'hero' => [
                 'kicker' => 'Pour les boutiques, épiceries, salons et commerces du Cameroun',
@@ -90,6 +109,25 @@ final class Content
     {
         return [
             'nav' => ['features' => 'Features', 'offline' => 'Offline', 'pricing' => 'Pricing', 'faq' => 'Questions', 'download' => 'Download', 'help' => 'Help', 'terms' => 'Terms', 'privacy' => 'Privacy', 'contact' => 'Contact', 'switch' => 'Français', 'by' => 'a TRU GROUP solution'],
+            'demo' => [
+                'nav' => 'Demo', 'link' => 'See the demo →',
+                'title' => 'Kolo for real, end to end',
+                'lead' => 'Here is one day at Boutique Awa, with the real app screens (the app is in French). Names and figures are made up for the demo.',
+                'steps' => [
+                    ['k' => '1 · Get started', 't' => 'Your account in two minutes', 'd' => 'Install Kolo, create your account with your name, phone number and e-mail. The confirmation code shows on screen: no waiting for an SMS.', 'img' => ['01-bienvenue', '02-inscription', '03-code']],
+                    ['k' => '2 · Your shop', 't' => 'Your business, your products', 'd' => 'Name, business type and address are enough. Then add your products: price, stock, alert level, a photo taken with the phone and a scanned barcode.', 'img' => ['04-commerce', '05-produits', '06-nouveau-produit']],
+                    ['k' => '3 · Sell', 't' => 'Open the till, sell in three taps', 'd' => 'In the morning, Awa counts her starting cash. She taps the products, takes the payment, and Kolo works out the change. The receipt goes out on WhatsApp in one tap.', 'img' => ['07-ouvrir-caisse', '08-vente', '09-encaisser', '10-ticket']],
+                    ['k' => '4 · Evening', 't' => 'The day and the closing', 'd' => 'Today’s takings, sales and low stock are on the home screen. At closing, Awa counts her cash: Kolo tells her right away whether the till balances.', 'img' => ['11-jour', '12-cloture']],
+                    ['k' => '5 · Your subscription', 't' => '3-month trial, then a price for your size', 'd' => 'Everything is open for 3 months. After that, the price depends on the size of your shop, paid with TRU GROUP Money. Kolo reminds you before it is due.', 'img' => ['13-abonnement']],
+                ],
+                'offline' => ['t' => 'And when the network drops?', 'd' => 'Selling works the same. Sales stay on the phone and go out on their own as soon as the network is back, even with two phones in the same shop. No sale is lost.'],
+                'bo' => [
+                    'k' => 'At TRU GROUP', 't' => 'The back office that follows each shop', 'd' => 'TRU GROUP agents see each shop, its trial, its payments and its alerts. Each agent has a role: support, finance, sales…',
+                    'img' => [['vue', 'Overview'], ['commercants', 'Shops and their subscription'], ['abonnements', 'Subscriptions: trials, payments, overdue'], ['fiche', 'A shop’s page']],
+                ],
+                'cta' => 'Ready to try? It is free for 3 months.',
+                'alt' => 'Kolo app screen',
+            ],
             'meta' => ['title' => 'Kolo · your shop’s till, in your phone', 'description' => 'Sell, give change, track your stock and customer credit. Kolo works even without network, and you start for free.'],
             'hero' => [
                 'kicker' => 'For shops, grocery stores, salons and businesses in Cameroon',

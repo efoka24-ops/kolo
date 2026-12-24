@@ -43,6 +43,13 @@ final class SiteController
         return $this->render('site/pricing.html.twig', $_locale, $request, 'pricing', ['plans' => $this->plans()]);
     }
 
+    #[Route('/demo', name: 'demo_fr', methods: ['GET'])]
+    #[Route('/en/demo', name: 'demo_en', methods: ['GET'], defaults: ['_locale' => 'en'])]
+    public function demo(Request $request, string $_locale = 'fr'): Response
+    {
+        return $this->render('site/demo.html.twig', $_locale, $request, 'demo');
+    }
+
     #[Route('/{page}', name: 'page_fr', methods: ['GET'], requirements: ['page' => 'aide|conditions|confidentialite'])]
     #[Route('/en/{page}', name: 'page_en', methods: ['GET'], requirements: ['page' => 'aide|conditions|confidentialite'], defaults: ['_locale' => 'en'])]
     public function page(Request $request, string $page, string $_locale = 'fr'): Response
@@ -138,7 +145,7 @@ final class SiteController
     public function sitemap(): Response
     {
         $base = rtrim($this->publicUrl, '/');
-        $paths = ['/', '/tarifs', '/aide', '/conditions', '/confidentialite', '/contact', '/en', '/en/pricing', '/en/aide', '/en/conditions', '/en/confidentialite', '/en/contact'];
+        $paths = ['/', '/tarifs', '/aide', '/conditions', '/confidentialite', '/contact', '/demo', '/en', '/en/pricing', '/en/demo', '/en/aide', '/en/conditions', '/en/confidentialite', '/en/contact'];
         $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n".'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'."\n";
         foreach ($paths as $p) {
             $xml .= '  <url><loc>'.htmlspecialchars($base.$p, ENT_XML1).'</loc></url>'."\n";

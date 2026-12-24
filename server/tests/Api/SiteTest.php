@@ -24,6 +24,28 @@ final class SiteTest extends KoloTestCase
         self::assertStringContainsString('in your phone', (string) $this->client->getResponse()->getContent());
     }
 
+    public function testDemoPageShowsTheRealScreensInBothLanguages(): void
+    {
+        $this->client->request('GET', '/demo');
+        self::assertSame(200, $this->status());
+        $html = (string) $this->client->getResponse()->getContent();
+        self::assertStringContainsString('Kolo en vrai, de bout en bout', $html);
+        self::assertStringContainsString('/img/demo/10-ticket.webp', $html);
+        self::assertStringContainsString('/img/demo/abonnements.webp', $html);
+        self::assertStringContainsString('loading="lazy"', $html);
+        preg_match_all('#/img/demo/([a-z0-9-]+)\.webp#', $html, $m);
+        foreach (array_unique($m[1]) as $img) {
+            self::assertFileExists(__DIR__.'/../../public/img/demo/'.$img.'.webp');
+        }
+        $this->client->request('GET', '/en/demo');
+        self::assertSame(200, $this->status());
+        self::assertStringContainsString('Kolo for real, end to end', (string) $this->client->getResponse()->getContent());
+        $this->client->request('GET', '/');
+        self::assertStringContainsString('href="/demo"', (string) $this->client->getResponse()->getContent());
+        $this->client->request('GET', '/en');
+        self::assertStringContainsString('href="/en/demo"', (string) $this->client->getResponse()->getContent());
+    }
+
     public function testRobotsAndSitemap(): void
     {
         $this->client->request('GET', '/robots.txt');

@@ -31,3 +31,6 @@ server/config/build_id
 deploy/.stage/
 __pycache__/
 *.pyc
+
+# Captures brutes de la démo (les images publiées sont dans server/public/img/demo)
+mobile/test_demo/shots/
