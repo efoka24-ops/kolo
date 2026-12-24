@@ -118,7 +118,7 @@ Particularités de l'hébergement : la racine web est la racine FTP (`/home/trug
 - [X] T042 [US1] Créer l'écran de confirmation dans `mobile/lib/features/onboarding/confirm_code_screen.dart` : le code renvoyé par le serveur s'affiche déjà rempli, l'utilisateur appuie sur « Continuer » ; code expiré → nouveau code demandé sans ressaisir le formulaire ; e-mail ou numéro déjà inscrit → renvoi vers « Me connecter » ou « Mot de passe oublié »
 - [X] T043 [US1] Créer l'écran de création du commerce dans `mobile/lib/features/onboarding/shop_form_screen.dart` (nom obligatoire, adresse, RCCM, NIU, secteur, régime fiscal, langue) qui enregistre l'événement `shop.created` via `EventStore` et ouvre le tableau de bord
 - [X] T044 [P] [US1] Créer les écrans « Me connecter » et « Mot de passe oublié » dans `mobile/lib/features/onboarding/login_screen.dart` et `forgot_password_screen.dart`
-- [ ] T045 [US1] Ajouter les cas de la feuille « P1 MVP caisse » pour US1 (6 scénarios d'acceptation, contre-cas compris) dans `docs/qualif/cases.py`
+- [X] T045 [US1] Ajouter les cas de la feuille « P1 MVP caisse » pour US1 (6 scénarios d'acceptation, contre-cas compris) dans `docs/qualif/cases.py` — *Réalisé :* feuille « P1 MVP caisse » réécrite selon l’application réelle (code affiché à l’écran, connexion, mot de passe oublié) avec ses contre-cas
 
 **Point de contrôle** : US1 testable seule.
 
@@ -128,12 +128,12 @@ Particularités de l'hébergement : la racine web est la racine FTP (`/home/trug
 
 **Test indépendant** : créer 5 produits dont un sans prix d'achat ni photo, et les retrouver dans la grille de caisse par catégorie.
 
-- [ ] T046 [P] [US2] Créer les tables drift `categories` (`name`, `color`, `is_food`) et `products` (`name`, `sale_price` > 0, `last_purchase_price?`, `unit` `piece|kg|g|l|ml|pack`, `pack_size?`, `barcode?` unique par commerce, `alert_threshold` 5 par défaut, `expiry_date?`, `photo_path?`, `stock_qty`, `active`) et `stock_movements` dans `mobile/lib/core/db/catalog_tables.dart`
+- [X] T046 [P] [US2] Créer les tables drift `categories` (`name`, `color`, `is_food`) et `products` (`name`, `sale_price` > 0, `last_purchase_price?`, `unit` `piece|kg|g|l|ml|pack`, `pack_size?`, `barcode?` unique par commerce, `alert_threshold` 5 par défaut, `expiry_date?`, `photo_path?`, `stock_qty`, `active`) et `stock_movements` dans `mobile/lib/core/db/catalog_tables.dart` — *Réalisé :* tables `categories`, `products`, `stock_movements` en SQL brut dans `mobile/lib/core/db/database.dart` (pas de génération drift)
 - [X] T047 [P] [US2] Créer les migrations serveur `categories`, `products`, `stock_movements` (`type` `initial|in|out|sale|sale_cancel|adjust|import`, `qty` signée, `resulting_qty`, `reason?`, `ref_type`, `ref_id`) dans `server/database/migrations/` et les projecteurs `category.upserted`, `product.created`, `product.updated`, `product.deactivated` dans `server/app/Sync/Projectors/CatalogProjector.php` (code-barres en double entre deux téléphones → alerte)
 - [X] T048 [US2] Implémenter le service catalogue dans `mobile/lib/features/catalog/catalog_service.dart` : validation (nom requis, prix de vente > 0, code-barres unique dans le commerce), stock initial → mouvement `initial`, désactivation au lieu de suppression si le produit a été vendu (FR-019)
 - [X] T049 [US2] Créer le formulaire produit rapide dans `mobile/lib/features/catalog/product_form_screen.dart` (nom et prix obligatoires, autres champs repliés, photo par l'appareil photo, scan du code-barres) et l'écran des catégories avec couleur dans `mobile/lib/features/settings/categories_screen.dart` — *Réalisé :* formulaire dans `mobile/lib/features/catalog/catalog_screens.dart`, photo par l'appareil photo (`product_photos.dart`, gardée sur le téléphone, jamais envoyée, conservée à la synchro), catégories avec couleur dans `categories_screen.dart`
 - [X] T050 [US2] Créer la liste « Produits et stock » (maquette 5, onglet Tous) dans `mobile/lib/features/catalog/products_screen.dart` avec le bouton « + Produit »
-- [ ] T051 [US2] Ajouter les cas US2 à la feuille « P1 MVP caisse » dans `docs/qualif/cases.py`
+- [X] T051 [US2] Ajouter les cas US2 à la feuille « P1 MVP caisse » dans `docs/qualif/cases.py` — *Réalisé :* cas catalogue, photo, catégories, mouvements de stock, retrait du catalogue
 
 ### User Story 3 — Vendre en espèces et remettre le ticket (P1)
 
@@ -148,7 +148,7 @@ Particularités de l'hébergement : la racine web est la racine FTP (`/home/trug
 - [X] T056 [US3] Créer l'écran d'encaissement espèces dans `mobile/lib/features/sale/cash_payment_screen.dart` : saisie du montant reçu, « Rendu : 5 000 F (1 × 5 000) », refus si reçu < total avec le reste dû, refus si aucune session ouverte (invitation à ouvrir la caisse)
 - [X] T057 [US3] Implémenter la validation de vente dans `mobile/lib/features/sale/sale_service.dart` : dans une transaction, numéro de ticket suivant sans trou de la série de l'appareil, lignes, paiement, mouvements de stock `sale`, événement `sale.validated`
 - [X] T058 [US3] Implémenter le ticket dans `mobile/lib/features/sale/receipt.dart` (commerce, NIU s'il existe, n°, date et heure, caissier, articles, remises, total, paiements, rendu, mention « Vente à crédit, à régler » le cas échéant) et l'envoi par lien `wa.me` pré-rempli dans `mobile/lib/features/sale/whatsapp_receipt.dart`
-- [ ] T059 [US3] Ajouter les cas US3 à la feuille « P1 MVP caisse » dans `docs/qualif/cases.py`
+- [X] T059 [US3] Ajouter les cas US3 à la feuille « P1 MVP caisse » dans `docs/qualif/cases.py` — *Réalisé :* cas vente, recherche, scan, rendu, numérotation, ticket WhatsApp
 
 ### User Story 4 — Session de caisse : ouverture, mouvements, clôture (P1)
 
@@ -163,7 +163,7 @@ Particularités de l'hébergement : la racine web est la racine FTP (`/home/trug
 - [X] T064 [US4] Créer l'écran d'ouverture (fond) dans `mobile/lib/features/cash_session/open_session_screen.dart` et l'écran « Clôture de caisse » (maquette 4) dans `mobile/lib/features/cash_session/closing_screen.dart` : récapitulatif, « + Dépense ou apport oublié », espèces comptées, encadré « Il manque −500 F · Le système calcule, personne n'est accusé. »
 - [X] T065 [US4] Générer le rapport de clôture PDF local dans `mobile/lib/features/cash_session/closing_report_pdf.dart` et l'ouvrir dans la feuille de partage
 - [X] T066 [US4] Implémenter le projecteur `cash_session.*` avec recalcul serveur (divergence → alerte) dans `server/app/Sync/Projectors/CashProjector.php`
-- [ ] T067 [US4] Ajouter les cas US4 à la feuille « P1 MVP caisse » dans `docs/qualif/cases.py`
+- [X] T067 [US4] Ajouter les cas US4 à la feuille « P1 MVP caisse » dans `docs/qualif/cases.py` — *Réalisé :* cas ouverture, dépense, apport, clôture (écarts), PDF
 
 ### User Story 5 — Fonctionnement hors ligne et synchronisation (P1)
 
@@ -175,7 +175,7 @@ Particularités de l'hébergement : la racine web est la racine FTP (`/home/trug
 - [X] T069 [US5] Créer la bannière rouge persistante et non bloquante « Vos données n'ont pas été sauvegardées depuis N jours » au-delà de 24 h sans synchro réussie dans `mobile/lib/app/widgets/stale_sync_banner.dart` (FR-049)
 - [X] T070 [US5] Rendre le mobile money indisponible hors ligne avec message et repli espèces ou crédit dans `mobile/lib/features/sale/payment_method_picker.dart` (règle et sélecteur en place ; le paiement mobile money lui-même arrive avec T129, le crédit avec T119)
 - [ ] T071 [US5] Écrire le test d'intégration hors ligne dans `mobile/integration_test/offline_day_test.dart` (ouverture, 12 ventes, clôture sans réseau, puis synchro : compteur à 0, aucune perte, aucun doublon)
-- [ ] T072 [US5] Ajouter les cas US5 à la feuille « P1 MVP caisse » dans `docs/qualif/cases.py`
+- [X] T072 [US5] Ajouter les cas US5 à la feuille « P1 MVP caisse » dans `docs/qualif/cases.py` — *Réalisé :* cas hors ligne, synchro, coupure, bannière 24 h, TRU GROUP Money sans réseau
 
 ### User Story 6 — Tableau de bord du jour (P1)
 
@@ -186,7 +186,7 @@ Particularités de l'hébergement : la racine web est la racine FTP (`/home/trug
 - [X] T073 [US6] Implémenter les requêtes d'indicateurs locales dans `mobile/lib/features/dashboard/dashboard_queries.dart` : CA, nombre de ventes, panier moyen, top 3, filtres Aujourd'hui, Hier, Semaine, Mois ; ventes annulées exclues (FR-043)
 - [X] T074 [US6] Créer l'écran « Tableau du jour » (maquette 2) dans `mobile/lib/features/dashboard/dashboard_screen.dart` : en-tête commerce et session, filtres, carte CA, bouton « Nouvelle vente », top produits, cartes « produits sous le seuil » et « périment dans 7 jours », « Clôturer ma caisse », rafraîchissement toutes les 30 s
 - [X] T075 [US6] Créer l'état vide (« + Produit », « + Caissier », « Ouvrir caisse », « Créez votre premier produit ») dans `mobile/lib/features/dashboard/empty_dashboard.dart`
-- [ ] T076 [US6] Ajouter les cas US6 à la feuille « P1 MVP caisse » dans `docs/qualif/cases.py`
+- [X] T076 [US6] Ajouter les cas US6 à la feuille « P1 MVP caisse » dans `docs/qualif/cases.py` — *Réalisé :* cas tableau du jour (premier accès, indicateurs, périodes)
 
 ### Site public (FR-056, sortie en phase 1)
 
@@ -199,7 +199,7 @@ Particularités de l'hébergement : la racine web est la racine FTP (`/home/trug
 - [X] T079 [P] [SITE] Créer les pages `/aide`, `/conditions`, `/confidentialite` (données collectées, export, conservation, aucun usage des données clients sans consentement) dans `server/resources/views/site/` avec des textes provisoires marqués « à valider par TRU GROUP »
 - [X] T080 [SITE] Créer `/contact` dans `server/app/Http/Site/ContactController.php` : formulaire (nom, e-mail, téléphone facultatif, message), champ piège anti-robot, limite de débit ; crée un `SupportTicket` (`source=site`, `status=new`) et envoie une copie via `NotificationChannel` à `SUPPORT_INBOX` (`tru.partners@trugroup.cm`)
 - [X] T081 [P] [SITE] Ajouter la version anglaise `/en/...`, les balises de partage (titre, description, image), `server/public/robots.txt` (exclut `/admin` et `/api`) et `sitemap.xml` dans `server/app/Http/Site/`
-- [ ] T082 [SITE] Ajouter les cas « Site public » au cahier de qualification dans `docs/qualif/cases.py`
+- [X] T082 [SITE] Ajouter les cas « Site public » au cahier de qualification dans `docs/qualif/cases.py` — *Réalisé :* cas « [Site] » dans la feuille P1 (pages FR/EN, démo, téléchargement, contact, robots)
 
 ### Clôture de la phase 1
 
