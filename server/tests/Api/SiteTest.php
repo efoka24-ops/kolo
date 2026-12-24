@@ -35,6 +35,13 @@ final class SiteTest extends KoloTestCase
         self::assertFileExists(__DIR__.'/../../public/video/kolo-demo-fr.mp4');
         self::assertFileExists(__DIR__.'/../../public/video/kolo-demo-en.mp4');
         self::assertFileExists(__DIR__.'/../../public/video/kolo-demo-fr.webp');
+        // Montage vertical pour les téléphones, avec son image d'attente.
+        self::assertStringContainsString('/video/kolo-demo-fr-mobile.mp4', $html);
+        foreach (['fr', 'en'] as $lang) {
+            self::assertFileExists(__DIR__."/../../public/video/kolo-demo-$lang-mobile.mp4");
+            self::assertFileExists(__DIR__."/../../public/video/kolo-demo-$lang-mobile.webp");
+        }
+        self::assertStringContainsString('preload="none"', $html);
         self::assertStringNotContainsString('/img/demo/', $html);
         $this->client->request('GET', '/en/demo');
         self::assertSame(200, $this->status());

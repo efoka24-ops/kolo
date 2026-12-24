@@ -8,12 +8,15 @@
     <p class="lead">{{ d.lead }}</p>
 </div>
 <div class="wrap demo-video-wrap">
+    {# Deux montages : 16:9 pour les écrans larges, 9:16 lisible sur téléphone. Seul celui affiché se charge (preload none). #}
     <figure class="demo-video">
-        <video controls playsinline preload="metadata" poster="/video/kolo-demo-{{ locale }}.webp" width="1920" height="1080"
+        {% for v in [{cls: 'demo-wide', file: 'kolo-demo-' ~ locale, w: 1920, h: 1080}, {cls: 'demo-tall', file: 'kolo-demo-' ~ locale ~ '-mobile', w: 1080, h: 1920}] %}
+        <video class="{{ v.cls }}" controls playsinline preload="none" poster="/video/{{ v.file }}.webp" width="{{ v.w }}" height="{{ v.h }}"
                controlslist="nodownload noplaybackrate noremoteplayback" disablepictureinpicture disableremoteplayback
                oncontextmenu="return false;" aria-label="{{ d.video }}">
-            <source src="/video/kolo-demo-{{ locale }}.mp4" type="video/mp4">
+            <source src="/video/{{ v.file }}.mp4" type="video/mp4">
         </video>
+        {% endfor %}
         <figcaption>{{ d.video }}</figcaption>
     </figure>
 </div></section>

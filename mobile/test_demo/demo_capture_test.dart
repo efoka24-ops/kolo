@@ -18,7 +18,10 @@ import 'package:kolo/core/db/database.dart';
 import 'package:kolo/core/events/event_store.dart';
 import 'package:kolo/core/subscription/subscription_status.dart';
 import 'package:kolo/features/catalog/catalog_service.dart';
+import 'package:kolo/features/customers/customer_service.dart';
 import 'package:kolo/features/onboarding/onboarding_screens.dart';
+import 'package:kolo/features/sale/mobile_money.dart';
+import 'package:kolo/features/sale/sale_screens.dart' show cartProvider;
 import 'package:kolo/features/subscription/subscription_screen.dart';
 import 'package:kolo/main.dart';
 
@@ -29,6 +32,17 @@ const _session = SessionData(
   deviceId: _device, token: 'jeton-demo', userId: _owner, userName: 'Awa', shopId: _shop,
   shopName: 'Boutique Awa', role: 'owner', seriesPrefix: 'C01', defaultCustomerId: 'c0000000-0000-4000-8000-0000000000de',
 );
+
+/// TRU GROUP Money fictif : la demande attend le client un instant, puis est confirmée.
+class _DemoMobileMoney implements MobileMoneyClient {
+  int _calls = 0;
+  @override
+  Future<MobileMoneyStatus> request({required String paymentId, required String saleId, required String msisdn, required int amount}) async =>
+      MobileMoneyStatus(paymentId, 'pending');
+  @override
+  Future<MobileMoneyStatus> status(String paymentId) async =>
+      ++_calls < 2 ? MobileMoneyStatus(paymentId, 'pending') : MobileMoneyStatus(paymentId, 'confirmed', operatorRef: 'MP2412.1532.A07');
+}
 
 Future<void> _fonts() async {
   Future<void> load(String family, List<String> files) async {
@@ -71,6 +85,7 @@ void main() {
     await tester.pumpWidget(ProviderScope(
       overrides: [
         databaseProvider.overrideWithValue(db), tokenVaultProvider.overrideWithValue(vault), pinServiceProvider.overrideWithValue(pins),
+        mobileMoneyClientProvider.overrideWithValue(_DemoMobileMoney()),
         // Réponse fictive du serveur pour l'écran « Mon abonnement » (essai gratuit en cours).
         subscriptionDetailsProvider.overrideWith((ref) async => {
               'state': 'trial', 'size': 'petite', 'size_name': 'Petite boutique', 'monthly_fee_fcfa': 3000,
@@ -93,6 +108,15 @@ void main() {
     await tester.pumpAndSettle();
     FocusManager.instance.primaryFocus?.unfocus();
     await tester.pumpAndSettle();
+    await expectLater(find.byType(KoloApp), matchesGoldenFile('shots/$name.png'));
+    debugDisableShadows = true;
+  }
+
+  /// Capture sans attendre la fin des animations (attente d'un paiement : la roue tourne).
+  Future<void> shotNow(WidgetTester tester, String name) async {
+    debugDisableShadows = false;
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pump(const Duration(milliseconds: 400));
     await expectLater(find.byType(KoloApp), matchesGoldenFile('shots/$name.png'));
     debugDisableShadows = true;
   }
@@ -127,7 +151,10 @@ void main() {
     await stop(tester);
   });
 
-  testWidgets('5 à 12 : une journée de caisse', (tester) async {
+  testWidgets('5 à 21 : une journée de caisse', (tester) async {
+    const mama = 'mama';
+    const jp = 'jp';
+    final ids = <String, String>{};
     final today = cameroonDate(DateTime.now());
     String inDays(int d) => cameroonDate(DateTime.now().add(Duration(days: d)));
     await start(tester, session: _session, seed: () async {
@@ -138,15 +165,28 @@ void main() {
       });
       final catalog = CatalogService(db, EventStore(db));
       const actor = Actor(deviceId: _device, shopId: _shop, userId: _owner);
+      await db.exec("INSERT INTO sync_state (key, value) VALUES ('feature.mobile_money', '1')");
       final food = await catalog.upsertCategory(actor, name: 'Épicerie', color: '#14804F');
+      final fresh = await catalog.upsertCategory(actor, name: 'Frais', color: '#C2410C', isFood: true);
       final drinks = await catalog.upsertCategory(actor, name: 'Boissons', color: '#2F6FD0');
       final home = await catalog.upsertCategory(actor, name: 'Maison', color: '#E8A33D');
-      for (final (name, price, cat, stock) in [
-        ('Riz parfumé 1 kg', 1200, food, '24'), ('Huile végétale 1 L', 1500, food, '12'), ('Sucre en morceaux', 800, food, '30'),
-        ('Spaghetti 500 g', 450, food, '40'), ('Lait en poudre 400 g', 2500, food, '4'), ('Eau minérale 1,5 L', 400, drinks, '48'),
-        ('Jus d’orange 1 L', 1000, drinks, '10'), ('Savon de ménage', 300, home, '60'),
+      for (final (name, price, cost, cat, stock, expiry) in [
+        ('Riz parfumé 1 kg', 1200, 950, food, '24', null), ('Huile végétale 1 L', 1500, 1250, food, '12', null),
+        ('Sucre en morceaux', 800, 650, food, '30', null), ('Spaghetti 500 g', 450, 340, food, '40', null),
+        ('Lait en poudre 400 g', 2500, 2100, fresh, '4', inDays(4)), ('Pain de mie', 700, 520, fresh, '6', inDays(2)),
+        ('Yaourt nature x4', 1200, 900, fresh, '9', inDays(6)), ('Eau minérale 1,5 L', 400, 280, drinks, '48', null),
+        ('Jus d’orange 1 L', 1000, 750, drinks, '10', null), ('Savon de ménage', 300, 200, home, '60', null),
       ]) {
-        await catalog.createProduct(actor, name: name, salePrice: price, categoryId: cat, initialStock: stock, alertThreshold: '5');
+        await catalog.createProduct(actor,
+            name: name, salePrice: price, purchasePrice: cost, categoryId: cat, initialStock: stock, alertThreshold: '5', expiryDate: expiry);
+      }
+      final customers = CustomerService(db, EventStore(db));
+      for (final (id, name, phone, limit) in [
+        (mama, 'Mama Ngono', '6 77 00 00 01', 50000), (jp, 'Jean-Paul Essomba', '6 90 00 00 02', 20000), (null, 'Brice Tchami', '6 55 00 00 03', 0),
+      ]) {
+        final cid = await customers.upsert(actor, id: null, name: name, msisdn: phone);
+        if (id != null) ids[id] = cid;
+        if (limit > 0) await customers.setLimit(actor, cid, limit: limit, isManager: true);
       }
     });
     expect(today, isNotEmpty);
@@ -172,28 +212,63 @@ void main() {
     await tester.pumpAndSettle();
 
     // Deux ventes rapides, puis la vente montrée.
-    Future<void> sell(List<String> items, String given, {bool capture = false}) async {
+    Future<void> sell(List<String> items, String given, {bool capture = false, String? customer, String method = 'cash', String? shots}) async {
       go(tester, '/vendre');
       await tester.pumpAndSettle();
       if (find.text('Tout').evaluate().isNotEmpty) {
         await tester.tap(find.text('Tout').first);
         await tester.pumpAndSettle();
       }
+      final search = find.widgetWithText(TextField, 'Rechercher un produit');
       for (final i in items) {
+        if (find.text(i).evaluate().isEmpty) {
+          await tester.enterText(search, i.split(' ').first);
+          await tester.pumpAndSettle();
+        }
         if (find.text(i).evaluate().isEmpty) {
           fail('Introuvable « $i » ; à l’écran : ${find.byType(Text).evaluate().map((e) => (e.widget as Text).data).whereType<String>().join(' | ')}');
         }
         await tester.tap(find.text(i).first);
         await tester.pumpAndSettle();
+        if (tester.widget<TextField>(search).controller?.text.isNotEmpty ?? false) {
+          await tester.enterText(search, '');
+          await tester.pumpAndSettle();
+        }
+      }
+      if (customer != null) {
+        ProviderScope.containerOf(tester.element(find.byType(Scaffold).first)).read(cartProvider.notifier).touch((c) => c.setCustomer(ids[customer]));
+        await tester.pumpAndSettle();
       }
       if (capture) await shot(tester, '08-vente');
       await tester.tap(find.textContaining('Encaisser'));
       await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextField), given);
-      await tester.pumpAndSettle();
-      if (capture) await shot(tester, '09-encaisser');
-      await tester.tap(find.text('Valider la vente'));
-      await tester.pumpAndSettle();
+      if (method == 'credit') {
+        await tester.tap(find.widgetWithText(ChoiceChip, 'Crédit'));
+        await tester.pumpAndSettle();
+        if (shots != null) await shot(tester, '$shots-credit');
+        await tester.tap(find.text('Valider à crédit'));
+        await tester.pumpAndSettle();
+      } else if (method == 'mm') {
+        await tester.tap(find.widgetWithText(ChoiceChip, 'TRU GROUP Money'));
+        await tester.pumpAndSettle();
+        await tester.enterText(find.widgetWithText(TextField, 'Numéro du client'), '6 70 12 34 56');
+        await tester.pumpAndSettle();
+        await tester.tap(find.textContaining('Demander'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+        if (shots != null) await shotNow(tester, '$shots-mobile-money');
+        for (var i = 0; i < 10 && find.text('Vente enregistrée').evaluate().isEmpty; i++) {
+          await tester.pump(const Duration(seconds: 1));
+        }
+        await tester.pumpAndSettle();
+        if (shots != null) await shot(tester, '$shots-ticket-mm');
+      } else {
+        await tester.enterText(find.byType(TextField), given);
+        await tester.pumpAndSettle();
+        if (capture) await shot(tester, '09-encaisser');
+        await tester.tap(find.text('Valider la vente'));
+        await tester.pumpAndSettle();
+      }
       if (capture) await shot(tester, '10-ticket');
       await tester.tap(find.text('Nouvelle vente').last);
       await tester.pumpAndSettle();
@@ -202,6 +277,9 @@ void main() {
     await sell(['Eau minérale 1,5 L', 'Eau minérale 1,5 L', 'Savon de ménage'], '1100');
     await sell(['Jus d’orange 1 L', 'Savon de ménage'], '2000');
     await sell(['Riz parfumé 1 kg', 'Riz parfumé 1 kg', 'Huile végétale 1 L', 'Jus d’orange 1 L'], '5000', capture: true);
+    await sell(['Lait en poudre 400 g', 'Sucre en morceaux', 'Spaghetti 500 g', 'Spaghetti 500 g'], '', customer: mama, method: 'credit', shots: '14');
+    await sell(['Huile végétale 1 L', 'Riz parfumé 1 kg', 'Savon de ménage'], '', customer: jp, method: 'credit');
+    await sell(['Yaourt nature x4', 'Pain de mie', 'Eau minérale 1,5 L'], '', method: 'mm', shots: '15');
 
     go(tester, '/jour');
     await shot(tester, '11-jour');
@@ -214,6 +292,17 @@ void main() {
 
     push(tester, '/abonnement');
     await shot(tester, '13-abonnement');
+
+    go(tester, '/rapports');
+    await shot(tester, '17-rapports');
+    go(tester, '/stock/a-ecouler');
+    await shot(tester, '18-a-ecouler');
+    go(tester, '/clients');
+    await shot(tester, '19-clients');
+    push(tester, '/clients/relances');
+    await shot(tester, '20-relances');
+    go(tester, '/clients/${ids[mama]}');
+    await shot(tester, '21-fiche-client');
     await stop(tester);
   });
 }

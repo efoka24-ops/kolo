@@ -28,7 +28,7 @@ def main() -> None:
         sys.exit(__doc__)
     OUT.mkdir(parents=True, exist_ok=True)
     for png in sorted(Path(sys.argv[1]).glob("*.png")):
-        convert(png, 360, 80)
+        convert(png, 540, 80)
     if len(sys.argv) > 2:
         for png in sorted(Path(sys.argv[2]).glob("*.png")):
             convert(png, 1080, 78)

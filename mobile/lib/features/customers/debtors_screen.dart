@@ -66,7 +66,11 @@ class DebtorsScreen extends ConsumerWidget {
                             ),
                           ),
                           const SizedBox(width: 8),
-                          FilledButton(onPressed: () => collectRepayment(context, ref, c), child: const Text('Encaisser')),
+                          FilledButton(
+                            style: FilledButton.styleFrom(minimumSize: const Size(0, 52)),
+                            onPressed: () => collectRepayment(context, ref, c),
+                            child: const Text('Encaisser'),
+                          ),
                         ]),
                       ]),
                     ),
