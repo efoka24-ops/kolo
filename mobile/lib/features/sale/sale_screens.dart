@@ -15,6 +15,8 @@ import '../customers/customer_service.dart';
 import '../settings/discounts_screen.dart';
 import 'cart.dart';
 import 'customer_picker.dart';
+import 'mobile_money.dart';
+import 'mobile_money_screen.dart';
 import 'payment_method_picker.dart';
 import 'receipt.dart';
 import 'sale_service.dart';
@@ -265,6 +267,8 @@ class _CashPaymentScreenState extends ConsumerState<CashPaymentScreen> {
   bool _busy = false;
   String? _error;
   SaleReceipt? _receipt;
+  late final String _saleId = ref.read(eventStoreProvider).newId();
+  MobileMoneyStatus? _mmConfirmed;
 
   Future<void> _validate() async {
     setState(() {
@@ -279,7 +283,12 @@ class _CashPaymentScreenState extends ConsumerState<CashPaymentScreen> {
           await ref.read(databaseProvider).scalar('SELECT id FROM customers WHERE shop_id = ? AND is_default = 1', [s.shopId]) as String?;
       final actor = actorOf(s, sessionId: open!['id'] as String)!;
       final sales = ref.read(saleServiceProvider);
-      final r = _method == PayMethod.credit
+      final mm = _mmConfirmed;
+      final r = _method == PayMethod.mobileMoney && mm != null
+          ? await sales.validate(actor, cart, seriesPrefix: s.seriesPrefix!, saleId: _saleId, payments: [
+              PaymentInput('mobile_money', cart.total, id: mm.paymentId, operatorRef: mm.operatorRef, status: mm.status),
+            ])
+          : _method == PayMethod.credit
           ? await sales.validate(actor, cart, seriesPrefix: s.seriesPrefix!, payments: [PaymentInput('credit', cart.total)])
           : await sales.payCash(actor, cart, seriesPrefix: s.seriesPrefix!, received: parseAmount(_received.text));
       ref.read(cartProvider.notifier).touch((c) => c.clear());
@@ -341,6 +350,7 @@ class _CashPaymentScreenState extends ConsumerState<CashPaymentScreen> {
     final received = parseAmount(_received.text);
     final change = received - cart.total;
     final credit = _method == PayMethod.credit;
+    final momo = _method == PayMethod.mobileMoney;
     final customer = ref.watch(cartCustomerProvider).value?.$1;
     final refusal = credit ? CustomerService.creditRefusal(customer, cart.total) : null;
     return Scaffold(
@@ -349,8 +359,36 @@ class _CashPaymentScreenState extends ConsumerState<CashPaymentScreen> {
         const Text('Total à payer', style: TextStyle(color: KoloColors.muted)),
         Text(Fcfa.format(cart.total), style: KoloTheme.amount(36)),
         const SizedBox(height: 16),
-        PaymentMethodPicker(selected: _method, onChanged: (m) => setState(() => _method = m)),
-        const SizedBox(height: 16),
+        PaymentMethodPicker(selected: _method, onChanged: (m) {
+          if (_mmConfirmed == null) setState(() => _method = m);
+        }),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton.icon(
+            onPressed: cart.isEmpty || _mmConfirmed != null
+                ? null
+                : () async {
+                    final r = await context.push<SaleReceipt>('/vendre/mixte');
+                    if (r != null && mounted) setState(() => _receipt = r);
+                  },
+            icon: const Icon(Icons.call_split),
+            label: const Text('Paiement mixte'),
+          ),
+        ),
+        const SizedBox(height: 8),
+        if (momo) ...[
+          MobileMoneyPanel(
+            amount: cart.total,
+            saleId: _saleId,
+            onConfirmed: (s) {
+              setState(() => _mmConfirmed = s);
+              _validate();
+            },
+            onCash: () => setState(() => _method = PayMethod.cash),
+          ),
+          ErrorNote(_error),
+          if (_mmConfirmed != null && _error != null) BusyButton(label: 'Valider la vente', busy: _busy, onPressed: _validate),
+        ] else ...[
         if (credit) ...[
           const CartCustomerRow(),
           if (customer != null && customer['is_default'] != 1)
@@ -396,6 +434,7 @@ class _CashPaymentScreenState extends ConsumerState<CashPaymentScreen> {
           busy: _busy,
           onPressed: cart.isEmpty || (credit ? refusal != null : change < 0) ? null : _validate,
         ),
+        ],
       ]),
     );
   }

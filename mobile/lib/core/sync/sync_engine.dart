@@ -145,6 +145,12 @@ class SyncEngine {
         await _setState('pull_cursor', cursor);
         // Heure du serveur : protège l'échéance de l'abonnement contre une horloge reculée.
         if (page['server_time'] is String) await _setState('server_time_seen', page['server_time'] as String);
+        // Fonctions ouvertes par le serveur (TRU GROUP Money…).
+        if (page['features'] is Map) {
+          for (final f in (page['features'] as Map).entries) {
+            await _setState('feature.${f.key}', f.value == true ? '1' : '0');
+          }
+        }
       });
       if (page['has_more'] != true) return;
     }

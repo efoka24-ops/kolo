@@ -5,6 +5,7 @@ namespace App\Controller\Api;
 use App\Billing\SubscriptionReminders;
 use App\Http\ApiAuth;
 use App\Http\ApiException;
+use App\Integrations\MobileMoney\MobileMoneyPayments;
 use App\Ops\Scheduler;
 use App\Support\Clock;
 use App\Sync\CanonicalJson;
@@ -26,6 +27,7 @@ final class SyncController
         private readonly Connection $db,
         private readonly SubscriptionReminders $reminders,
         private readonly Scheduler $scheduler,
+        private readonly MobileMoneyPayments $mobileMoney,
     ) {
     }
 
@@ -77,6 +79,7 @@ final class SyncController
             // un rappel en échec ne gêne jamais la synchro
         }
 
-        return new JsonResponse($changes + ['server_time' => Clock::now()]);
+        // Fonctions ouvertes par le serveur : le téléphone grise ce qui ne l'est pas.
+        return new JsonResponse($changes + ['server_time' => Clock::now(), 'features' => ['mobile_money' => $this->mobileMoney->available()]]);
     }
 }

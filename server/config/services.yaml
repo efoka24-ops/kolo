@@ -3,6 +3,7 @@ parameters:
     kolo.support_inbox: '%env(KOLO_SUPPORT_INBOX)%'
     kolo.public_url: '%env(KOLO_PUBLIC_URL)%'
     kolo.deploy_token: '%env(DEPLOY_TOKEN)%'
+    kolo.mobile_money_enabled: '%env(bool:MOBILE_MONEY_ENABLED)%'
 
 services:
     _defaults:
@@ -14,12 +15,21 @@ services:
             string $publicUrl: '%kolo.public_url%'
             string $deployToken: '%kolo.deploy_token%'
             string $projectDir: '%kernel.project_dir%'
+            bool $mobileMoneyEnabled: '%kolo.mobile_money_enabled%'
+            string $sungkuWebhookSecret: '%env(SUNGKU_WEBHOOK_SECRET)%'
 
     App\:
         resource: '../src/'
         exclude:
             - '../src/DependencyInjection/'
             - '../src/Kernel.php'
+
+    App\Integrations\MobileMoney\SungkuGateway:
+        arguments:
+            $baseUrl: '%env(SUNGKU_BASE_URL)%'
+            $apiKey: '%env(SUNGKU_API_KEY)%'
+
+    App\Integrations\MobileMoney\MobileMoneyGateway: '@App\Integrations\MobileMoney\SungkuGateway'
 
     App\Sync\ProjectorRegistry:
         arguments:
@@ -32,3 +42,9 @@ services:
     App\Controller\:
         resource: '../src/Controller/'
         tags: ['controller.service_arguments']
+
+when@test:
+    services:
+        App\Integrations\MobileMoney\FakeGateway:
+            public: true
+        App\Integrations\MobileMoney\MobileMoneyGateway: '@App\Integrations\MobileMoney\FakeGateway'

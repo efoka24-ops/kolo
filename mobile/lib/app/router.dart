@@ -17,6 +17,7 @@ import '../features/customers/loyalty_settings_screen.dart';
 import '../features/dashboard/dashboard_screen.dart';
 import '../features/onboarding/onboarding_screens.dart';
 import '../features/onboarding/pin_screens.dart';
+import '../features/sale/mixed_payment_screen.dart';
 import '../features/sale/sale_screens.dart';
 import '../features/sale/sales_history_screens.dart';
 import '../features/settings/categories_screen.dart';
@@ -33,7 +34,7 @@ const _publicPaths = {'/activation', '/bienvenue', '/inscription', '/connexion',
 
 /// Pages encore ouvertes quand l'abonnement est échu (spec 002) : finir la vente en cours,
 /// clôturer la caisse, consulter les ventes, payer. Tout le reste mène à « Abonnement à renouveler ».
-const _openWhenUnpaid = {'/abonnement', '/vendre/encaisser', '/caisse/cloturer', '/ventes', '/reglages', '/verrou'};
+const _openWhenUnpaid = {'/abonnement', '/vendre/encaisser', '/vendre/mixte', '/caisse/cloturer', '/ventes', '/reglages', '/verrou'};
 
 bool allowedWhenUnpaid(String path) => _openWhenUnpaid.contains(path) || path.startsWith('/ventes/');
 
@@ -93,6 +94,7 @@ GoRouter buildRouter(Ref ref) {
       GoRoute(path: '/reglages/fidelite', builder: (_, _) => const LoyaltySettingsScreen()),
       GoRoute(path: '/stock/nouveau', builder: (_, state) => ProductFormScreen(productId: state.uri.queryParameters['id'])),
       GoRoute(path: '/vendre/encaisser', builder: (_, _) => const CashPaymentScreen()),
+      GoRoute(path: '/vendre/mixte', builder: (_, _) => const MixedPaymentScreen()),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => AutoSync(child: KoloShell(shell: shell)),
         branches: [

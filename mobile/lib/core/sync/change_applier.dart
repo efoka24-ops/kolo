@@ -36,6 +36,15 @@ class ChangeApplier {
           'id': d['id'], 'shop_id': d['shop_id'], 'name': d['name'], 'msisdn': d['msisdn'], 'credit_limit': _int(d['credit_limit'] ?? 0),
           'balance': _int(d['balance'] ?? 0), 'points': _int(d['points'] ?? 0), 'is_default': _bool(d['is_default']), 'updated_at': d['updated_at'],
         });
+      case 'payment':
+        // Réponse de l'opérateur (payment.*) : met à jour la ligne de paiement de la vente, si elle existe ici.
+        // Un remboursement pas encore fait (refund_due, refund_pending…) laisse le paiement tel quel.
+        const states = {'confirmed': 'confirmed', 'refunded': 'refunded', 'failed': 'failed', 'expired': 'failed'};
+        final status = states[d['status']];
+        if (status != null) {
+          await db.exec('UPDATE payments SET status = ?, operator_ref = COALESCE(?, operator_ref) WHERE id = ? AND method = ?',
+              [status, d['operator_ref'], d['payment_id'] ?? change['id'], 'mobile_money']);
+        }
       case 'loyalty_settings':
         await db.upsertRow('loyalty_settings', {
           'id': d['id'], 'fcfa_per_point': _int(d['fcfa_per_point'] ?? 100), 'redeem_points': _int(d['redeem_points'] ?? 100),

@@ -323,15 +323,15 @@ Particularités de l'hébergement : la racine web est la racine FTP (`/home/trug
 
 **Test indépendant** : panier de 3 000 payé sur un numéro de test ; confirmation reçue, vente validée, référence au ticket.
 
-- [ ] T127 [US16] Définir l'interface `MobileMoneyGateway` (demande, statut, remboursement) dans `server/app/Integrations/MobileMoney/MobileMoneyGateway.php` et l'adaptateur `server/app/Integrations/MobileMoney/SungkuGateway.php` selon research.md §R8 (`POST /deposits`, `GET /transactions/{id}`, issue indéterminée sur absence de réponse ou 5xx, variables `SUNGKU_*` lues dans `.env`)
-- [ ] T128 [US16] Implémenter `POST /api/v1/payments/mobile-money`, `GET /api/v1/payments/{id}` et la réception du webhook Sungku `POST /api/v1/webhooks/sungku` (signature `x-apisungku-signature` HMAC-SHA256 sur `timestamp.corps brut`, fenêtre de 5 min, rapprochement d'une confirmation tardive sans double encaissement, événements `payment.*`) dans `server/app/Http/Api/PaymentController.php` et `server/app/Http/Api/OperatorCallbackController.php`
-- [ ] T129 [US16] Créer l'écran de paiement mobile money (MSISDN, attente de confirmation, refus, expiration, relance ou bascule espèces) dans `mobile/lib/features/sale/mobile_money_screen.dart` ; montant hors théorique espèces
-- [ ] T130 [US16] Ajouter les cas US16 à la feuille « P5 Encaissement » dans `docs/qualif/cases.py`
+- [X] T127 [US16] Définir l'interface `MobileMoneyGateway` (demande, statut, remboursement) dans `server/app/Integrations/MobileMoney/MobileMoneyGateway.php` et l'adaptateur `server/app/Integrations/MobileMoney/SungkuGateway.php` selon research.md §R8 (`POST /deposits`, `GET /transactions/{id}`, issue indéterminée sur absence de réponse ou 5xx, variables `SUNGKU_*` lues dans `.env`) (fait dans `server/src/Integrations/MobileMoney/` ; interrupteur `MOBILE_MONEY_ENABLED`, coupé en production tant que la clé Sungku n'est pas régénérée ; Sungku n'offre pas encore de remboursement : une vente annulée passe « à rembourser » avec alerte au gérant, FR-031)
+- [X] T128 [US16] Implémenter `POST /api/v1/payments/mobile-money`, `GET /api/v1/payments/{id}` et la réception du webhook Sungku `POST /api/v1/webhooks/sungku` (signature `x-apisungku-signature` HMAC-SHA256 sur `timestamp.corps brut`, fenêtre de 5 min, rapprochement d'une confirmation tardive sans double encaissement, événements `payment.*`) dans `server/app/Http/Api/PaymentController.php` et `server/app/Http/Api/OperatorCallbackController.php`
+- [X] T129 [US16] Créer l'écran de paiement mobile money (MSISDN, attente de confirmation, refus, expiration, relance ou bascule espèces) dans `mobile/lib/features/sale/mobile_money_screen.dart` ; montant hors théorique espèces
+- [X] T130 [US16] Ajouter les cas US16 à la feuille « P5 Encaissement » dans `docs/qualif/cases.py`
 
 ### User Story 17 — Paiement mixte (P3)
 
-- [ ] T131 [US17] Permettre plusieurs lignes de paiement (espèces, mobile money, crédit) sur une vente, vente en attente tant que la part mobile money n'est pas confirmée, seule la part crédit augmentant l'encours, dans `mobile/lib/features/sale/mixed_payment_screen.dart`
-- [ ] T132 [US17] Ajouter les cas US17 à la feuille « P5 Encaissement » dans `docs/qualif/cases.py`
+- [X] T131 [US17] Permettre plusieurs lignes de paiement (espèces, mobile money, crédit) sur une vente, vente en attente tant que la part mobile money n'est pas confirmée, seule la part crédit augmentant l'encours, dans `mobile/lib/features/sale/mixed_payment_screen.dart`
+- [X] T132 [US17] Ajouter les cas US17 à la feuille « P5 Encaissement » dans `docs/qualif/cases.py`
 
 ### User Story 18 — Impression Bluetooth ESC/POS (P3)
 

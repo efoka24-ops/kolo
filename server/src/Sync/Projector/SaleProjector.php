@@ -126,7 +126,17 @@ final class SaleProjector extends BaseProjector
             $this->changes->snapshot($e->shopId, 'product', 'products', $product['id']);
         }
         foreach ($payments as $p) {
-            $status = 'mobile_money' === $p['method'] ? (in_array($p['status'] ?? null, ['confirmed', 'pending'], true) ? $p['status'] : 'pending') : 'confirmed';
+            $status = 'confirmed';
+            if ('mobile_money' === $p['method']) {
+                // Le statut connu du serveur (réponse de l'opérateur) prime sur celui du téléphone.
+                $known = Ids::isUuid($p['payment_id'] ?? null)
+                    ? $this->db->fetchAssociative('SELECT status, operator_ref FROM mobile_money_payments WHERE id = ? AND shop_id = ?', [strtolower($p['payment_id']), $e->shopId])
+                    : false;
+                $status = false !== $known ? ('confirmed' === $known['status'] ? 'confirmed' : 'pending') : 'pending';
+                if (false !== $known && null !== $known['operator_ref']) {
+                    $p['operator_ref'] = $known['operator_ref'];
+                }
+            }
             $this->db->insert('payments', [
                 'id' => Ids::isUuid($p['payment_id'] ?? null) ? strtolower($p['payment_id']) : Ids::new(),
                 'sale_id' => $id, 'method' => $p['method'], 'amount' => $p['amount'],

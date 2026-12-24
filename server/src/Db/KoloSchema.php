@@ -386,6 +386,26 @@ final class KoloSchema
         $t->addUniqueIndex(['shop_id', 'ticket_no'], 'uniq_sale_ticket');
         $t->addIndex(['shop_id', 'occurred_at'], 'idx_sales_shop_date');
 
+        // Paiements mobile money (US16) : la demande, son statut chez la passerelle et la réponse de l'opérateur.
+        $t = $s->createTable('mobile_money_payments');
+        self::uuid($t, 'id');
+        self::uuid($t, 'shop_id');
+        self::uuid($t, 'device_id');
+        self::uuid($t, 'user_id');
+        self::uuid($t, 'sale_id');
+        $t->addColumn('msisdn', 'string', ['length' => 16]);
+        $t->addColumn('amount', 'integer');
+        $t->addColumn('status', 'string', ['length' => 16, 'default' => 'pending']);
+        $t->addColumn('transaction_id', 'string', ['length' => 64, 'notnull' => false]);
+        $t->addColumn('operator_ref', 'string', ['length' => 64, 'notnull' => false]);
+        $t->addColumn('message', 'string', ['length' => 255, 'notnull' => false]);
+        $t->addColumn('late', 'boolean', ['default' => false]);
+        $t->addColumn('created_at', 'string', ['length' => 32]);
+        $t->addColumn('updated_at', 'string', ['length' => 32]);
+        $t->setPrimaryKey(['id']);
+        $t->addIndex(['shop_id', 'created_at'], 'idx_mm_shop');
+        $t->addIndex(['transaction_id'], 'idx_mm_tx');
+
         $t = $s->createTable('discounts');
         self::uuid($t, 'id');
         self::uuid($t, 'shop_id');

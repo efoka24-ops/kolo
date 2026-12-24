@@ -36,7 +36,8 @@ Future<String> receiptText(KoloDatabase db, String saleId, {required String shop
     '',
     if (discount > 0) 'Remise : ${Fcfa.format(-discount)}',
     'TOTAL : ${Fcfa.format(s['total'] as int)}',
-    for (final p in pays) '${methods[p['method']] ?? p['method']} : ${Fcfa.format(p['amount'] as int)}',
+    for (final p in pays)
+      '${methods[p['method']] ?? p['method']} : ${Fcfa.format(p['amount'] as int)}${p['operator_ref'] == null ? '' : ' (réf. ${p['operator_ref']})'}',
     if (s['received'] != null && change > 0) ...['Reçu : ${Fcfa.format(s['received'] as int)}', 'Rendu : ${Fcfa.format(change)}'],
     if (pays.any((p) => p['method'] == 'credit')) 'Vente à crédit, à régler',
     '',

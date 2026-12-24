@@ -13,8 +13,10 @@ class SaleError implements Exception {
 }
 
 class PaymentInput {
-  const PaymentInput(this.method, this.amount, {this.operatorRef, this.status});
+  const PaymentInput(this.method, this.amount, {this.id, this.operatorRef, this.status});
   final String method; // cash | mobile_money | credit
+  /// Identifiant déjà utilisé auprès du serveur (demande mobile money) ; sinon un nouveau.
+  final String? id;
   final int amount;
   final String? operatorRef;
   final String? status;
@@ -60,6 +62,17 @@ class SaleService {
     required String seriesPrefix,
     required List<PaymentInput> payments,
     int? received,
+    String? saleId,
+  }) =>
+      _validate(actor, cart, seriesPrefix: seriesPrefix, payments: payments, received: received, saleId: saleId ?? events.newId());
+
+  Future<SaleReceipt> _validate(
+    Actor actor,
+    Cart cart, {
+    required String seriesPrefix,
+    required List<PaymentInput> payments,
+    int? received,
+    required String saleId,
   }) async {
     final sessionId = actor.sessionId;
     if (sessionId == null) throw SaleError('Ouvre la caisse avant de vendre.');
@@ -76,7 +89,10 @@ class SaleService {
     final change = received == null ? 0 : received - cashPaid;
     if (change < 0) throw SaleError('Le montant reçu est insuffisant.');
 
-    final saleId = events.newId();
+    // Une vente payée en mobile money garde l'identifiant donné à la demande USSD.
+    if (payments.any((p) => p.method == 'mobile_money' && p.status != 'confirmed')) {
+      throw SaleError('La part TRU GROUP Money n’est pas encore confirmée.');
+    }
     if (cart.redeemTimes > 0) {
       // Points convertis juste avant la vente qui porte la remise (événement loyalty.redeemed).
       try {
@@ -94,7 +110,7 @@ class SaleService {
     ];
     final pays = [
       for (final p in payments)
-        {'payment_id': events.newId(), 'method': p.method, 'amount': p.amount, if (p.operatorRef != null) 'operator_ref': p.operatorRef, if (p.status != null) 'status': p.status}
+        {'payment_id': p.id ?? events.newId(), 'method': p.method, 'amount': p.amount, if (p.operatorRef != null) 'operator_ref': p.operatorRef, if (p.status != null) 'status': p.status}
     ];
     final payload = <String, Object?>{
       'sale_id': saleId,

@@ -2,12 +2,16 @@
 
 namespace App\Sync\Projector;
 
+use App\Integrations\MobileMoney\MobileMoneyPayments;
 use App\Support\Ids;
 use App\Support\Qty;
 use App\Support\Rules;
+use App\Sync\Alerts;
+use App\Sync\ChangeLog;
 use App\Sync\EventContext;
 use App\Sync\Loyalty;
 use App\Sync\RejectEvent;
+use Doctrine\DBAL\Connection;
 
 /**
  * sale.cancelled (FR-027, FR-028) : écriture inverse. Le ticket d'origine garde son numéro et ses montants ;
@@ -20,6 +24,11 @@ final class SaleCancelProjector extends BaseProjector
 
     /** Le Cameroun est à UTC+1 toute l'année. */
     private const TIMEZONE = 'Africa/Douala';
+
+    public function __construct(Connection $db, ChangeLog $changes, Alerts $alerts, private readonly MobileMoneyPayments $mobileMoney)
+    {
+        parent::__construct($db, $changes, $alerts);
+    }
 
     public function project(EventContext $e): int
     {
@@ -65,11 +74,14 @@ final class SaleCancelProjector extends BaseProjector
 
         $credit = 0;
         foreach ($this->db->fetchAllAssociative('SELECT * FROM payments WHERE sale_id = ?', [$sale['id']]) as $p) {
+            // Le remboursement mobile money reste à faire tant que l'opérateur ne l'a pas confirmé.
+            $refund = 'mobile_money' === $p['method'] && 'confirmed' === $p['status']
+                ? $this->mobileMoney->refundCancelled($e->shopId, $p['id'], (int) $p['amount'], $p['operator_ref'], $sale['ticket_no'])
+                : null;
             $this->db->insert('payments', [
                 'id' => Ids::new(), 'sale_id' => $reverseId, 'method' => $p['method'], 'amount' => -(int) $p['amount'],
                 'operator_ref' => $p['operator_ref'],
-                // Le remboursement mobile money reste à faire tant que l'opérateur ne l'a pas confirmé.
-                'status' => 'mobile_money' === $p['method'] ? 'pending' : 'confirmed',
+                'status' => 'mobile_money' === $p['method'] && 'refunded' !== $refund ? 'pending' : 'confirmed',
             ]);
             if ('credit' === $p['method']) {
                 $credit += (int) $p['amount'];
