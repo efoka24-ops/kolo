@@ -47,6 +47,7 @@ class CatalogService {
     final stock = _qty(initialStock, 'initial_stock');
     if (stock < 0) throw CatalogError('initial_stock', 'Le stock initial ne peut pas être négatif.');
     final threshold = _qty(alertThreshold, 'alert_threshold');
+    await _checkExpiry(actor, categoryId, expiryDate);
     final id = events.newId();
     final now = events.now();
     final payload = <String, Object?>{
@@ -94,6 +95,7 @@ class CatalogService {
     final old = await db.row('SELECT * FROM products WHERE id = ? AND shop_id = ?', [productId, actor.shopId]);
     if (old == null) throw CatalogError('name', 'Produit introuvable.');
     final threshold = _qty(alertThreshold, 'alert_threshold');
+    await _checkExpiry(actor, categoryId, expiryDate ?? old['expiry_date'] as String?);
     final next = <String, Object?>{
       'name': name.trim(), 'sale_price': salePrice, 'category_id': categoryId, 'last_purchase_price': purchasePrice, 'unit': unit,
       'barcode': await _check(actor, name: name.trim(), salePrice: salePrice, unit: unit, barcode: barcode, exceptId: productId),
@@ -120,6 +122,21 @@ class CatalogService {
     final taken = await db.row('SELECT name FROM products WHERE shop_id = ? AND barcode = ? AND active = 1 AND id <> ?', [actor.shopId, code, exceptId ?? '']);
     if (taken != null) throw CatalogError('barcode', 'Ce code-barres est déjà utilisé par « ${taken['name']} ».');
     return code;
+  }
+
+  /// Date au format AAAA-MM-JJ ; obligatoire pour une catégorie alimentaire (FR-017).
+  Future<void> _checkExpiry(Actor actor, String? categoryId, String? expiryDate) async {
+    final date = expiryDate?.trim() ?? '';
+    if (date.isNotEmpty) {
+      final d = DateTime.tryParse(date);
+      if (!RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(date) || d == null || d.toIso8601String().substring(0, 10) != date) {
+        throw CatalogError('expiry_date', 'Date de péremption invalide.');
+      }
+      return;
+    }
+    if (categoryId == null) return;
+    final food = await db.scalar('SELECT is_food FROM categories WHERE id = ? AND shop_id = ?', [categoryId, actor.shopId]);
+    if (food == 1) throw CatalogError('expiry_date', 'Date de péremption obligatoire pour un produit alimentaire.');
   }
 
   Future<void> deactivate(Actor actor, String productId) => events.record(actor, 'product.deactivated', {'product_id': productId},

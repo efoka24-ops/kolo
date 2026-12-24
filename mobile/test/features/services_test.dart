@@ -206,11 +206,11 @@ void main() {
 
   test('parcours « jour 1 » : produits, caisse, vente, clôture juste, tableau du jour', () async {
     final cat = await catalog.upsertCategory(actor, name: 'Épicerie', color: '#3FAE7A', isFood: true);
-    final riz = await catalog.createProduct(actor, name: 'Riz parfumé 1 kg', salePrice: 1200, categoryId: cat, initialStock: '20', barcode: '6001234567890');
-    await catalog.createProduct(actor, name: 'Huile 1 L', salePrice: 1500, categoryId: cat, initialStock: '15');
-    await catalog.createProduct(actor, name: 'Sucre 1 kg', salePrice: 900, categoryId: cat, initialStock: '18');
-    await catalog.createProduct(actor, name: 'Lait en poudre', salePrice: 2500, categoryId: cat, initialStock: '6');
-    await catalog.createProduct(actor, name: 'Savon', salePrice: 350, categoryId: cat, initialStock: '40');
+    final riz = await catalog.createProduct(actor, name: 'Riz parfumé 1 kg', salePrice: 1200, categoryId: cat, initialStock: '20', expiryDate: '2027-06-30', barcode: '6001234567890');
+    await catalog.createProduct(actor, name: 'Huile 1 L', salePrice: 1500, categoryId: cat, initialStock: '15', expiryDate: '2027-06-30');
+    await catalog.createProduct(actor, name: 'Sucre 1 kg', salePrice: 900, categoryId: cat, initialStock: '18', expiryDate: '2027-06-30');
+    await catalog.createProduct(actor, name: 'Lait en poudre', salePrice: 2500, categoryId: cat, initialStock: '6', expiryDate: '2027-06-30');
+    await catalog.createProduct(actor, name: 'Savon', salePrice: 350, categoryId: cat, initialStock: '40', expiryDate: '2027-06-30');
     final session = await cash.open(actor, 50000);
     final a = actor.withSession(session);
     final cart = Cart()..add(productId: riz, name: 'Riz parfumé 1 kg', unitPrice: 1200)..add(productId: riz, name: 'Riz parfumé 1 kg', unitPrice: 1200);

@@ -270,16 +270,16 @@ Particularités de l'hébergement : la racine web est la racine FTP (`/home/trug
 
 **Test indépendant** : produit à 6, seuil 5 ; vendre 1 → badge et notification ; historique consultable.
 
-- [ ] T109 [US11] Déclencher badge et notification locale (`flutter_local_notifications`) quand le stock atteint le seuil dans `mobile/lib/features/catalog/stock_alerts.dart`
+- [X] T109 [US11] Déclencher badge et notification locale (`flutter_local_notifications`) quand le stock atteint le seuil dans `mobile/lib/features/catalog/stock_alerts.dart`
 - [X] T110 [US11] Créer l'ajustement manuel avec motif obligatoire (événement `stock.adjusted`) dans `mobile/lib/features/catalog/stock_adjust_screen.dart` et son projecteur dans `server/app/Sync/Projectors/StockProjector.php`
 - [X] T111 [US11] Créer les onglets « Alertes » et « Historique » de « Produits et stock » (type, quantité, stock résultant, date, opérateur, référence) dans `mobile/lib/features/catalog/stock_history_screen.dart` ; gestion des quantités au poids (0,5 kg)
-- [ ] T112 [US11] Ajouter les cas US11 à la feuille « P3 Stock » dans `docs/qualif/cases.py`
+- [X] T112 [US11] Ajouter les cas US11 à la feuille « P3 Stock » dans `docs/qualif/cases.py`
 
 ### User Story 12 — Gestion des péremptions (P2)
 
 **Test indépendant** : produit alimentaire expirant à J+7 → alerte J-7 et présence dans « Produits à écouler ».
 
-- [ ] T113 [US12] Rendre la date de péremption obligatoire pour les catégories `is_food` dans `mobile/lib/features/catalog/catalog_service.dart`
+- [X] T113 [US12] Rendre la date de péremption obligatoire pour les catégories `is_food` dans `mobile/lib/features/catalog/catalog_service.dart`
 - [ ] T114 [US12] Émettre une alerte unique à J-30, J-7 et J-1 (notification locale quotidienne) dans `mobile/lib/features/catalog/expiry_alerts.dart` et l'avertissement non bloquant à l'ajout d'un produit périmé au panier dans `mobile/lib/features/sale/cart_controller.dart`
 - [ ] T115 [US12] Créer l'onglet « Péremptions » et le rapport « Produits à écouler » (sous 30 jours, trié par date, avec stock) dans `mobile/lib/features/catalog/expiry_screen.dart`
 - [ ] T116 [US12] Ajouter les cas US12 et dérouler la feuille « P3 Stock » à 100 % dans `docs/qualif/cases.py`

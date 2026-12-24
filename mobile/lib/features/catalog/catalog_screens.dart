@@ -130,6 +130,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
   final _newCategory = TextEditingController();
   String _unit = 'piece';
   String? _categoryId;
+  String? _expiry; // AAAA-MM-JJ
   String? _photo; // photo enregistrée
   String? _taken; // photo prise, pas encore enregistrée
   bool _dropPhoto = false;
@@ -163,6 +164,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
       _barcode.text = p['barcode'] as String? ?? '';
       _unit = p['unit'] as String;
       _categoryId = p['category_id'] as String?;
+      _expiry = p['expiry_date'] as String?;
       _photo = p['photo_path'] as String?;
       _loading = false;
     });
@@ -208,11 +210,11 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
       if (widget.productId != null) {
         productId = widget.productId!;
         await svc.updateProduct(actor, widget.productId!,
-            name: _name.text, salePrice: price, categoryId: category, purchasePrice: purchase, unit: _unit, barcode: _barcode.text, alertThreshold: _threshold.text);
+            name: _name.text, salePrice: price, categoryId: category, purchasePrice: purchase, unit: _unit, barcode: _barcode.text, alertThreshold: _threshold.text, expiryDate: _expiry);
       } else {
         productId = await svc.createProduct(actor,
             name: _name.text, salePrice: price, categoryId: category, purchasePrice: purchase, unit: _unit, barcode: _barcode.text,
-            initialStock: _stock.text, alertThreshold: _threshold.text);
+            initialStock: _stock.text, alertThreshold: _threshold.text, expiryDate: _expiry);
       }
       final photos = ref.read(productPhotosProvider);
       if (_taken != null) {
@@ -237,6 +239,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
     final digits = [FilteringTextInputFormatter.digitsOnly];
     final editing = widget.productId != null;
     if (_loading) return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    final food = categories.any((c) => c['id'] == _categoryId && c['is_food'] == 1);
     return Scaffold(
       appBar: AppBar(title: Text(editing ? 'Modifier le produit' : 'Nouveau produit')),
       body: ListView(padding: const EdgeInsets.all(20), children: [
@@ -284,6 +287,8 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
           const SizedBox(height: 14),
           TextField(controller: _newCategory, decoration: const InputDecoration(labelText: 'Nouvelle catégorie (facultatif)')),
         ],
+        const SizedBox(height: 14),
+        _ExpiryField(value: _expiry, required: food, onChanged: (v) => setState(() => _expiry = v)),
         ExpansionTile(
           tilePadding: EdgeInsets.zero,
           title: const Text('Plus de détails'),
@@ -314,6 +319,38 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
       ]),
     );
   }
+}
+
+/// Date de péremption : obligatoire pour une catégorie alimentaire (FR-017).
+class _ExpiryField extends StatelessWidget {
+  const _ExpiryField({required this.value, required this.required, required this.onChanged});
+  final String? value;
+  final bool required;
+  final ValueChanged<String> onChanged;
+
+  static String display(String iso) => '${iso.substring(8, 10)}/${iso.substring(5, 7)}/${iso.substring(0, 4)}';
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+        onTap: () async {
+          final now = DateTime.now();
+          final picked = await showDatePicker(
+            context: context,
+            initialDate: value == null ? now.add(const Duration(days: 180)) : DateTime.parse(value!),
+            firstDate: DateTime(now.year - 2),
+            lastDate: DateTime(now.year + 10),
+            helpText: 'Date de péremption',
+          );
+          if (picked != null) onChanged(picked.toIso8601String().substring(0, 10));
+        },
+        child: InputDecorator(
+          decoration: InputDecoration(
+            labelText: required ? 'Date de péremption (obligatoire)' : 'Date de péremption (facultatif)',
+            suffixIcon: const Icon(Icons.event_outlined),
+          ),
+          child: Text(value == null ? 'Choisir' : display(value!)),
+        ),
+      );
 }
 
 /// Photo du produit : facultative, prise avec l'appareil photo, gardée sur ce téléphone.
