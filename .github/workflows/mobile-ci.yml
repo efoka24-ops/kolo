@@ -62,6 +62,8 @@ jobs:
           flutter-version: '3.38.3'
           cache: true
       - run: flutter pub get
+      # Compilé à part : flutter test abandonne si la compilation dépasse 12 minutes.
+      - run: flutter build ios --simulator --debug -t integration_test/jour_un_test.dart
       - name: Démarrer un iPhone simulé
         run: |
           UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print([x['udid'] for r in sorted(d) if 'iOS' in r for x in d[r] if x['name'].startswith('iPhone')][-1])")
@@ -72,11 +74,15 @@ jobs:
       - name: Une journée de caisse sur l'iPhone simulé
         run: |
           mkdir -p captures
-          ( while true; do xcrun simctl io "$UDID" screenshot "captures/$(date +%H%M%S).png" >/dev/null 2>&1; sleep 5; done ) &
+          ( while true; do xcrun simctl io "$UDID" screenshot "captures/$(date +%H%M%S).png" >/dev/null 2>&1; sleep 10; done ) &
           SHOTS=$!
           set +e
-          flutter test integration_test -d "$UDID" 2>&1 | tee captures/journal.txt
-          CODE=${PIPESTATUS[0]}
+          # On ne recommence que si la connexion au simulateur échoue, jamais sur un échec du parcours.
+          for essai in 1 2 3; do
+            flutter test integration_test/jour_un_test.dart -d "$UDID" --timeout 15m 2>&1 | tee captures/journal.txt
+            CODE=${PIPESTATUS[0]}
+            [ $CODE -ne 0 ] && grep -qE 'debug connection|loading .*\[E\]' captures/journal.txt || break
+          done
           kill $SHOTS
           # Le détail de l'échec est repris en annotations, lisibles sans ouvrir le journal.
           [ $CODE -eq 0 ] || grep -E 'bloquée|Exception|Error|Expected|Actual|jour_un_test.dart:|What went wrong|reason' captures/journal.txt | head -8 | cut -c1-900 | sed 's/^/::error::/'
