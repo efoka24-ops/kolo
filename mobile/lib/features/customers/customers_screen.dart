@@ -48,6 +48,7 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
         TextButton.icon(onPressed: () => context.push('/clients/relances'), icon: const Icon(Icons.notifications_active_outlined), label: const Text('À relancer')),
       ]),
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'ajout-client',
         backgroundColor: KoloColors.forest,
         foregroundColor: Colors.white,
         onPressed: () => context.push('/clients/nouveau'),

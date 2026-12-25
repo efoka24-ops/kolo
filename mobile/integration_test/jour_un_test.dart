@@ -48,8 +48,10 @@ void main() {
         if (f.evaluate().isNotEmpty) return;
       }
       final seen = find.byType(Text).evaluate().map((e) => (e.widget as Text).data).whereType<String>().join(' | ');
-      // Sur une seule ligne : GitHub n'affiche que la première dans son résumé.
-      fail('Étape « $step » bloquée. À l’écran : $seen // Cherché : $f'.replaceAll('\n', ' '));
+      // Une seule ligne, reprise en entier dans les annotations de GitHub.
+      // ignore: avoid_print
+      print('bloquée : étape « $step ». À l’écran : $seen // Cherché : $f'.replaceAll('\n', ' '));
+      fail('Étape « $step » bloquée');
     }
 
     Future<void> pause() async {
@@ -60,9 +62,13 @@ void main() {
 
     Future<void> tap(Finder f) async {
       await waitFor(f);
-      await tester.ensureVisible(f.first);
-      await pause();
-      await tester.tap(f.first);
+      // Une page recouverte garde ses boutons : on touche celui qui est visible,
+      // sinon on fait défiler jusqu'à celui de la page du dessus (le dernier).
+      if (f.hitTestable().evaluate().isEmpty) {
+        await tester.ensureVisible(f.last);
+        await pause();
+      }
+      await tester.tap(f.hitTestable().last);
       await pause();
     }
 

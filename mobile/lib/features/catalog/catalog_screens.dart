@@ -55,6 +55,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
       ]),
       floatingActionButton: canEdit
           ? FloatingActionButton.extended(
+              heroTag: 'ajout-produit',
               backgroundColor: KoloColors.forest,
               foregroundColor: Colors.white,
               onPressed: () => context.push('/stock/nouveau'),
