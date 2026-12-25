@@ -78,6 +78,8 @@ jobs:
           flutter test integration_test -d "$UDID" 2>&1 | tee captures/journal.txt
           CODE=${PIPESTATUS[0]}
           kill $SHOTS
+          # Le détail de l'échec est repris en annotations, lisibles sans ouvrir le journal.
+          [ $CODE -eq 0 ] || grep -E 'bloquée|Exception|Error|Expected|Actual|jour_un_test.dart:|What went wrong|reason' captures/journal.txt | head -8 | cut -c1-900 | sed 's/^/::error::/'
           exit $CODE
       - uses: actions/upload-artifact@v4
         if: always()
