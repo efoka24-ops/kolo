@@ -392,7 +392,7 @@ Particularités de l'hébergement : la racine web est la racine FTP (`/home/trug
 ### User Story 23 — Parité iOS (P3)
 
 - [X] T154 [US23] Configurer la cible iOS 15+ dans `mobile/ios/` (Face ID et Touch ID via `local_auth`, feuille de partage iOS, permissions caméra et Bluetooth dans `Info.plist`) et l'ajouter à `.github/workflows/mobile-ci.yml` (iOS 15, Podfile, permissions caméra, photos, Face ID, Bluetooth, schémas WhatsApp et e-mail, notifications iOS ; job CI macOS `flutter build ios --no-codesign` ; signature et TestFlight attendent le compte Apple Developer)
-- [ ] T155 [US23] Rejouer toutes les feuilles du cahier de qualification sur iPhone et vérifier la cohérence d'un même commerce utilisé sur Android et iOS ; consigner le résultat dans `docs/qualif/Cahier de test qualif Kolo.xlsx` (à faire sur un iPhone de référence)
+- [ ] T155 [US23] Rejouer toutes les feuilles du cahier de qualification sur iPhone et vérifier la cohérence d'un même commerce utilisé sur Android et iOS ; consigner le résultat dans `docs/qualif/Cahier de test qualif Kolo.xlsx` (à faire sur un iPhone de référence ; déjà automatisé le 25-12-2026 : inscription, produit, caisse et vente sur iPhone simulé, job `ios-simulateur`)
 
 ---
 
